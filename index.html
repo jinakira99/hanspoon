@@ -349,20 +349,41 @@
     width:100%;padding:11px;border:1px dashed var(--tan);background:#fff;border-radius:10px;
     color:var(--brown);font-weight:700;font-size:14px;min-height:46px;margin-top:2px;
   }
-  .ing-buy{display:flex;gap:6px;align-items:center;margin:-2px 0 10px}
-  .ing-buy .buy-lbl{font-size:12.5px;color:var(--muted);font-weight:700;flex-shrink:0}
-  .ing-buy input{padding:9px 8px;font-size:14px}
-  .ing-buy .buy-price{width:84px;flex-shrink:0}
-  .ing-buy .buy-qty{width:74px;flex-shrink:0}
-  .ing-buy .buy-unit{width:80px;flex-shrink:0;padding:9px 6px}
-  .ing-cost{margin-left:auto;font-size:13.5px;font-weight:700;color:var(--brown);white-space:nowrap}
-  .cost-box{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;margin:2px 0 14px}
-  .cost-line{font-size:15px}
-  .cost-line strong{color:var(--brown)}
-  .cost-note{font-size:12.5px;color:var(--muted)}
-  .mult-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-  .mult-row .flabel{margin:0}
-  .mult-row input{width:96px;padding:10px}
+  .ing-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;
+    border:1px solid var(--line);border-radius:12px}
+  .ing-table{border-collapse:separate;border-spacing:0;width:100%;min-width:700px}
+  .ing-table th{font-size:12.5px;font-weight:800;color:var(--brown);text-align:left;
+    padding:9px 6px;background:var(--cream-soft);border-bottom:1px solid var(--line);white-space:nowrap}
+  .ing-table td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .ing-table tbody tr:last-child td{border-bottom:none}
+  .ing-table th.c-name,.ing-table td.c-name{position:sticky;left:0;background:#fff;
+    box-shadow:2px 0 4px -2px rgba(62,42,32,.28)}
+  .ing-table th.c-name{background:var(--cream-soft);z-index:2}
+  .ing-table td.c-name{z-index:1}
+  .ing-table .c-name{min-width:132px}
+  .ing-table .c-qty{min-width:84px}
+  .ing-table .c-unit{min-width:88px}
+  .ing-table .c-bp{min-width:100px}
+  .ing-table .c-bq{min-width:84px}
+  .ing-table .c-bu{min-width:96px}
+  .ing-table .c-cost{min-width:72px;text-align:right}
+  .ing-table th.c-cost{text-align:right}
+  .ing-table .c-del{width:46px}
+  .ing-table input,.ing-table select{min-height:42px;padding:9px 8px;font-size:15px}
+  .ing-table input[type=number]{text-align:right}
+  .ing-cost{font-size:14.5px;font-weight:800;color:var(--green);white-space:nowrap}
+  .ing-scroll-hint{font-size:12.5px;color:var(--muted);margin:6px 2px 8px}
+  .ing-add{border-radius:12px}
+  .cost-box{border:1px solid var(--line);border-radius:12px;background:#fff;padding:4px 14px;margin:2px 0 14px}
+  .sum-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 0;border-top:1px solid var(--line)}
+  .cost-box > .sum-row:first-child{border-top:none}
+  .sum-lbl{font-size:14.5px;font-weight:700;color:var(--brown)}
+  .sum-val{font-size:17px;font-weight:800;color:var(--green);white-space:nowrap}
+  .sum-note{font-size:12.5px;color:var(--muted);margin:-2px 0 8px}
+  .sum-mult{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--muted)}
+  .sum-mult input{width:88px;text-align:right}
+  .sum-price{display:flex;align-items:center;gap:10px}
   .note-big-btn{margin-top:8px;padding:8px 14px;border:1px solid var(--line);background:#fff;
     border-radius:10px;font-size:13.5px;font-weight:700;color:var(--brown)}
   .photo-file{margin-top:8px;font-size:14px;max-width:100%}
@@ -2101,6 +2122,9 @@ ko:{
   reorderBtn:'손님 화면 순서 편집', reorderDone:'순서 편집 완료',
   reorderHint:'줄을 길게 누른 뒤 위아래로 끌어서 순서를 바꾸세요. 손을 놓으면 바로 저장됩니다.', reorderEmpty:'보이는 메뉴가 없습니다.',
   buyPricePh:'구입가', buyQtyPh:'구입량', menuCostLbl:'메뉴 원가 (주문 1개 기준)',
+  colName:'재료명', colQty:'사용량', colUnit:'단위', colBuyPrice:'구입가 ($)',
+  colBuyQty:'구입량', colBuyUnit:'구입 단위', colCost:'원가',
+  scrollHint:'← 좌우로 밀어서 볼 수 있어요', multShortLbl:'배율',
   costPartialNote:'단가 없는 재료는 제외된 금액입니다', multLbl:'판매가 배수 (멀티플라이어)',
   autoPriceLbl:'자동 계산 판매가', applyBtn:'적용', noteBigBtn:'크게 쓰기', mapNeedLoc:'위치 확인 필요',
   saveBtn:'저장', cancelBtn:'취소',
@@ -2192,6 +2216,9 @@ en:{
   reorderBtn:'Edit Customer Order', reorderDone:'Done Editing Order',
   reorderHint:'Press and hold a row, then drag it up or down to reorder. The order saves when you let go.', reorderEmpty:'No visible menus.',
   buyPricePh:'Buy price', buyQtyPh:'Buy qty', menuCostLbl:'Menu cost (per item)',
+  colName:'Ingredient', colQty:'Amount used', colUnit:'Unit', colBuyPrice:'Buy price ($)',
+  colBuyQty:'Buy qty', colBuyUnit:'Buy unit', colCost:'Cost',
+  scrollHint:'← Scroll sideways to see all columns', multShortLbl:'Multiplier',
   costPartialNote:'excludes ingredients without a buy price', multLbl:'Price multiplier',
   autoPriceLbl:'Auto price', applyBtn:'Apply', noteBigBtn:'Large editor', mapNeedLoc:'Location needs checking',
   saveBtn:'Save', cancelBtn:'Cancel',
@@ -2820,19 +2847,16 @@ function editorHTML(){
       return '<option value="' + u + '"' + (bu === u ? ' selected' : '') + '>' + u + '</option>';
     }).join('');
     var lc = lineCost(ing);
-    return '<div class="ing-row">' +
-      '<input type="text" class="ing-name" value="' + esc(ing.name) + '" placeholder="' + esc(t('ingNamePh')) + '" oninput="draftIng(' + i + ',\'name\',this.value)">' +
-      '<input type="number" class="ing-qty" value="' + esc(ing.qty) + '" placeholder="' + esc(t('ingQtyPh')) + '" min="0" step="any" oninput="draftIng(' + i + ',\'qty\',this.value)">' +
-      '<select class="ing-unit" onchange="draftIng(' + i + ',\'unit\',this.value)">' + opts + '</select>' +
-      '<button type="button" class="ing-del" onclick="removeIngRow(' + i + ')" aria-label="remove">×</button>' +
-    '</div>' +
-    '<div class="ing-buy">' +
-      '<span class="buy-lbl">' + esc(t('buyPricePh')) + ' $</span>' +
-      '<input type="number" class="buy-price" value="' + esc(ing.buyPrice == null ? '' : ing.buyPrice) + '" min="0" step="any" oninput="draftIng(' + i + ',\'buyPrice\',this.value)">' +
-      '<input type="number" class="buy-qty" value="' + esc(ing.buyQty == null ? '' : ing.buyQty) + '" placeholder="' + esc(t('buyQtyPh')) + '" min="0" step="any" oninput="draftIng(' + i + ',\'buyQty\',this.value)">' +
-      '<select class="buy-unit" onchange="draftIng(' + i + ',\'buyUnit\',this.value)">' + bopts + '</select>' +
-      '<span class="ing-cost" id="ingCost-' + i + '">' + (lc === null ? '—' : money2(lc)) + '</span>' +
-    '</div>';
+    return '<tr>' +
+      '<td class="c-name"><input type="text" class="ing-name" value="' + esc(ing.name) + '" oninput="draftIng(' + i + ',\'name\',this.value)"></td>' +
+      '<td class="c-qty"><input type="number" class="ing-qty" value="' + esc(ing.qty) + '" min="0" step="any" oninput="draftIng(' + i + ',\'qty\',this.value)"></td>' +
+      '<td class="c-unit"><select class="ing-unit" onchange="draftIng(' + i + ',\'unit\',this.value)">' + opts + '</select></td>' +
+      '<td class="c-bp"><input type="number" class="buy-price" value="' + esc(ing.buyPrice == null ? '' : ing.buyPrice) + '" min="0" step="any" oninput="draftIng(' + i + ',\'buyPrice\',this.value)"></td>' +
+      '<td class="c-bq"><input type="number" class="buy-qty" value="' + esc(ing.buyQty == null ? '' : ing.buyQty) + '" min="0" step="any" oninput="draftIng(' + i + ',\'buyQty\',this.value)"></td>' +
+      '<td class="c-bu"><select class="buy-unit" onchange="draftIng(' + i + ',\'buyUnit\',this.value)">' + bopts + '</select></td>' +
+      '<td class="c-cost"><span class="ing-cost" id="ingCost-' + i + '">' + (lc === null ? '—' : money2(lc)) + '</span></td>' +
+      '<td class="c-del"><button type="button" class="ing-del" onclick="removeIngRow(' + i + ')" aria-label="remove">×</button></td>' +
+    '</tr>';
   }).join('');
   return '<div class="editor-card">' +
     '<div class="editor-title">' + esc(editingId === 'new' ? t('editorTitleNew') : t('editorTitleEdit')) + '</div>' +
@@ -2850,7 +2874,18 @@ function editorHTML(){
     '<div class="check-row">' +
       '<label><input type="checkbox"' + (d.kit ? ' checked' : '') + ' onchange="draftSet(\'kit\',this.checked)"> ' + esc(t('fKit')) + '</label>' +
     '</div>' +
-    '<div class="field"><label class="flabel">' + esc(t('ingTitle')) + '</label>' + rows +
+    '<div class="field"><label class="flabel">' + esc(t('ingTitle')) + '</label>' +
+      '<div class="ing-scroll"><table class="ing-table"><thead><tr>' +
+        '<th class="c-name">' + esc(t('colName')) + '</th>' +
+        '<th class="c-qty">' + esc(t('colQty')) + '</th>' +
+        '<th class="c-unit">' + esc(t('colUnit')) + '</th>' +
+        '<th class="c-bp">' + esc(t('colBuyPrice')) + '</th>' +
+        '<th class="c-bq">' + esc(t('colBuyQty')) + '</th>' +
+        '<th class="c-bu">' + esc(t('colBuyUnit')) + '</th>' +
+        '<th class="c-cost">' + esc(t('colCost')) + '</th>' +
+        '<th class="c-del"></th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="ing-scroll-hint">' + esc(t('scrollHint')) + '</div>' +
       '<button type="button" class="ing-add" onclick="addIngRow()">' + esc(t('ingAddRow')) + '</button></div>' +
     costSummaryHTML(d) +
     edField(t('fRecipe'), '<textarea class="ed-ta" id="ed-recipe" oninput="draftSet(\'recipe\',this.value)">' + esc(d.recipe || '') + '</textarea><button type="button" class="note-big-btn" onclick="openNoteEditor(\'recipe\')">' + esc(t('noteBigBtn')) + '</button>') +
@@ -3265,15 +3300,15 @@ function costSummaryHTML(d){
   var mp = parseFloat(mult);
   var auto = (c.total !== null && !isNaN(mp)) ? Math.round(c.total * mp * 100) / 100 : null;
   return '<div class="cost-box">' +
-    '<div class="cost-line">' + esc(t('menuCostLbl')) + ': <strong id="menuCostVal">' +
-      (c.total === null ? '—' : money2(c.total)) + '</strong>' +
-      (c.missing ? ' <span class="cost-note">(' + esc(t('costPartialNote')) + ')</span>' : '') + '</div>' +
-    '<div class="mult-row">' +
-      '<label class="flabel">' + esc(t('multLbl')) + '</label>' +
-      '<input type="number" value="' + esc(mult) + '" min="0" step="any" oninput="draftSet(\'multiplier\',this.value)">' +
-      '<span>' + esc(t('autoPriceLbl')) + ': <strong id="autoPriceVal">' + (auto === null ? '—' : money2(auto)) + '</strong></span>' +
-      '<button type="button" class="mini-btn" onclick="applyAutoPrice()">' + esc(t('applyBtn')) + '</button>' +
-    '</div></div>';
+    '<div class="sum-row"><span class="sum-lbl">' + esc(t('menuCostLbl')) + '</span>' +
+      '<strong class="sum-val" id="menuCostVal">' + (c.total === null ? '—' : money2(c.total)) + '</strong></div>' +
+    (c.missing ? '<div class="sum-note">' + esc(t('costPartialNote')) + '</div>' : '') +
+    '<div class="sum-row"><label class="sum-lbl" for="multInput">' + esc(t('multShortLbl')) + '</label>' +
+      '<span class="sum-mult">× <input type="number" id="multInput" value="' + esc(mult) + '" min="0" step="any" oninput="draftSet(\'multiplier\',this.value)"></span></div>' +
+    '<div class="sum-row"><span class="sum-lbl">' + esc(t('autoPriceLbl')) + '</span>' +
+      '<span class="sum-price"><strong class="sum-val" id="autoPriceVal">' + (auto === null ? '—' : money2(auto)) + '</strong>' +
+      '<button type="button" class="mini-btn" onclick="applyAutoPrice()">' + esc(t('applyBtn')) + '</button></span></div>' +
+  '</div>';
 }
 function refreshCostUI(){
   if(!editDraft) return;
