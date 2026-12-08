@@ -2871,8 +2871,6 @@ function editorHTML(){
     '<div class="editor-title">' + esc(editingId === 'new' ? t('editorTitleNew') : t('editorTitleEdit')) + '</div>' +
     edField(t('fNameKo'), '<input type="text" value="' + esc(d.nameKo) + '" oninput="draftSet(\'nameKo\',this.value)">') +
     edField(t('fNameEn'), '<input type="text" value="' + esc(d.nameEn) + '" oninput="draftSet(\'nameEn\',this.value)">') +
-    edField(t('fPrice'), '<input type="number" id="edPriceInput" value="' + esc(d.price) + '" min="0" step="any" oninput="draftSet(\'price\',this.value)">' +
-      '<div class="hint">' + esc(t('finalPriceHint')) + '</div>') +
     costLineHTML(d) +
     edField(t('fDescKo'), '<input type="text" value="' + esc(d.descKo) + '" oninput="draftSet(\'descKo\',this.value)">') +
     edField(t('fDescEn'), '<input type="text" value="' + esc(d.descEn) + '" oninput="draftSet(\'descEn\',this.value)">') +
@@ -2898,6 +2896,8 @@ function editorHTML(){
       '<div class="ing-scroll-hint">' + esc(t('scrollHint')) + '</div>' +
       '<button type="button" class="ing-add" onclick="addIngRow()">' + esc(t('ingAddRow')) + '</button></div>' +
     costSummaryHTML(d) +
+    edField(t('fPrice'), '<input type="number" id="edPriceInput" value="' + esc(d.price) + '" min="0" step="any" oninput="draftSet(\'price\',this.value)">' +
+      '<div class="hint">' + esc(t('finalPriceHint')) + '</div>') +
     edField(t('fRecipe'), '<textarea class="ed-ta" id="ed-recipe" oninput="draftSet(\'recipe\',this.value)">' + esc(d.recipe || '') + '</textarea><button type="button" class="note-big-btn" onclick="openNoteEditor(\'recipe\')">' + esc(t('noteBigBtn')) + '</button>') +
     edField(t('fCautions'), '<textarea class="ed-ta" id="ed-cautions" oninput="draftSet(\'cautions\',this.value)">' + esc(d.cautions || '') + '</textarea><button type="button" class="note-big-btn" onclick="openNoteEditor(\'cautions\')">' + esc(t('noteBigBtn')) + '</button>') +
     edField(t('fNotes'), '<textarea class="ed-ta" id="ed-notes" oninput="draftSet(\'notes\',this.value)">' + esc(d.notes || '') + '</textarea><button type="button" class="note-big-btn" onclick="openNoteEditor(\'notes\')">' + esc(t('noteBigBtn')) + '</button>') +
