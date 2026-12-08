@@ -2207,7 +2207,7 @@ ko:{
   customerLbl:'주문자', fulfillLbl:'수령', payLbl:'결제',
   addMenuBtn:'새 메뉴 추가', editBtn:'편집',
   recipesBtn:'밀키트 조리법', recipesTitle:'밀키트 조리법', recipesSub:'밀키트 조리법을 모아 두었습니다. 메뉴를 눌러 밀키트 조리법을 확인하세요.',
-  recipeSearchPh:'메뉴 이름으로 찾기', recipesEmpty:'아직 등록된 밀키트 조리법이 없습니다.', recipesNoMatch:'검색 결과가 없습니다.',
+  menuSearchPh:'메뉴 이름으로 찾기', menuSearchCount:'{n}개', menuNoMatch:'검색 결과가 없습니다.', recipeSearchPh:'메뉴 이름으로 찾기', recipesEmpty:'아직 등록된 밀키트 조리법이 없습니다.', recipesNoMatch:'검색 결과가 없습니다.',
   recipesBackList:'목록으로', recipeAdminSub:'손님 화면에 보이는 밀키트 조리법을 추가·편집·삭제할 수 있습니다.',
   addRecipeBtn:'밀키트 조리법 추가', rcTitle:'메뉴 이름', rcBody:'밀키트 조리법 내용',
   recipeEditorNew:'새 밀키트 조리법', recipeEditorEdit:'밀키트 조리법 편집',
@@ -2311,7 +2311,7 @@ en:{
   customerLbl:'Customer', fulfillLbl:'Fulfillment', payLbl:'Payment',
   addMenuBtn:'Add Menu', editBtn:'Edit',
   recipesBtn:'Meal-Kit Recipes', recipesTitle:'Meal-Kit Recipes', recipesSub:'Cooking instructions for the meal kits, all in one place. Tap a dish to see how to cook it.',
-  recipeSearchPh:'Search by dish name', recipesEmpty:'No meal-kit recipes yet.', recipesNoMatch:'No matching recipes.',
+  menuSearchPh:'Search by menu name', menuSearchCount:'{n} found', menuNoMatch:'No matching menus.', recipeSearchPh:'Search by dish name', recipesEmpty:'No meal-kit recipes yet.', recipesNoMatch:'No matching recipes.',
   recipesBackList:'Back to list', recipeAdminSub:'Add, edit, or delete the meal-kit recipes customers see.',
   addRecipeBtn:'Add Meal-Kit Recipe', rcTitle:'Dish name', rcBody:'Cooking instructions',
   recipeEditorNew:'New Meal-Kit Recipe', recipeEditorEdit:'Edit Meal-Kit Recipe',
@@ -3116,7 +3116,29 @@ function renderAdminMenu(){
   var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('menuAdminSub')) + '</p>' +
     '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="openEditor(\'new\')">' + esc(t('addMenuBtn')) + '</button>';
   if(editingId !== null && editDraft) html += editorHTML();
-  html += adminSortedMenus().map(function(m){
+  html += '<div class="field" style="margin-top:14px"><input type="text" id="menuSearch" placeholder="' + esc(t('menuSearchPh')) + '" value="' + esc(menuQuery) + '" oninput="menuSearchInput(this.value)"></div>' +
+    '<div id="menuListBox">' + menuListHTML() + '</div>';
+  return html;
+}
+var menuQuery = '';
+function menuSearchInput(v){
+  menuQuery = v;
+  var box = document.getElementById('menuListBox');
+  if(box) box.innerHTML = menuListHTML();
+  saveViewState();
+}
+function menuMatchesQuery(m, q){
+  if(!q) return true;
+  var needle = q.toLowerCase();
+  return (m.nameKo || '').toLowerCase().indexOf(needle) >= 0 || (m.nameEn || '').toLowerCase().indexOf(needle) >= 0;
+}
+function menuListHTML(){
+  var q = menuQuery.trim();
+  var list = adminSortedMenus().filter(function(m){ return menuMatchesQuery(m, q); });
+  var html = '';
+  if(q) html += '<div class="page-sub" style="margin:12px 0 2px">' + esc(t('menuSearchCount').replace('{n}', list.length)) + '</div>';
+  if(q && !list.length) html += '<div class="empty-note">' + esc(t('menuNoMatch')) + '</div>';
+  html += list.map(function(m){
     var hasIng = Array.isArray(m.ingredients) && m.ingredients.length > 0;
     return '<div class="menu-admin-row' + (m.visible ? '' : ' off') + '">' +
       '<div class="mrow-top">' +
@@ -4242,7 +4264,8 @@ function saveViewState(){
     editingId: (typeof editingId !== 'undefined') ? editingId : null,
     draft: (typeof editDraft !== 'undefined') ? editDraft : null,
     recipe: (typeof recipeOpenId !== 'undefined') ? recipeOpenId : null,
-    rq: (typeof recipeQuery !== 'undefined') ? recipeQuery : ''
+    rq: (typeof recipeQuery !== 'undefined') ? recipeQuery : '',
+    mq: (typeof menuQuery !== 'undefined') ? menuQuery : ''
   };
   try{ localStorage.setItem(LS_VIEW, JSON.stringify(st)); }catch(e){}
 }
@@ -4284,6 +4307,7 @@ function restoreViewState(){
   }
   if(st.v === 'admin'){
     adminTab = ['orders','agg','shop','menu','recipes','order'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
+    if(typeof st.mq === 'string') menuQuery = st.mq;
     if(st.reorder && adminTab === 'menu') reorderMode = true;
     showView('admin');
     showAdminTab(adminTab);
