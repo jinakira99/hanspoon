@@ -11,8 +11,8 @@
     --bg:#FFFDF8;
     --surface:#FFFFFF;
     --cream-soft:#FBF7EE;
-    --green:#1E4634;
-    --green-dark:#153325;
+    --green:#E8590C;
+    --green-dark:#D9480F;
     --brown:#3E2A20;
     --ink:#33302B;
     --muted:#8A7F72;
@@ -419,6 +419,13 @@
   .editor-btns button{flex:1;padding:13px;border-radius:12px;font-size:15px;font-weight:700;min-height:50px}
   .editor-btns .save{background:var(--green);color:#fff;border:none}
   .editor-btns .cancel{background:#fff;color:var(--brown);border:1px solid var(--line)}
+  .recipe-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:15px 14px;margin-top:8px;cursor:pointer;font-family:inherit}
+  .recipe-row:active{background:var(--cream-soft)}
+  .recipe-row .rt{font-weight:700;font-size:16px;color:var(--ink)}
+  .recipe-row .chev{margin-left:auto;color:var(--muted);font-size:19px;flex-shrink:0}
+  .recipe-body{white-space:pre-line;font-size:15px;line-height:1.65}
   footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:36px;padding:0 20px;line-height:1.6}
 </style>
 </head>
@@ -451,12 +458,23 @@
       <div class="rule"></div>
       <div class="cover-info">
         <span class="week" id="coverWeekLine" data-i18n="coverWeek">이번 주 메뉴가 열렸습니다</span>
-        <strong data-i18n="orderWindowLabel">주문 기간</strong>: <span data-i18n="orderWindow">월요일 오전 9:00 ~ 화요일 오후 7:00</span>
+        <strong data-i18n="orderWindowLabel">주문 기간</strong>: <span data-i18n="orderWindow">월요일 오전 9:00 ~ 화요일 오후 9:00</span>
         <span class="note hidden" id="coverStatus"></span>
       </div>
       <div class="btn-row">
         <button type="button" class="btn-primary" id="coverOrderBtn" onclick="showView('menu')" data-i18n="orderBtn">주문하기</button>
+        <button type="button" class="btn-secondary" id="coverRecipesBtn" onclick="showView('recipes')" data-i18n="recipesBtn">조리법 보기</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= 조리법 ================= -->
+  <section id="viewRecipes" class="hidden">
+    <h2 class="page-title" data-i18n="recipesTitle">조리법</h2>
+    <p class="page-sub" data-i18n="recipesSub">밀키트 조리법을 모아 두었습니다. 메뉴를 눌러 조리법을 확인하세요.</p>
+    <div id="recipesBody"></div>
+    <div class="btn-row">
+      <button type="button" class="btn-secondary" onclick="showView('cover')" data-i18n="backToStart">처음으로</button>
     </div>
   </section>
 
@@ -574,6 +592,7 @@
       <button type="button" id="atabAgg" onclick="showAdminTab('agg')" data-i18n="tabAgg">주문 집계</button>
       <button type="button" id="atabShop" onclick="showAdminTab('shop')" data-i18n="tabShop">장보기 리스트</button>
       <button type="button" id="atabMenu" onclick="showAdminTab('menu')" data-i18n="tabMenu">메뉴 관리</button>
+      <button type="button" id="atabRecipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">조리법 관리</button>
     </div>
 
     <div id="adminMapBlock" class="hidden">
@@ -587,6 +606,7 @@
     <div id="adminAgg" class="hidden"></div>
     <div id="adminShop" class="hidden"></div>
     <div id="adminMenu" class="hidden"></div>
+    <div id="adminRecipes" class="hidden"></div>
 
     <div class="admin-actions">
       <button type="button" onclick="resetAll()" data-i18n="resetBtn">데이터 초기화</button>
@@ -2031,6 +2051,9 @@ var SEED_INGREDIENTS = {
 /* 재료 구입가 마스터 (시트 '재료 구입가'): 저장된 메뉴의 재료에
    구입 단가가 비어 있으면 normalizeMenu가 여기서 채워 넣는다 */
 var PRICE_BOOK = {"소고기 불고기": {"buyPrice": 120.0, "buyQty": 6795.0, "buyUnit": "g"}, "양파": {"buyPrice": 1.69, "buyQty": 453.0, "buyUnit": "g"}, "간장": {"buyPrice": 6.99, "buyQty": 1800.0, "buyUnit": "g"}, "도가니": {"buyPrice": 12.0, "buyQty": 1359.0, "buyUnit": "g"}, "양배추": {"buyPrice": 1.2, "buyQty": 453.0, "buyUnit": "g"}, "고추가루": {"buyPrice": 33.99, "buyQty": 2500.0, "buyUnit": "g"}, "사골": {"buyPrice": 8.49, "buyQty": 1286.0, "buyUnit": "g"}, "당근": {"buyPrice": 0.99, "buyQty": 453.0, "buyUnit": "g"}, "까나리액졋": {"buyPrice": 16.0, "buyQty": 3000.0, "buyUnit": "g"}, "소고기 국용": {"buyPrice": 12.0, "buyQty": 1000.0, "buyUnit": "g"}, "배추": {"buyPrice": 29.99, "buyQty": 9600.0, "buyUnit": "g"}, "간마늘": {"buyPrice": 10.0, "buyQty": 500.0, "buyUnit": "g"}, "갈은 돼지": {"buyPrice": 4.99, "buyQty": 453.0, "buyUnit": "g"}, "무": {"buyPrice": 1.3, "buyQty": 453.0, "buyUnit": "g"}, "소금": {"buyPrice": 14.99, "buyQty": 4500.0, "buyUnit": "g"}, "떡": {"buyPrice": 3.99, "buyQty": 1000.0, "buyUnit": "g"}, "파": {"buyPrice": 0.99, "buyQty": 400.0, "buyUnit": "g"}, "매실액": {"buyPrice": 8.99, "buyQty": 150.0, "buyUnit": "g"}, "닭 다리살": {"buyPrice": 2.45, "buyQty": 453.0, "buyUnit": "g"}, "알타리": {"buyPrice": 1.79, "buyQty": 300.0, "buyUnit": "g"}, "새우젓": {"buyPrice": 8.99, "buyQty": 340.0, "buyUnit": "g"}, "멸치": {"buyPrice": 7.0, "buyQty": 200.0, "buyUnit": "g"}, "감자": {"buyPrice": 5.0, "buyQty": 2265.0, "buyUnit": "g"}, "생강": {"buyPrice": 6.99, "buyQty": 170.0, "buyUnit": "g"}, "미역": {"buyPrice": 6.0, "buyQty": 150.0, "buyUnit": "g"}, "양송이버섯": {"buyPrice": 2.5, "buyQty": 156.0, "buyUnit": "g"}, "카레가루": {"buyPrice": 15.49, "buyQty": 1000.0, "buyUnit": "g"}, "닭고기(윙)": {"buyPrice": 15.0, "buyQty": 2292.0, "buyUnit": "g"}, "호박": {"buyPrice": 1.59, "buyQty": 720.0, "buyUnit": "g"}, "물엿": {"buyPrice": 8.99, "buyQty": 2446.0, "buyUnit": "g"}, "돼지불고기": {"buyPrice": 4.99, "buyQty": 453.0, "buyUnit": "g"}, "오이": {"buyPrice": 2.0, "buyQty": 350.0, "buyUnit": "g"}, "짜장가루": {"buyPrice": 15.99, "buyQty": 500.0, "buyUnit": "g"}, "진미채": {"buyPrice": 10.99, "buyQty": 170.0, "buyUnit": "g"}, "고사리": {"buyPrice": 27.99, "buyQty": 907.0, "buyUnit": "g"}, "고운고춧가루": {"buyPrice": 4.99, "buyQty": 454.0, "buyUnit": "g"}, "소고기 장조림": {"buyPrice": 6.5, "buyQty": 453.0, "buyUnit": "g"}, "숙주": {"buyPrice": 1.9, "buyQty": 453.0, "buyUnit": "g"}, "굴소스": {"buyPrice": 3.49, "buyQty": 510.0, "buyUnit": "g"}, "돈까스 돼지": {"buyPrice": 2.99, "buyQty": 453.0, "buyUnit": "g"}, "절임고추 1팩": {"buyPrice": 5.0, "buyQty": 453.0, "buyUnit": "g"}, "빵가루": {"buyPrice": 6.49, "buyQty": 1000.0, "buyUnit": "g"}, "갈은 소고기": {"buyPrice": 3.5, "buyQty": 453.0, "buyUnit": "g"}, "고구마": {"buyPrice": 1.61, "buyQty": 367.0, "buyUnit": "g"}, "막국수": {"buyPrice": 6.99, "buyQty": 1360.0, "buyUnit": "g"}, "스팸": {"buyPrice": 3.99, "buyQty": 340.0, "buyUnit": "g"}, "배추 낱개": {"buyPrice": 0.99, "buyQty": 453.0, "buyUnit": "g"}, "고추장": {"buyPrice": 15.0, "buyQty": 2990.0, "buyUnit": "g"}, "소세지": {"buyPrice": 1.5, "buyQty": 425.0, "buyUnit": "g"}, "baked  bean": {"buyPrice": 1.99, "buyQty": 235.0, "buyUnit": "g"}, "계란": {"buyPrice": 2.0, "buyQty": 12.0, "buyUnit": "g"}, "토란대": {"buyPrice": 5.99, "buyQty": 70.0, "buyUnit": "g"}, "두부": {"buyPrice": 2.0, "buyQty": 454.0, "buyUnit": "g"}, "그린빈": {"buyPrice": 2.5, "buyQty": 453.0, "buyUnit": "g"}, "어묵": {"buyPrice": 5.99, "buyQty": 800.0, "buyUnit": "g"}, "아몬드 slice": {"buyPrice": 4.0, "buyQty": 170.0, "buyUnit": "g"}, "진미채 사슴표": {"buyPrice": 4.99, "buyQty": 150.0, "buyUnit": "g"}, "마른표고": {"buyPrice": 9.99, "buyQty": 170.0, "buyUnit": "g"}, "소 목뼈": {"buyPrice": 9.66, "buyQty": 1096.0, "buyUnit": "g"}, "꽈리고주": {"buyPrice": 3.2, "buyQty": 290.0, "buyUnit": "g"}, "우엉": {"buyPrice": 3.49, "buyQty": 453.0, "buyUnit": "g"}, "사태": {"buyPrice": 11.11, "buyQty": 630.0, "buyUnit": "g"}, "가지": {"buyPrice": 1.99, "buyQty": 453.0, "buyUnit": "g"}, "순두부": {"buyPrice": 1.5, "buyQty": 312.0, "buyUnit": "g"}, "말린 무 시레기": {"buyPrice": 15.0, "buyQty": 500.0, "buyUnit": "g"}, "바지락": {"buyPrice": 8.0, "buyQty": 450.0, "buyUnit": "g"}, "마른 미역": {"buyPrice": 4.55, "buyQty": 80.0, "buyUnit": "g"}, "오징어": {"buyPrice": 3.99, "buyQty": 453.0, "buyUnit": "g"}, "빨간피망": {"buyPrice": 2.59, "buyQty": 453.0, "buyUnit": "g"}, "whole 통닭": {"buyPrice": 8.5, "buyQty": 1531.14, "buyUnit": "g"}, "당면": {"buyPrice": 5.99, "buyQty": 580.0, "buyUnit": "g"}, "곰국용 소고기": {"buyPrice": 14.06, "buyQty": 937.71, "buyUnit": "g"}, "미역줄기": {"buyPrice": 2.5, "buyQty": 453.0, "buyUnit": "g"}, "돼지목뼈": {"buyPrice": 2.99, "buyQty": 453.0, "buyUnit": "g"}, "콩나물 1봉지": {"buyPrice": 1.99, "buyQty": 453.0, "buyUnit": "g"}, "진미채2": {"buyPrice": 11.99, "buyQty": 227.0, "buyUnit": "g"}, "마른 도라지(초림동이)": {"buyPrice": 12.99, "buyQty": 454.0, "buyUnit": "g"}, "맛살(알디)": {"buyPrice": 2.5, "buyQty": 226.0, "buyUnit": "g"}, "연근": {"buyPrice": 3.99, "buyQty": 453.0, "buyUnit": "g"}, "닭봉(family size)": {"buyPrice": 12.32, "buyQty": 1867.0, "buyUnit": "g"}, "도토리묵": {"buyPrice": 4.99, "buyQty": 453.0, "buyUnit": "g"}, "쭈꾸미(H mart 6개정도)": {"buyPrice": 4.99, "buyQty": 250.0, "buyUnit": "g"}, "쭈꾸미(중국마트)": {"buyPrice": 13.99, "buyQty": 906.0, "buyUnit": "g"}, "맛살(h mart)": {"buyPrice": 3.99, "buyQty": 453.0, "buyUnit": "g"}, "생선까스(swai)": {"buyPrice": 11.99, "buyQty": 1000.0, "buyUnit": "g"}, "생선까스(pollock)": {"buyPrice": 6.99, "buyQty": 453.0, "buyUnit": "g"}, "소 목뼈(중부)": {"buyPrice": 1.69, "buyQty": 453.0, "buyUnit": "g"}, "순대": {"buyPrice": 12.99, "buyQty": 680.0, "buyUnit": "g"}, "알 어묵": {"buyPrice": 10.99, "buyQty": 1000.0, "buyUnit": "g"}, "수육 삼겹살(중부)": {"buyPrice": 5.99, "buyQty": 453.0, "buyUnit": "g"}, "수육 삼겹살(코스코)": {"buyPrice": 4.99, "buyQty": 453.0, "buyUnit": "g"}, "냉동새우": {"buyPrice": 18.0, "buyQty": 908.0, "buyUnit": "g"}, "홍합": {"buyPrice": 8.99, "buyQty": 453.0, "buyUnit": "g"}, "소고기(잡채,산적)": {"buyPrice": 6.68, "buyQty": 450.0, "buyUnit": "g"}, "밀가루떡볶이(중부)": {"buyPrice": 3.99, "buyQty": 1000.0, "buyUnit": "g"}, "삼겹살구이": {"buyPrice": 5.25, "buyQty": 453.0, "buyUnit": "g"}, "LA갈비": {"buyPrice": 14.99, "buyQty": 453.0, "buyUnit": "g"}, "소불고기": {"buyPrice": 7.0, "buyQty": 453.0, "buyUnit": "g"}, "닭다리살": {"buyPrice": 2.99, "buyQty": 453.0, "buyUnit": "g"}, "costco 돼지갈비용": {"buyPrice": 2.99, "buyQty": 453.0, "buyUnit": "g"}, "낙지": {"buyPrice": 8.95, "buyQty": 906.0, "buyUnit": "g"}, "고등어": {"buyPrice": 2.99, "buyQty": 453.0, "buyUnit": "g"}, "costco뼈없는 돼지갈비용": {"buyPrice": 2.99, "buyQty": 453.0, "buyUnit": "g"}, "쪽갈비 costco": {"buyPrice": 3.29, "buyQty": 453.0, "buyUnit": "g"}, "중 멸치": {"buyPrice": 7.0, "buyQty": 200.0, "buyUnit": "g"}, "등갈비 코스코": {"buyPrice": 3.49, "buyQty": 453.0, "buyUnit": "g"}, "불고기(중부)": {"buyPrice": 8.99, "buyQty": 453.0, "buyUnit": "g"}, "홍합(코스코)": {"buyPrice": 2.79, "buyQty": 453.0, "buyUnit": "g"}, "새우(코스코)": {"buyPrice": 14.49, "buyQty": 908.0, "buyUnit": "g"}, "수제비": {"buyPrice": 5.99, "buyQty": 1000.0, "buyUnit": "g"}, "닭가슴살": {"buyPrice": 1.99, "buyQty": 453.0, "buyUnit": "g"}, "돼지갈비용(중부)": {"buyPrice": 3.99, "buyQty": 453.0, "buyUnit": "g"}, "pork snout": {"buyPrice": 3.71, "buyQty": 675.0, "buyUnit": "g"}, "pork tongue": {"buyPrice": 5.79, "buyQty": 750.0, "buyUnit": "g"}, "pork stomach": {"buyPrice": 5.59, "buyQty": 634.0, "buyUnit": "g"}};
+/* 조리법 시드 (연주 구글 드라이브 '03_조리법' 덱에서 추출한
+   recipes_seed.json — 손님 조리법 탭의 초기값) */
+var SEED_RECIPES = [{"id": "rs1", "title": "간장돼지갈비찜", "body": "간장돼지갈비찜\n달군 팬에 고기를 앞뒤로 한번 구워주세요..\n양념+무+물 400ml넣고 센불에 뚜껑닫고 10분 끓여주세요.\n양파, 당근 추가해서 뚜껑닫고 센불에서 10분 끓여주세요.\n뚜껑열고 샌불에 조리듣이 5분정도 끓여준 후, 원하시는 정도로 졸아들면 파 넣으시면 끝!\n취향에 따라 청양고추 추가하셔도 맛있습니다."}, {"id": "rs2", "title": "간장돼지불고기", "body": "간장제육볶음\n해동한 고기를 달군팬에 2/3정도 익혀 주세요.\n야채를 넣고, 양념을 반만 넣어 조리듯이 볶아주세요.\n볶으면서 수분이 나오므로 취향에 맞게 조절하세요.\n바싹 불고기처럼 드시고 싶으시면 고기를 수분기가 없어지도록 완전히 바싹 볶은 다음,  아채넣고 짧게 볶아 드세요.\n**더욱 맛있게 드시려면 해동한 고기를 양념에 30분이상 제웠다가 볶아 드시면 더욱 맛있습니다."}, {"id": "rs3", "title": "감자탕", "body": "시레기감자탕\n물은 더 넣지 말고 끓여주세요. 끓으면서 물이 충분히 나와요. (간 추가는 소금과 후추로)\n함께 보내드린 들깨가루를 넣어 드시면 더 맛있습니다,"}, {"id": "rs4", "title": "겉절이보쌈", "body": "겉절이보쌈\n고기는 원하시는 크기로 썰어 전자레인지에 30-40초 정도 데워주세요.\n겉절이는 양념을 조금씩 넣어가며 입맛에 맞게 버무려주세요."}, {"id": "rs5", "title": "고추장불고기", "body": "고추장불고기\n해동한 고기를 달군팬에 2/3정도 익혀 주세요.\n야채를 넣고, 양념을 반만 넣어 조리듯이 볶아주세요.\n볶으면서 수분이 나오므로 취향에 맞게 조절하세요.\n바싹 불고기처럼 드시고 싶으시면 오래 조리듯이 볶으시면 됩니다.\n**더욱 맛있게 드시려면 해동한 고기를 양념에 30분이상 제웠다가 볶아 드시면 더욱 맛있습니다."}, {"id": "rs6", "title": "고추장삼겹살볶음", "body": "고추장삼겹살볶음\n삼겹살을 앞뒤로 구워 먹기좋은 크기로 잘라주세요.\n야채와  양념을 반만 넣어 볶아주고, 취향에 따라 추가해서 더 넣어주세요,"}, {"id": "rs7", "title": "낙지한마리수제비", "body": "낙지한마리수제비\n냉동낙지는 물에 씻어, 머리를 가르고 내장제거후 한번더 물에 깨끗이 씩어주세요.\n물 1리터+소스 넣고 육수가 끓기 시작하면,\n야채팩과 수제비를 넣고 5분정도 끓여주세요.\n어느정도 익었으면 낙지를 넣고 소금,후추간으로 마무리.\n**매운양념장 추가하신분들은 물+소스 넣으실때 매운양념장 추가하셔서 조리하면 됩니다."}, {"id": "rs8", "title": "닭다리살꽈리고추조림", "body": "닭다리살꽈리고추조림\n달군 팬에 닭다리살을 노릇하게 구워주세요,\n기름이 너무 많이 나오면 키친타올로 기름제거하고, 소스(반만넣고 입맛에 맞게 조절)와 꽈리고추 넣고 강불로 끓여주세요,\n끓기 시작하면 중불로 줄여 약4-5분 더  졸여주세요. 중간에 뒤적뒤적 소스가 골고루 베이게 섞어 주세요.\nTip! 양파를 최대한 얇게 썰어 밥위에 올려 고기와 소스를 올려준 뒤 덮밥으로 드셔도 맛있어요!!!"}, {"id": "rs9", "title": "닭한마리 칼국수", "body": "닭한마리 칼국수\n물 1.5L에 닭과 양파넣고 강불에서 20분 끓여주세요. (올라오는 거품은 거둬내세요.)\n닭고기가 80%정도 익었을때, 감자,양파,파,소금 한스푼 추가후, 중강불에서 감자가 익을 때까지 끓이세요. (약 10–15분)\n보내드린 찍어먹는 소스에 육수 국물 4-5스푼 정도 섞어서 찍어드시고\n칼국수 넣고, 필요하시면 소금,후추로 간해서 드시면 끝!"}, {"id": "rs10", "title": "대패삼겹살두부조림", "body": "대패삼겹두부조림\n양파를 냄비에 깔아주고, 두부는 적당한 두깨로 썰어 그 위에 깔아주세요.\n소스를 넣고 (반만 넣은 후, 입맛에 맞게 조절)\n그 위에 대패삼겹살, 파, 물 약 60ml정도 넣은 후,\n보글보글 끓기 시작하면 물 60ml정도 추가하고\n고기 크기가 너무 크면, 가위로 대충 잘라주세요.\n중불에서 10정도 끓이면 완성!"}, {"id": "rs11", "title": "동태조림", "body": "동태조림\n웍에 기름 4-5스푼 정도 넣고 달군 다음, 물에 씻은 동태를 넣어주세요. (기름이 튈수 있으니 바로 뚜껑닫고, 중간불로 5-7분정도 익혀줍니다.\n물이 나오기 시작하고 1/3정도 익었으면, 무 넣고 뚜껑덮고 5분 중불에 익히다가 양념 다 넣고 물 100ml 추가\n강불에서 중간중간 뒤집으며 뚜껑열고 7분 졸이다가\n뚜껑닫고 10분정도 더 졸여주세요.\n** 양념이 갑자기 졸아들수 있으니 중간중간 확인하며 뒤집어 주세요. 동태가 다 익기전에 너무 좋아들면 불 줄이시고, 물 조금 추가하셔도 됩니다.\n마지막으로 뚜껑열고 샌불에서 원하는 만큼 국물을 남기고 졸이면 끝!"}, {"id": "rs12", "title": "돼지목살갈비조림", "body": "돼지목살갈비조림\n팬에 식용유 살짝 두르고 목살을 노릇하게 구워주세요.\n목살이 80%정도 이상 익었으면 먹기좋은 크기로 잘라주고,\n야채팩 넣어 1분 더 볶아주고, 소스 반정도 넣고 소스가 자작자작하게 졸아들때까지 볶아주면 완성.\n소스는 기호에 따라 추가해서 조려주세요."}, {"id": "rs13", "title": "등갈비조림", "body": "등갈비조림\n고기가 잠길정도의 물을 냄비에  넣고, 물이 살짝 끓어오르면  뚜껑열고 20분 삶아주세요.\n고기삶은 물은 버리고, (물에 한번 헹궈 주셔도 좋아요)\n평평한 넓은 팬에 소스와 고기넣고, 뚜껑덮고 센불에서 10분 끓여주고\n한번 뒤집어서 뚜껑덮고 중불에 10분\n또 한번 뒤집어서 10분 완전히 졸여주면 끝!\n물이 갑자기 졸아들수 있으니, 중간중간 확인하세요."}, {"id": "rs14", "title": "매콤쪽갈비찜", "body": "매콤쪽갈비찜\n냄비에 고기가 잠길만큼 물을 먼저 끓여주세요.\n끓는 물에 고기넣고, 뚜껑덮고 10-15분 강불로 고기의 뼈가 양쪽으로 보일때까지 충분히 끓이세요.(이때 덜 끓이면 졸일때 오래 졸여야해요.)\n끓인 물은 버리고, 삻은고기+물500ml(고기가 살짝 잠길정도)+소스 2/3넣고, 강불에서 뚜껑열고 10-15분정도 끓이다가\n감자,양파,당근을 모두넣고 강불에서 감자가 익을때까지 조리듯이 끓여주세요. (감자가 푹 익으면서 걸죽한 농도가 될 거에요. 졸일때 고기가 부드럽지 않은데 물이 너무 졸았다 싶으면 물 보충해서 끓이시면 됩니다.)\n나머지 소스로 입맛에 맞게 조절하세요. (기호에 따라 참기름 한스푼 추가)"}, {"id": "rs15", "title": "숟가락 동그랑땡", "body": "숟가락 동그랑땡\n동그랑땡 팩을 믹싱볼에 넣고 계란2-3개 넣고 숟가락으로 잘 저어 섞어주세요. (반죽이 걸죽하게 만들어질 정도이면 됩니다. 계란 2개 먼저 넣어보시고, 그 다음에 부족하다 싶으면 1개 더 넣으세요.)\n중약불에서 달군 팬에 기름을 넉넉하게 두르고\n숟가락으로 반죽을 떠서 하나씩 올려주세요.\n밑쪽이 살짝 익었으면 한번씩 뒤집어주고, 앞뒤로 노릇하게 익혀주면 끝!!"}, {"id": "rs16", "title": "오징어대패삼겹볶음", "body": "오징어대패삼겹볶음\n대패삼겹살을 80%이상 노릇하게 구워주세요.\n야채를 넣어주고, 양파가 살짝 색이 변할 정도되면,\n해동된 오징어를 넣고, 소스넣고 볶아주면 완성!!\n남은 양념으로 입맛에 맞게 조절하세요."}, {"id": "rs17", "title": "오징어볶음", "body": "오징어볶음\n달군팬에 식용유 1T넣고, 해동한 오징어를 강불에서 반정도 익혀주세요.\n야채와 양념 2/3정도 넣고, 강불에서 야채와 오징어가 익을 때까지 볶아주세요.\n남은 양념으로 입맛에 맞게 조절하세요."}, {"id": "rs18", "title": "우삼겹숙주볶음", "body": "우삼겹숙주볶음\n달군팬에 우삼겹을 구워, 고기는 따로 겉어내고\n고기기름 그대로 약불에서 양념장 넣고 바짝 조리듯이 양념장을 한번 끓여주세요. (양념장 조절해서 넣으세요)\n숙주와 구워둔 우삼겹을 넣고 빠르게 샌불에서 1분정도 볶아주세요. (너무 오래볶으면 숙주가 숨이 너무 죽어요.)\n마무리는 통깨로!"}, {"id": "rs19", "title": "우삼겹숙주찜", "body": "우삼겹숙주찜\n넓은 냄비에 숙주를 넓게 깔고, 그 위에 우삼겹과 부추를 올려주세요.\n소스의 1/2을 우삼겹위에 뿌려주시고, 강불에서 뚜껑덮고 8-10정도 익혀주시면 끝!\n남은 소스에 찍어 드시면 됩니다. (레몬즙이나 연겨자를 추가하셔서 찍어 드셔도 맛있어요)"}, {"id": "rs20", "title": "우삼겹알배추샤브찜", "body": "우삼겹알배추샤브찜\n넓은 냄비에 숙주를 넓게 깔고, 그 위에 배추와 우삼겹을 올려주세요.\n강불에서 뚜껑덮고 8-10정도 익혀주시면 끝!\n보내드린 소스에 찍어 드시면 됩니다. (와사비나 연겨자를 추가하셔서 찍어 드셔도 맛있어요)"}, {"id": "rs21", "title": "지코바 치킨", "body": "지코바 치킨\n달군 팬에 닭다리살을 2/2정도 익을정도로 앞뒤로 볶아주세요..\n떡을 넣고 닭고기 기름에 살짝 튀기듯 구워주고 양념장을 넣고 잘 섞어 볶아주세요.\n양념이 고루 배이면 완성!"}, {"id": "rs22", "title": "쭈꾸미볶음", "body": "쭈꾸미볶음\n해동한 쭈꾸미를 물에 한번 씻어 물기를 털어 먹기좋은 크기로 잘라줍니다. (다리 두개정도씩 자르시면 알맞아요. 손질된 냉동 쭈꾸미 입니다.)\n뜨겁게 달군팬에 쭈꾸미를 넣고 뚜껑덮고 2-3분 두세요.\n국물없는 쭈꾸미볶음을 원하시면 이때 생긴 물을 버려주세시고,채반에 받쳐 물기를 최대한 빼주세요.\n강불에서 야채넣고 수분 날려준후,양념넣고 한번더  볶다가 쭈꾸미를 넣고 볶아줍줍니다. (너무 오래 볶지마세요.) 기호에 맞게 참기름1,깨, 청양고추 추가!"}, {"id": "rs23", "title": "찜닭", "body": "찜닭\n넓은 팬에 양파,당면,떡을 제외한 모든 재료를 넣는다.\n(Tip: 닭을 기름에 살짝 구운다음 조리하시면 더 맛있어요.)\n물 500ml 를 첨가하여  (자작할정도만) 강불에서 10~15분 정도 끓인다.\n육수가 80% 정도 졸아지면 양파,당면,떡을 넣고 중약불에서 5~7분 더 끓인다.\n감자가 익으면 취향에 따라 참깨, 참기름을 음식위에 뿌려 드시면면 됩니다."}, {"id": "rs24", "title": "콩나물 불고기", "body": "콩나물 불고기\n양파> 콩나물 2/3> 고기 > 남은 콩나물> 대파> 양념장\n순서로 팬에 올려준후 강불에 둡니다..\n팬이 달궈지면 중불로 유지하며 볶아주세요.\n잘 섞어서 고기가 익으면 약불로 줄여 졸여면서 드시면 맛있습니다.\n남은 양념에 김가루 등을 추가하여 밥을  볶아 드셔도 맛있습니다."}, {"id": "rs25", "title": "콩나물해물찜", "body": "콩나물해물찜\n깨끗이 씻은 콩나물을 웍에 넣고 가운데에 공간을 만들어 물200ml정도 부어  뚜껑닫고 끓어오를때부터 2분30초정도 쪄준 후, 찬물에 행궈 나두세요.\n달군 웍에 식용유 2정도 넣고, 해산물 팩 넣어 2/3정도 익혀주세요.\n콩나물, 야채, 소스 다 넣고 섞어주고, 살짝 끓어오르면\n보내드린 전분에 물 100ml정도 넣고 잘 섞어서 걸죽한 양념이 되도록 한번 더 샌불에 끓여주시면 됩니다."}];
 DEFAULT_MENU.forEach(function(m){
   m.servings = SEED_SERVINGS[m.id] || 1;
   m.ingredients = JSON.parse(JSON.stringify(SEED_INGREDIENTS[m.id] || []));
@@ -2044,7 +2067,7 @@ ko:{
   admin:'관리자', back:'뒤로',
   coverTagline:'Naperville 지역 한인분들을 위한 로컬 케이터링',
   coverWeek:'이번 주 메뉴가 열렸습니다',
-  orderWindowLabel:'주문 기간', orderWindow:'월요일 오전 9:00 ~ 화요일 오후 7:00',
+  orderWindowLabel:'주문 기간', orderWindow:'월요일 오전 9:00 ~ 화요일 오후 9:00',
   orderBtn:'주문하기',
   browseBtn:'이번 주 메뉴 보기',
   closedLine:'지금은 주문 기간이 아닙니다 · 다음 주문은 월요일 오전 9시에 열립니다',
@@ -2055,7 +2078,7 @@ ko:{
   owTitle:'주문창 설정', owStatusLabel:'현재 상태', owOpen:'열림', owClosed:'닫힘',
   owSourceAuto:'일정에 따라 자동', owSourceOpen:'관리자가 강제로 엶', owSourceClosed:'관리자가 강제로 닫음',
   owModeAuto:'자동', owModeOpen:'강제 열기', owModeClosed:'강제 닫기', owNextOpen:'다음 주문 시작',
-  owHint:'자동 모드에서는 매주 월요일 오전 9시에 열리고 화요일 오후 7시에 닫힙니다. (시카고 시간 기준)',
+  owHint:'자동 모드에서는 매주 월요일 오전 9시에 열리고 화요일 오후 9시에 닫힙니다. (시카고 시간 기준)',
   menuTitle:'이번 주 메뉴', menuSub:'수량을 골라 담아 주세요. (조리전) 표시는 밀키트입니다.',
   kitBadge:'밀키트', emptyMenu:'이번 주 메뉴가 아직 준비 중입니다.',
   viewCart:'장바구니 보기', itemsCount:'총 {n}개',
@@ -2096,7 +2119,7 @@ ko:{
   deliveryText:'배달 · {win} · {addr}',
   winTextExact:'정확한 시간 {time}',
   adminTitle:'관리자 화면',
-  tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리',
+  tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'조리법 관리',
   deleteBtn:'삭제',
   emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
@@ -2109,6 +2132,12 @@ ko:{
   aggItem:'메뉴', aggQty:'총 수량', aggAmt:'금액', aggTotal:'전체', qtyUnit:'개',
   customerLbl:'주문자', fulfillLbl:'수령', payLbl:'결제',
   addMenuBtn:'새 메뉴 추가', editBtn:'편집',
+  recipesBtn:'조리법 보기', recipesTitle:'조리법', recipesSub:'밀키트 조리법을 모아 두었습니다. 메뉴를 눌러 조리법을 확인하세요.',
+  recipeSearchPh:'메뉴 이름으로 찾기', recipesEmpty:'아직 등록된 조리법이 없습니다.', recipesNoMatch:'검색 결과가 없습니다.',
+  recipesBackList:'목록으로', recipeAdminSub:'손님 화면에 보이는 조리법을 추가·편집·삭제할 수 있습니다.',
+  addRecipeBtn:'조리법 추가', rcTitle:'메뉴 이름', rcBody:'조리법 내용',
+  recipeEditorNew:'새 조리법', recipeEditorEdit:'조리법 편집',
+  deleteRecipeConfirm:'이 조리법을 삭제할까요?', errRecipeTitle:'메뉴 이름을 입력해 주세요.',
   editorTitleNew:'새 메뉴 추가', editorTitleEdit:'메뉴 편집',
   fNameKo:'이름 (한국어)', fNameEn:'이름 (영문 로마자)', fPrice:'최종 판매가 ($)', finalPriceHint:'손님 화면에 표시되는 가격입니다. 아래 자동 계산 판매가는 참고용입니다.',
   fDescKo:'설명 (한국어)', fDescEn:'설명 (영문)', fPhoto:'사진 URL',
@@ -2139,7 +2168,7 @@ en:{
   admin:'Admin', back:'Back',
   coverTagline:'Local Korean catering for the Naperville community',
   coverWeek:"This week's menu is open",
-  orderWindowLabel:'Ordering window', orderWindow:'Monday 9:00 AM – Tuesday 7:00 PM',
+  orderWindowLabel:'Ordering window', orderWindow:'Monday 9:00 AM – Tuesday 9:00 PM',
   orderBtn:'Order Now',
   browseBtn:"View this week's menu",
   closedLine:'Ordering is closed · Next opening: Monday 9:00 AM',
@@ -2150,7 +2179,7 @@ en:{
   owTitle:'Order Window', owStatusLabel:'Current status', owOpen:'Open', owClosed:'Closed',
   owSourceAuto:'automatic by schedule', owSourceOpen:'forced open by admin', owSourceClosed:'forced closed by admin',
   owModeAuto:'Auto', owModeOpen:'Force open', owModeClosed:'Force closed', owNextOpen:'Next opening',
-  owHint:'Auto mode opens every Monday 9:00 AM and closes Tuesday 7:00 PM (Chicago time).',
+  owHint:'Auto mode opens every Monday 9:00 AM and closes Tuesday 9:00 PM (Chicago time).',
   menuTitle:"This Week's Menu", menuSub:'Choose quantities to add. Items marked "Meal kit" need cooking at home.',
   kitBadge:'Meal kit', emptyMenu:"This week's menu is not ready yet.",
   viewCart:'View Cart', itemsCount:'{n} items',
@@ -2191,7 +2220,7 @@ en:{
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
   adminTitle:'Admin',
-  tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu',
+  tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Recipes',
   deleteBtn:'Delete',
   emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
@@ -2204,6 +2233,12 @@ en:{
   aggItem:'Item', aggQty:'Total Qty', aggAmt:'Amount', aggTotal:'Total', qtyUnit:'',
   customerLbl:'Customer', fulfillLbl:'Fulfillment', payLbl:'Payment',
   addMenuBtn:'Add Menu', editBtn:'Edit',
+  recipesBtn:'Recipes', recipesTitle:'Recipes', recipesSub:'Cooking instructions for the meal kits, all in one place. Tap a dish to see how to cook it.',
+  recipeSearchPh:'Search by dish name', recipesEmpty:'No recipes yet.', recipesNoMatch:'No matching recipes.',
+  recipesBackList:'Back to list', recipeAdminSub:'Add, edit, or delete the recipes customers see.',
+  addRecipeBtn:'Add Recipe', rcTitle:'Dish name', rcBody:'Cooking instructions',
+  recipeEditorNew:'New Recipe', recipeEditorEdit:'Edit Recipe',
+  deleteRecipeConfirm:'Delete this recipe?', errRecipeTitle:'Please enter a dish name.',
   editorTitleNew:'Add Menu', editorTitleEdit:'Edit Menu',
   fNameKo:'Name (Korean)', fNameEn:'Name (English)', fPrice:'Final price ($)', finalPriceHint:'This is the price customers see. The auto-calculated price below is a reference only.',
   fDescKo:'Description (Korean)', fDescEn:'Description (English)', fPhoto:'Photo URL',
@@ -2299,7 +2334,7 @@ var payMethod = 'Zelle';
 var lastOrder = null;
 
 /* ================= 주문창 (주간 주문 기간) =================
-   자동 모드: 시카고 시간 월요일 09:00에 열리고 화요일 19:00에 닫힌다.
+   자동 모드: 시카고 시간 월요일 09:00에 열리고 화요일 21:00에 닫힌다.
    관리자는 자동 / 강제 열기 / 강제 닫기 중 하나로 바꿀 수 있다. */
 var LS_SETTINGS = 'hanspoon_settings_v1';
 var settings = loadJSON(LS_SETTINGS, {orderMode:'auto'});
@@ -2315,7 +2350,7 @@ function chicagoParts(now){
 function isAutoOpen(now){
   var c = chicagoParts(now);
   if(c.day === 1) return c.minutes >= 540;   /* 월요일 09:00부터 */
-  if(c.day === 2) return c.minutes < 1140;  /* 화요일 19:00 전까지 */
+  if(c.day === 2) return c.minutes < 1260;  /* 화요일 21:00 전까지 */
   return false;
 }
 function isOrderOpen(now){
@@ -2433,7 +2468,7 @@ function setLang(l){
 }
 
 /* ================= 화면 전환 ================= */
-var VIEWS = ['cover','menu','cart','checkout','confirm','admin'];
+var VIEWS = ['cover','menu','cart','checkout','confirm','recipes','admin'];
 function showView(v){
   if((v === 'cart' || v === 'checkout') && !isOrderOpen()) v = 'menu';
   view = v;
@@ -2447,6 +2482,7 @@ function showView(v){
   document.getElementById('backRow').classList.toggle('hidden', !(v === 'cart' || v === 'checkout'));
   document.getElementById('adminLink').textContent = v === 'admin' ? t('backToShop') : t('admin');
   if(v === 'menu') renderMenu();
+  if(v === 'recipes') renderRecipes();
   if(v === 'cart') renderCart();
   if(v === 'checkout'){ renderSummary(); }
   if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); }
@@ -2461,6 +2497,168 @@ function toggleAdmin(){
   if(view === 'admin') showView('cover');
   else showView('admin');
 }
+/* ================= 조리법 (손님 보기 + 관리자 편집) =================
+   데이터: 공유 문서 hanspoon/main의 recipes 필드 ({__ts, items} 개정
+   스탬프 형식, 메뉴와 같은 방식). 로컬 캐시/폴백은 localStorage
+   'hanspoon_recipes_v1'. 손님은 로그인 없이, 주문창이 닫혀 있어도
+   볼 수 있다. 본문은 연주의 원문 그대로 — 여기서 다듬지 않는다. */
+var LS_RECIPES = 'hanspoon_recipes_v1';
+function normalizeRecipes(list){
+  if(!Array.isArray(list)) return [];
+  var out = [];
+  list.forEach(function(r){
+    if(!r || typeof r !== 'object' || !r.id) return;
+    out.push({id:String(r.id),
+      title:(typeof r.title === 'string' ? r.title : ''),
+      body:(typeof r.body === 'string' ? r.body : '')});
+  });
+  return out;
+}
+var recipes = loadJSON(LS_RECIPES, null);
+if(!recipes) recipes = JSON.parse(JSON.stringify(SEED_RECIPES));
+recipes = normalizeRecipes(recipes);
+saveJSON(LS_RECIPES, recipes);
+var recipeQuery = '';
+var recipeOpenId = null;
+function sortedRecipes(){
+  return recipes.slice().sort(function(a, b){ return a.title.localeCompare(b.title, 'ko'); });
+}
+function recipeById(id){
+  for(var i = 0; i < recipes.length; i++){ if(recipes[i].id === id) return recipes[i]; }
+  return null;
+}
+function saveRecipes(){ saveJSON(LS_RECIPES, recipes); }
+
+/* ---------- 손님 조리법 화면 ---------- */
+function renderRecipes(){
+  var box = document.getElementById('recipesBody');
+  if(!box) return;
+  var open = recipeOpenId ? recipeById(recipeOpenId) : null;
+  if(recipeOpenId && !open) recipeOpenId = null;
+  if(open){
+    box.innerHTML =
+      '<button type="button" class="btn-secondary" style="min-height:44px;padding:10px 18px" onclick="closeRecipe()">← ' + esc(t('recipesBackList')) + '</button>' +
+      '<h3 class="card-title" style="margin-top:16px">' + esc(open.title) + '</h3>' +
+      '<div class="card"><div class="recipe-body">' + esc(open.body) + '</div></div>';
+    return;
+  }
+  box.innerHTML =
+    '<div class="field" style="margin-top:14px"><input type="text" id="recipeSearch" placeholder="' + esc(t('recipeSearchPh')) + '" value="' + esc(recipeQuery) + '" oninput="recipeSearchInput(this.value)"></div>' +
+    '<div id="recipeListBox"></div>';
+  renderRecipeList();
+}
+function renderRecipeList(){
+  var box = document.getElementById('recipeListBox');
+  if(!box) return;
+  var q = recipeQuery.trim();
+  var list = sortedRecipes().filter(function(r){ return !q || r.title.indexOf(q) >= 0; });
+  if(!recipes.length){
+    box.innerHTML = '<div class="empty-note">' + esc(t('recipesEmpty')) + '</div>';
+    return;
+  }
+  if(!list.length){
+    box.innerHTML = '<div class="empty-note">' + esc(t('recipesNoMatch')) + '</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(r){
+    return '<button type="button" class="recipe-row" onclick="openRecipe(\'' + r.id + '\')">' +
+      '<span class="rt">' + esc(r.title) + '</span><span class="chev">›</span></button>';
+  }).join('');
+}
+function recipeSearchInput(v){
+  recipeQuery = v;
+  renderRecipeList();
+  saveViewState();
+}
+function openRecipe(id){
+  recipeOpenId = id;
+  renderRecipes();
+  window.scrollTo({top:0});
+  saveViewState();
+}
+function closeRecipe(){
+  recipeOpenId = null;
+  renderRecipes();
+  saveViewState();
+}
+
+/* ---------- 관리자 조리법 관리 (메뉴 관리 옆 탭) ---------- */
+var recipeEditingId = null;
+var recipeDraft = null;
+function renderAdminRecipes(){
+  var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('recipeAdminSub')) + '</p>' +
+    '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="openRecipeEditor(\'new\')">' + esc(t('addRecipeBtn')) + '</button>';
+  if(recipeEditingId !== null && recipeDraft) html += recipeEditorHTML();
+  if(!recipes.length){
+    html += '<div class="empty-note">' + esc(t('recipesEmpty')) + '</div>';
+    return html;
+  }
+  html += sortedRecipes().map(function(r){
+    return '<div class="menu-admin-row">' +
+      '<div class="mrow-info"><div class="mn">' + esc(r.title) + '</div></div>' +
+      '<div class="mrow-btns">' +
+        '<button type="button" class="mini-btn" onclick="openRecipeEditor(\'' + r.id + '\')">' + esc(t('editBtn')) + '</button>' +
+        '<button type="button" class="mini-btn danger" onclick="deleteRecipe(\'' + r.id + '\')">' + esc(t('deleteBtn')) + '</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  return html;
+}
+function recipeEditorHTML(){
+  var d = recipeDraft;
+  return '<div class="editor-card">' +
+    '<div class="editor-title">' + esc(recipeEditingId === 'new' ? t('recipeEditorNew') : t('recipeEditorEdit')) + '</div>' +
+    edField(t('rcTitle'), '<input type="text" value="' + esc(d.title) + '" oninput="recipeDraftSet(\'title\',this.value)">') +
+    edField(t('rcBody'), '<textarea class="ed-ta" id="rc-body" oninput="recipeDraftSet(\'body\',this.value)">' + esc(d.body || '') + '</textarea><button type="button" class="note-big-btn" onclick="openRecipeNoteEditor()">' + esc(t('noteBigBtn')) + '</button>') +
+    '<div class="editor-btns">' +
+      '<button type="button" class="save" onclick="saveRecipeEditor()">' + esc(t('saveBtn')) + '</button>' +
+      '<button type="button" class="cancel" onclick="cancelRecipeEditor()">' + esc(t('cancelBtn')) + '</button>' +
+    '</div>' +
+  '</div>';
+}
+function recipeDraftSet(field, val){ if(recipeDraft) recipeDraft[field] = val; }
+function openRecipeEditor(id){
+  if(id === 'new'){
+    recipeEditingId = 'new';
+    recipeDraft = {title:'', body:''};
+  } else {
+    var r = recipeById(id); if(!r) return;
+    recipeEditingId = id;
+    recipeDraft = JSON.parse(JSON.stringify(r));
+  }
+  renderAdmin(); showAdminTab('recipes');
+  var el = document.querySelector('.editor-card');
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function cancelRecipeEditor(){
+  recipeEditingId = null; recipeDraft = null;
+  renderAdmin(); showAdminTab('recipes');
+}
+function saveRecipeEditor(){
+  var d = recipeDraft; if(!d) return;
+  var title = (d.title || '').trim();
+  if(!title){ alert(t('errRecipeTitle')); return; }
+  if(recipeEditingId === 'new'){
+    recipes.push({id:'r' + Date.now().toString(36) + Math.floor(Math.random() * 1000), title:title, body:(d.body || '')});
+  } else {
+    var r = recipeById(recipeEditingId); if(!r) return;
+    r.title = title; r.body = (d.body || '');
+  }
+  recipeEditingId = null; recipeDraft = null;
+  saveRecipes();
+  renderAdmin(); showAdminTab('recipes');
+  renderRecipes();
+}
+function deleteRecipe(id){
+  if(!confirm(t('deleteRecipeConfirm'))) return;
+  recipes = recipes.filter(function(r){ return r.id !== id; });
+  if(recipeEditingId === id){ recipeEditingId = null; recipeDraft = null; }
+  if(recipeOpenId === id) recipeOpenId = null;
+  saveRecipes();
+  renderAdmin(); showAdminTab('recipes');
+  renderRecipes();
+}
+
 </script>
 
 <script>
@@ -2681,7 +2879,7 @@ function newOrder(){
 /* ================= 관리자 ================= */
 function showAdminTab(tab){
   adminTab = tab; saveViewState();
-  ['orders','agg','shop','menu'].forEach(function(k){
+  ['orders','agg','shop','menu','recipes'].forEach(function(k){
     document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
     document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
   });
@@ -2745,6 +2943,7 @@ function renderAdmin(){
       '<tr><td><strong>' + esc(t('aggTotal')) + '</strong></td><td class="num">' + grandQty + esc(t('qtyUnit')) + '</td><td class="num">' + money(grandAmt) + '</td></tr></table>';
   document.getElementById('adminShop').innerHTML = renderShopHTML();
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
+  document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
   if(reorderMode && typeof initReorderDrag === 'function') initReorderDrag();
   renderAdminMap();
 }
@@ -3053,7 +3252,7 @@ function cloudFetchDoc(){
     return r.json().then(function(doc){
       var f = (doc && doc.fields) || {};
       var out = {};
-      ['menus','orders','settings'].forEach(function(k){
+      ['menus','orders','settings','recipes'].forEach(function(k){
         if(f[k] && typeof f[k].stringValue === 'string') out[k] = f[k].stringValue;
       });
       return {ok:true, authError:false, fields:out};
@@ -3091,19 +3290,21 @@ window.__hsCloudSave = function(key){
   var field = null;
   if(key === LS_MENU) field = 'menus';
   else if(typeof LS_SETTINGS !== 'undefined' && key === LS_SETTINGS) field = 'settings';
+  else if(typeof LS_RECIPES !== 'undefined' && key === LS_RECIPES) field = 'recipes';
   if(!field) return;
   /* 메뉴 저장은 개정 스탬프를 찍는다 — cloudInit이 오래된 서버 복사본으로
      최신 로컬 편집(가격 포함)을 덮지 않게 하기 위한 것 */
   if(field === 'menus') hsMenuTsSet(Date.now());
+  if(field === 'recipes') hsRecipeTsSet(Date.now());
   /* 값은 예약 시점에 스냅샷한다 — 콜백이 늦게 울릴 때 그 사이 되돌려진
      전역 값을 읽어 옛 값을 서버에 다시 쓰는 일을 막는다 (버그 수정) */
-  var snap = JSON.parse(JSON.stringify(field === 'menus' ? menu : settings));
+  var snap = JSON.parse(JSON.stringify(field === 'menus' ? menu : (field === 'recipes' ? recipes : settings)));
   clearTimeout(cloudTimers[field]);
   var send = function(){
     var o = {};
     /* 메뉴는 스탬프와 함께 감싸 보낸다 ({__ts, items}) — 받는 쪽은
        예전 배열 형식도 그대로 읽는다 */
-    o[field] = (field === 'menus') ? {__ts: hsMenuTsGet(), items: snap} : snap;
+    o[field] = (field === 'menus') ? {__ts: hsMenuTsGet(), items: snap} : (field === 'recipes') ? {__ts: hsRecipeTsGet(), items: snap} : snap;
     cloudPatchFields(o).then(cloudWriteDone);
   };
   /* 설정과 메뉴는 디바운스 없이 즉시 쓴다 — 저장 직후 앱을 백그라운드로
@@ -3114,6 +3315,15 @@ window.__hsCloudSave = function(key){
 window.__hsCloudRefreshOrders = function(){
   cloudFetchDoc().then(function(res){
     if(res.ok && res.fields){
+      var prRaw2 = parseField(res.fields.recipes);
+      var pr2 = null, prTs2 = 0, prHas2 = false;
+      if(Array.isArray(prRaw2)){ pr2 = prRaw2; prHas2 = true; }
+      else if(prRaw2 && Array.isArray(prRaw2.items)){ pr2 = prRaw2.items; prTs2 = prRaw2.__ts || 0; prHas2 = true; }
+      if(prHas2 && prTs2 > hsRecipeTsGet()){
+        recipes = normalizeRecipes(pr2); hsRecipeTsSet(prTs2); cacheJSON(LS_RECIPES, recipes);
+        renderRecipes();
+        if(view === 'admin') renderAdmin();
+      }
       var ps = parseField(res.fields.settings);
       if(ps && ['auto','open','closed'].indexOf(ps.orderMode) >= 0){
         if((ps._ts || 0) >= (settings._ts || 0)){
@@ -3186,10 +3396,22 @@ function cloudInit(){
     var ps = parseField(f.settings);
     if(ps && ['auto','open','closed'].indexOf(ps.orderMode) >= 0 && (ps._ts || 0) >= (settings._ts || 0)){ settings = ps; cacheJSON(LS_SETTINGS, settings); }
     else seed.settings = settings;
+    /* 조리법: 메뉴와 같은 개정 스탬프 방식. 필드가 없으면 시드를
+       올리고, 서버가 최신이면 받아들이고, 이 기기가 최신이면
+       로컬을 다시 올린다. 빈 배열도 정당한 서버 값이다 */
+    var prRaw = parseField(f.recipes);
+    var pr = null, prTs = 0, prHas = false;
+    if(Array.isArray(prRaw)){ pr = prRaw; prHas = true; }
+    else if(prRaw && Array.isArray(prRaw.items)){ pr = prRaw.items; prTs = prRaw.__ts || 0; prHas = true; }
+    if(prHas && prTs >= hsRecipeTsGet()){
+      recipes = normalizeRecipes(pr); hsRecipeTsSet(prTs); cacheJSON(LS_RECIPES, recipes);
+    } else {
+      seed.recipes = {__ts: hsRecipeTsGet(), items: recipes};
+    }
     cloudReady = true;
     if(Object.keys(seed).length) cloudPatchFields(seed).then(cloudWriteDone);
     var finish = function(){
-      renderMenu(); renderCart(); renderSummary(); renderAdmin(); renderCover();
+      renderMenu(); renderCart(); renderSummary(); renderAdmin(); renderCover(); renderRecipes();
       if(hsHasSession()){
         loadOrdersCollection().then(function(r){
           if(r === 'ok') renderAdmin();
@@ -3310,7 +3532,7 @@ function renderAdminMap(){
     bounds.push([o.lat, o.lng]);
   });
   if(route.length > 1){
-    adminRouteLine = L.polyline(bounds, {color:'#1E4634', weight:3, opacity:0.75}).addTo(adminMap);
+    adminRouteLine = L.polyline(bounds, {color:'#E8590C', weight:3, opacity:0.75}).addTo(adminMap);
   }
   if(bounds.length === 1) adminMap.setView(bounds[0], 14);
   else if(bounds.length > 1) adminMap.fitBounds(bounds, {padding: [30, 30]});
@@ -3465,6 +3687,7 @@ function onPhotoFile(input){
 
 /* ================= 노트 팝업 편집기 ================= */
 var noteField = null;
+var recipeNoteMode = false;
 var NOTE_LABELS = {recipe:'fRecipe', cautions:'fCautions', notes:'fNotes'};
 function openNoteEditor(field){
   if(!editDraft) return;
@@ -3479,8 +3702,17 @@ function openNoteEditor(field){
 function closeNoteEditor(){
   document.getElementById('noteModal').classList.add('hidden');
   noteField = null;
+  recipeNoteMode = false;
 }
 function noteModalSave(){
+  if(recipeNoteMode && recipeDraft){
+    var rv = document.getElementById('noteModalTa').value;
+    recipeDraft.body = rv;
+    var rta = document.getElementById('rc-body');
+    if(rta) rta.value = rv;
+    closeNoteEditor();
+    return;
+  }
   if(noteField && editDraft){
     var v = document.getElementById('noteModalTa').value;
     editDraft[noteField] = v;
@@ -3491,6 +3723,16 @@ function noteModalSave(){
   closeNoteEditor();
 }
 function noteModalCancel(){ closeNoteEditor(); }
+function openRecipeNoteEditor(){
+  if(!recipeDraft) return;
+  recipeNoteMode = true;
+  document.getElementById('noteModalTitle').textContent = t('rcBody');
+  document.getElementById('noteModalTa').value = recipeDraft.body || '';
+  document.getElementById('noteModalOk').textContent = t('saveBtn');
+  document.getElementById('noteModalCancel').textContent = t('cancelBtn');
+  document.getElementById('noteModal').classList.remove('hidden');
+  setTimeout(function(){ var ta = document.getElementById('noteModalTa'); if(ta) ta.focus(); }, 50);
+}
 
 /* ================= 주소 자동완성 =================
    제공자 교체 지점은 addressSuggest() 하나뿐이다: 실서비스에서 Google
@@ -3793,7 +4035,9 @@ function saveViewState(){
     reorder: (typeof reorderMode !== 'undefined') ? !!reorderMode : false,
     scroll: Math.max(0, Math.round(window.scrollY || 0)),
     editingId: (typeof editingId !== 'undefined') ? editingId : null,
-    draft: (typeof editDraft !== 'undefined') ? editDraft : null
+    draft: (typeof editDraft !== 'undefined') ? editDraft : null,
+    recipe: (typeof recipeOpenId !== 'undefined') ? recipeOpenId : null,
+    rq: (typeof recipeQuery !== 'undefined') ? recipeQuery : ''
   };
   try{ localStorage.setItem(LS_VIEW, JSON.stringify(st)); }catch(e){}
 }
@@ -3834,11 +4078,17 @@ function restoreViewState(){
     /* 거절하면 초안은 버리고 아래에서 화면만 복원한다 */
   }
   if(st.v === 'admin'){
-    adminTab = ['orders','agg','shop','menu'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
+    adminTab = ['orders','agg','shop','menu','recipes'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
     if(st.reorder && adminTab === 'menu') reorderMode = true;
     showView('admin');
     showAdminTab(adminTab);
   } else {
+    /* 조리법 화면은 검색어와 열려 있던 조리법까지 되살린다 */
+    if(st.v === 'recipes'){
+      if(typeof st.rq === 'string') recipeQuery = st.rq;
+      recipeOpenId = st.recipe || null;
+      if(recipeOpenId && !recipeById(recipeOpenId)) recipeOpenId = null;
+    }
     /* cart/checkout 복원도 showView를 거치므로 주문창이 닫혀 있으면
        기존 가드가 그대로 메뉴 화면으로 돌려보낸다 */
     showView(st.v);
@@ -4031,6 +4281,21 @@ function hsMenuTsGet(){
 function hsMenuTsSet(ts){
   hsMenuTsCache = ts;
   try{ localStorage.setItem(LS_MENU_TS, String(ts)); }catch(e){}
+}
+/* ---------- 조리법 개정 스탬프 (메뉴와 같은 방식) ---------- */
+var LS_RECIPES_TS = 'hanspoon_recipes_ts';
+var hsRecipeTsCache;
+function hsRecipeTsGet(){
+  if(hsRecipeTsCache === undefined){
+    var v = 0;
+    try{ v = parseInt(localStorage.getItem(LS_RECIPES_TS) || '0', 10) || 0; }catch(e){}
+    hsRecipeTsCache = v;
+  }
+  return hsRecipeTsCache;
+}
+function hsRecipeTsSet(ts){
+  hsRecipeTsCache = ts;
+  try{ localStorage.setItem(LS_RECIPES_TS, String(ts)); }catch(e){}
 }
 /* ---------- 주문 컬렉션 ---------- */
 function orderDocUrl(no){ return FS_ORDERS_BASE + '/' + encodeURIComponent(no); }
