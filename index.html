@@ -288,6 +288,7 @@
   .confirm-detail{text-align:left;margin-top:18px}
   /* ---------- admin ---------- */
   .admin-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+  .admin-tabs-card .admin-tabs{margin-top:0}
   .admin-tabs button{
     padding:10px 14px;min-height:44px;border-radius:999px;
     border:1px solid var(--line);background:#fff;color:var(--brown);
@@ -656,6 +657,8 @@
 
     <div id="adminWindow"></div>
 
+    <h3 class="card-title" data-i18n="tabsTitle">관리 메뉴</h3>
+    <div class="card admin-tabs-card">
     <div class="admin-tabs">
       <button type="button" id="atabOrders" class="active" onclick="showAdminTab('orders')" data-i18n="tabOrders">주문 목록</button>
       <button type="button" id="atabAgg" onclick="showAdminTab('agg')" data-i18n="tabAgg">주문 집계</button>
@@ -663,6 +666,7 @@
       <button type="button" id="atabMenu" onclick="showAdminTab('menu')" data-i18n="tabMenu">메뉴 관리</button>
       <button type="button" id="atabRecipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">밀키트 조리법 관리</button>
       <button type="button" id="atabOrder" onclick="showAdminTab('order')" data-i18n="tabOrder">손님 화면 순서</button>
+    </div>
     </div>
 
     <div id="adminMapBlock" class="hidden">
@@ -2193,7 +2197,7 @@ ko:{
   deliveryText:'배달 · {win} · {addr}',
   winTextExact:'정확한 시간 {time}',
   adminTitle:'관리자 화면',
-  tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabOrder:'손님 화면 순서',
+  tabsTitle:'관리 메뉴', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabOrder:'손님 화면 순서',
   deleteBtn:'삭제',
   emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
@@ -2297,7 +2301,7 @@ en:{
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
   adminTitle:'Admin',
-  tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabOrder:'Display Order',
+  tabsTitle:'Manage', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabOrder:'Display Order',
   deleteBtn:'Delete',
   emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
