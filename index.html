@@ -429,8 +429,7 @@
   .sum-mult{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--muted)}
   .sum-mult input{width:88px;text-align:right}
   .sum-price{display:flex;align-items:center;gap:10px}
-  .note-big-btn{margin-top:8px;padding:8px 14px;border:1px solid var(--line);background:#fff;
-    border-radius:10px;font-size:13.5px;font-weight:700;color:var(--brown)}
+  .ed-ta.ta-big{cursor:pointer}
   .photo-file{margin-top:8px;font-size:14px;max-width:100%}
   .note-modal{position:fixed;inset:0;background:rgba(30,20,12,.55);z-index:200;
     display:flex;align-items:center;justify-content:center;padding:16px}
@@ -2235,7 +2234,7 @@ ko:{
   colBuyQty:'구입량', colBuyUnit:'구입 단위', colCost:'원가',
   scrollHint:'← 좌우로 밀어서 볼 수 있어요', multShortLbl:'배율',
   costPartialNote:'단가 없는 재료는 제외된 금액입니다', multLbl:'판매가 배수 (멀티플라이어)',
-  autoPriceLbl:'자동 계산 판매가 (참고)', applyBtn:'적용', noteBigBtn:'크게 쓰기', mapNeedLoc:'위치 확인 필요',
+  autoPriceLbl:'자동 계산 판매가 (참고)', applyBtn:'적용', mapNeedLoc:'위치 확인 필요',
   saveBtn:'저장', cancelBtn:'취소',
   deleteMenuConfirm:'이 메뉴를 삭제할까요? 장바구니에서도 함께 빠집니다.',
   errMenuName:'메뉴 이름을 입력해 주세요.',
@@ -2339,7 +2338,7 @@ en:{
   colBuyQty:'Buy qty', colBuyUnit:'Buy unit', colCost:'Cost',
   scrollHint:'← Scroll sideways to see all columns', multShortLbl:'Multiplier',
   costPartialNote:'excludes ingredients without a buy price', multLbl:'Price multiplier',
-  autoPriceLbl:'Auto price (reference)', applyBtn:'Apply', noteBigBtn:'Large editor', mapNeedLoc:'Location needs checking',
+  autoPriceLbl:'Auto price (reference)', applyBtn:'Apply', mapNeedLoc:'Location needs checking',
   saveBtn:'Save', cancelBtn:'Cancel',
   deleteMenuConfirm:'Delete this menu? It will also be removed from the cart.',
   errMenuName:'Please enter a menu name.',
@@ -2718,7 +2717,7 @@ function recipeEditorHTML(){
   return '<div class="editor-card">' +
     '<div class="editor-title">' + esc(recipeEditingId === 'new' ? t('recipeEditorNew') : t('recipeEditorEdit')) + '</div>' +
     edField(t('rcTitle'), '<input type="text" value="' + esc(d.title) + '" oninput="recipeDraftSet(\'title\',this.value)">') +
-    edField(t('rcBody'), '<textarea class="ed-ta" id="rc-body" oninput="recipeDraftSet(\'body\',this.value)">' + esc(d.body || '') + '</textarea><button type="button" class="note-big-btn" onclick="openRecipeNoteEditor()">' + esc(t('noteBigBtn')) + '</button>') +
+    edField(t('rcBody'), '<textarea class="ed-ta ta-big" id="rc-body" onclick="openRecipeNoteEditor()" oninput="recipeDraftSet(\'body\',this.value)">' + esc(d.body || '') + '</textarea>') +
     '<div class="editor-btns">' +
       '<button type="button" class="save" onclick="saveRecipeEditor()">' + esc(t('saveBtn')) + '</button>' +
       '<button type="button" class="cancel" onclick="cancelRecipeEditor()">' + esc(t('cancelBtn')) + '</button>' +
@@ -3231,9 +3230,9 @@ function editorHTML(){
     costSummaryHTML(d) +
     edField(t('fPrice'), '<input type="number" id="edPriceInput" value="' + esc(d.price) + '" min="0" step="any" oninput="draftSet(\'price\',this.value)">' +
       '<div class="hint">' + esc(t('finalPriceHint')) + '</div>') +
-    edField(t('fRecipe'), '<textarea class="ed-ta" id="ed-recipe" oninput="draftSet(\'recipe\',this.value)">' + esc(d.recipe || '') + '</textarea><button type="button" class="note-big-btn" onclick="openNoteEditor(\'recipe\')">' + esc(t('noteBigBtn')) + '</button>') +
-    edField(t('fCautions'), '<textarea class="ed-ta" id="ed-cautions" oninput="draftSet(\'cautions\',this.value)">' + esc(d.cautions || '') + '</textarea><button type="button" class="note-big-btn" onclick="openNoteEditor(\'cautions\')">' + esc(t('noteBigBtn')) + '</button>') +
-    edField(t('fNotes'), '<textarea class="ed-ta" id="ed-notes" oninput="draftSet(\'notes\',this.value)">' + esc(d.notes || '') + '</textarea><button type="button" class="note-big-btn" onclick="openNoteEditor(\'notes\')">' + esc(t('noteBigBtn')) + '</button>') +
+    edField(t('fRecipe'), '<textarea class="ed-ta ta-big" id="ed-recipe" onclick="openNoteEditor(\'recipe\')" oninput="draftSet(\'recipe\',this.value)">' + esc(d.recipe || '') + '</textarea>') +
+    edField(t('fCautions'), '<textarea class="ed-ta ta-big" id="ed-cautions" onclick="openNoteEditor(\'cautions\')" oninput="draftSet(\'cautions\',this.value)">' + esc(d.cautions || '') + '</textarea>') +
+    edField(t('fNotes'), '<textarea class="ed-ta ta-big" id="ed-notes" onclick="openNoteEditor(\'notes\')" oninput="draftSet(\'notes\',this.value)">' + esc(d.notes || '') + '</textarea>') +
     '<div class="editor-btns">' +
       '<button type="button" class="save" onclick="saveEditor()">' + esc(t('saveBtn')) + '</button>' +
       '<button type="button" class="cancel" onclick="cancelEditor()">' + esc(t('cancelBtn')) + '</button>' +
