@@ -487,17 +487,10 @@
           <input type="text" id="delivAddr" placeholder="123 Main St, Naperville, IL 60540" autocomplete="street-address" oninput="onAddrInput()">
           <div id="addrSuggest" class="addr-suggest hidden"></div>
         </div>
+        <div class="hint" data-i18n="delivTimeNote">배달 시간은 당일 동선에 따라 정해지며, 문자로 안내드립니다.</div>
         <div class="field">
-          <label class="flabel"><span data-i18n="winLabel">희망 시간대</span> <span class="req">*</span></label>
-          <div class="chips" id="deliveryWindows">
-            <button type="button" class="chip" data-win="w1" data-i18n="win1">오전 10시–12시</button>
-            <button type="button" class="chip" data-win="w2" data-i18n="win2">오후 12시–2시</button>
-            <button type="button" class="chip" data-win="exact" data-i18n="winExact">정확한 시간 지정</button>
-          </div>
-        </div>
-        <div class="field hidden" id="exactTimeField">
-          <label class="flabel" for="exactTime" data-i18n="exactTimeLabel">원하시는 시간</label>
-          <input type="time" id="exactTime" value="12:00">
+          <label class="flabel" for="timeRequest" data-i18n="timeReqLabel">특정 시간대가 꼭 필요하신 경우에만 적어주세요</label>
+          <input type="text" id="timeRequest" data-i18n-ph="timeReqPh" placeholder="예: 오후 1시 이전 / 오후 5시 이후" autocomplete="off">
         </div>
         <div class="hint" data-i18n="freeDelivNote">배달은 $100 이상 주문 시 10마일 이내 무료입니다.</div>
         <div class="warn" id="deliveryWarn" data-i18n="delivWarn">주문 금액이 $100 미만입니다. 배달은 $100 이상부터 무료이니 메뉴를 더 담아 주시거나 픽업을 선택해 주세요. (테스트 버전에서는 그대로 주문할 수 있습니다)</div>
@@ -2047,6 +2040,9 @@ ko:{
   pickupSlotLabel:'금요일 픽업 시간 선택',
   pickupLoc:'픽업 장소: Naperville 픽업 장소 (주문 확정 후 문자로 안내드립니다)',
   addrLabel:'배달 주소', winLabel:'희망 시간대',
+  delivTimeNote:'배달 시간은 당일 동선에 따라 정해지며, 문자로 안내드립니다.',
+  timeReqLabel:'특정 시간대가 꼭 필요하신 경우에만 적어주세요', timeReqPh:'예: 오후 1시 이전 / 오후 5시 이후',
+  timeReqAdmin:'⏰ 시간 요청', deliveryTextNoWin:'배달 · {addr}',
   mapTitle:'배달 지도', cloudOffline:'오프라인 — 이 기기에만 저장됩니다',
   win1:'오전 10시–12시', win2:'오후 12시–2시', winExact:'정확한 시간 지정',
   exactTimeLabel:'원하시는 시간',
@@ -2132,6 +2128,9 @@ en:{
   pickupSlotLabel:'Friday pickup time',
   pickupLoc:'Pickup location: Naperville pickup location (the exact spot will be texted after your order is confirmed)',
   addrLabel:'Delivery address', winLabel:'Preferred time window',
+  delivTimeNote:"Delivery times are set by the day's route and will be sent to you by text.",
+  timeReqLabel:'Only if you truly need a specific time, write it here', timeReqPh:'e.g. before 1 PM / after 5 PM',
+  timeReqAdmin:'⏰ Time request', deliveryTextNoWin:'Delivery · {addr}',
   mapTitle:'Delivery map', cloudOffline:'Offline — saved on this device only',
   win1:'10 AM – 12 PM', win2:'12 PM – 2 PM', winExact:'Exact time',
   exactTimeLabel:'Preferred time',
@@ -2358,7 +2357,9 @@ function winText(code, exactVal){
 }
 function fulfillTextOf(o){
   if(o.fulfill === 'pickup') return t('pickupText').replace('{slot}', o.slot || '');
-  return t('deliveryText').replace('{win}', winText(o.win, o.exactTime)).replace('{addr}', o.addr || '');
+  var w = winText(o.win, o.exactTime);
+  if(w) return t('deliveryText').replace('{win}', w).replace('{addr}', o.addr || '');
+  return t('deliveryTextNoWin').replace('{addr}', o.addr || '');
 }
 function payTextOf(pay){ return pay === 'Zelle' ? 'Zelle' : t('cash'); }
 
@@ -2526,14 +2527,7 @@ function setFulfill(f){
   document.getElementById('deliveryBlock').classList.toggle('hidden', f!=='delivery');
   renderSummary();
 }
-document.getElementById('deliveryWindows').addEventListener('click', function(e){
-  var btn = e.target.closest('button[data-win]'); if(!btn) return;
-  var chips = this.querySelectorAll('.chip');
-  for(var i=0;i<chips.length;i++) chips[i].classList.remove('active');
-  btn.classList.add('active');
-  deliveryWindow = btn.getAttribute('data-win');
-  document.getElementById('exactTimeField').classList.toggle('hidden', deliveryWindow !== 'exact');
-});
+/* 배달 시간대 선택 UI는 오너 지시로 제거됨 — 시간은 당일 동선으로 정하고 문자로 안내 */
 document.getElementById('payRow').addEventListener('click', function(e){
   var btn = e.target.closest('button[data-pay]'); if(!btn) return;
   var btns = this.querySelectorAll('button');
@@ -2587,7 +2581,7 @@ function submitOrder(){
     name: name, phone: phone,
     items: entries.map(function(e){ return {id:e.item.id, nameKo:e.item.nameKo, nameEn:e.item.nameEn, price:e.item.price, qty:e.qty}; }),
     total: cartTotal(),
-    fulfill: fulfill, slot:'', addr:'', win:'', exactTime:'', lat:null, lng:null,
+    fulfill: fulfill, slot:'', addr:'', win:'', exactTime:'', lat:null, lng:null, timeRequest:'',
     pay: payMethod
   };
   if(fulfill === 'pickup'){
@@ -2596,10 +2590,10 @@ function submitOrder(){
   } else {
     var addr = document.getElementById('delivAddr').value.trim();
     if(!addr) return showError(t('errAddr'));
-    if(!deliveryWindow) return showError(t('errWin'));
-    order.addr = addr; order.win = deliveryWindow;
+    order.addr = addr; order.win = '';
     order.lat = delivLat; order.lng = delivLng;
-    order.exactTime = document.getElementById('exactTime').value;
+    order.exactTime = '';
+    order.timeRequest = document.getElementById('timeRequest').value.trim();
   }
   showError('');
   lastOrder = order;
@@ -2631,9 +2625,7 @@ function newOrder(){
   document.getElementById('custPhone').value = '';
   document.getElementById('delivAddr').value = '';
   delivLat = null; delivLng = null;
-  var chips = document.querySelectorAll('#deliveryWindows .chip');
-  for(var i=0;i<chips.length;i++) chips[i].classList.remove('active');
-  document.getElementById('exactTimeField').classList.add('hidden');
+  document.getElementById('timeRequest').value = '';
   setFulfill('pickup');
   renderPickupSlots(); renderMenu(); renderCart(); renderSummary();
   showView('cover');
@@ -2677,6 +2669,7 @@ function renderAdmin(){
         '<div class="order-meta">' +
           '<div><span class="k">' + esc(t('customerLbl')) + '</span>' + esc(o.name) + ' · ' + esc(o.phone) + '</div>' +
           '<div><span class="k">' + esc(t('fulfillLbl')) + '</span>' + esc(fulfillTextOf(o)) + '</div>' +
+          (o.timeRequest ? '<div><span class="k">' + esc(t('timeReqAdmin')) + '</span>: ' + esc(o.timeRequest) + '</div>' : '') +
           '<div><span class="k">' + esc(t('payLbl')) + '</span>' + esc(payTextOf(o.pay)) + '</div>' +
         '</div>' +
         '<div class="order-items">' + o.items.map(function(it){
@@ -3161,12 +3154,14 @@ function renderAdminMap(){
   var missing = deliv.filter(function(o){ return !hasCoords(o); });
   var listHtml = route.map(function(o, i){
     return '<div class="map-row"><span class="map-num">' + (i + 1) + '</span><span>' +
-      esc(o.no) + ' · ' + esc(o.name) + ' · ' + esc(o.addr || '') + '</span></div>';
+      esc(o.no) + ' · ' + esc(o.name) + ' · ' + esc(o.addr || '') +
+      (o.timeRequest ? ' · ' + esc(t('timeReqAdmin')) + ': ' + esc(o.timeRequest) : '') + '</span></div>';
   }).join('');
   if(missing.length){
     listHtml += missing.map(function(o){
       return '<div class="map-row"><span class="map-missing">' + esc(t('mapNeedLoc')) + '</span><span>' +
-        esc(o.no) + ' · ' + esc(o.name) + ' · ' + esc(o.addr || '') + '</span></div>';
+        esc(o.no) + ' · ' + esc(o.name) + ' · ' + esc(o.addr || '') +
+        (o.timeRequest ? ' · ' + esc(t('timeReqAdmin')) + ': ' + esc(o.timeRequest) : '') + '</span></div>';
     }).join('');
   }
   document.getElementById('adminMapList').innerHTML = listHtml;
