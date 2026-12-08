@@ -309,6 +309,17 @@
   .order-items{background:var(--cream-soft);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
   .order-items .row{display:flex;justify-content:space-between;padding:2px 0;gap:10px}
   .order-total{text-align:right;font-weight:800;font-size:16px;color:var(--brown);margin-top:8px}
+  .order-card.prep-done{opacity:.6;background:#F2F8EE}
+  .prep-badge{display:inline-block;background:#2E7D32;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+  .prep-btn{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid #2E7D32;background:#2E7D32;color:#fff;font-size:14.5px;font-weight:800;font-family:inherit;cursor:pointer}
+  .prep-btn.undo{background:#fff;color:#2E7D32}
+  .cust-block{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-top:12px}
+  .cust-head{font-weight:800;font-size:15.5px;color:var(--brown)}
+  .cust-head .cphone{color:var(--muted);font-weight:700;font-size:13.5px;margin-left:6px}
+  .cust-head .ctotal{float:right;color:var(--green)}
+  .cdate{color:var(--muted);font-size:12.5px}
+  .cust-order{border-top:1px solid var(--line);padding:8px 0 2px;margin-top:8px;font-size:14px}
+  .cust-order .cline{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
   .del-btn{
     background:none;border:1px solid var(--line);color:var(--muted);
     border-radius:8px;padding:6px 10px;font-size:12.5px;
@@ -666,6 +677,7 @@
       <button type="button" id="atabMenu" onclick="showAdminTab('menu')" data-i18n="tabMenu">메뉴 관리</button>
       <button type="button" id="atabRecipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">밀키트 조리법 관리</button>
       <button type="button" id="atabOrder" onclick="showAdminTab('order')" data-i18n="tabOrder">손님 화면 순서</button>
+      <button type="button" id="atabCust" onclick="showAdminTab('cust')" data-i18n="tabCust">고객별 주문</button>
     </div>
     </div>
 
@@ -682,6 +694,7 @@
     <div id="adminMenu" class="hidden"></div>
     <div id="adminRecipes" class="hidden"></div>
     <div id="adminOrder" class="hidden"></div>
+    <div id="adminCust" class="hidden"></div>
 
     <div class="admin-actions">
       <button type="button" onclick="resetAll()" data-i18n="resetBtn">데이터 초기화</button>
@@ -2197,7 +2210,7 @@ ko:{
   deliveryText:'배달 · {win} · {addr}',
   winTextExact:'정확한 시간 {time}',
   adminTitle:'관리자 화면',
-  tabsTitle:'관리 메뉴', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabOrder:'손님 화면 순서',
+  tabsTitle:'관리 메뉴', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건',
   deleteBtn:'삭제',
   emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
@@ -2301,7 +2314,7 @@ en:{
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
   adminTitle:'Admin',
-  tabsTitle:'Manage', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabOrder:'Display Order',
+  tabsTitle:'Manage', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders',
   deleteBtn:'Delete',
   emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
@@ -2988,7 +3001,7 @@ function newOrder(){
 /* ================= 관리자 ================= */
 function showAdminTab(tab){
   adminTab = tab; saveViewState();
-  ['orders','agg','shop','menu','recipes','order'].forEach(function(k){
+  ['orders','agg','shop','menu','recipes','order','cust'].forEach(function(k){
     document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
     document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
   });
@@ -3022,8 +3035,8 @@ function renderAdmin(){
     ow.innerHTML = '<div class="empty-note">' + esc(t('emptyOrders')) + '</div>';
   } else {
     ow.innerHTML = orders.map(function(o, idx){
-      return '<div class="order-card">' +
-        '<div class="order-head"><div><span class="ono">' + esc(o.no) + '</span>' +
+      return '<div class="order-card' + (o.prepDone ? ' prep-done' : '') + '">' +
+        '<div class="order-head"><div><span class="ono">' + esc(o.no) + '</span>' + (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') +
         '<div class="otime">' + esc(o.createdAt) + '</div></div>' +
         '<button type="button" class="del-btn" onclick="deleteOrder(' + idx + ')">' + esc(t('deleteBtn')) + '</button></div>' +
         '<div class="order-meta">' +
@@ -3037,6 +3050,7 @@ function renderAdmin(){
           return '<div class="row"><span>' + esc(nm) + ' × ' + it.qty + '</span><span>' + money(it.price * it.qty) + '</span></div>';
         }).join('') + '</div>' +
         '<div class="order-total">' + esc(t('total')) + ' ' + money(o.total) + '</div>' +
+        '<button type="button" class="prep-btn' + (o.prepDone ? ' undo' : '') + '" onclick="togglePrepDone(' + idx + ')">' + esc(t(o.prepDone ? 'prepUndo' : 'prepDone')) + '</button>' +
       '</div>';
     }).join('');
   }
@@ -3054,9 +3068,87 @@ function renderAdmin(){
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
   document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
   document.getElementById('adminOrder').innerHTML = renderAdminOrder();
+  document.getElementById('adminCust').innerHTML = renderAdminCustomers();
   if(typeof initReorderDrag === 'function') initReorderDrag();
   renderAdminMap();
 }
+/*__HS_PREPCUST_START__*/
+/* ================= 준비 완료 + 고객별 주문 (2026-12-08) =================
+   준비 완료는 주문 객체의 prepDone 필드로 저장한다 — 주문 본문이
+   hanspoon_orders 문서의 data JSON 문자열이라 필드를 하나 얹는 것만으로
+   기존 저장 경로(saveJSON → syncOrdersUpserts → upsertOrderDoc)를
+   그대로 탄다. 문서 스키마·읽기 파서는 무변경. */
+function togglePrepDone(idx){
+  var o = orders[idx]; if(!o) return;
+  o.prepDone = !o.prepDone;
+  saveJSON(LS_ORDERS, orders);
+  renderAdmin();
+}
+/* 고객별 주문: 전화번호 숫자만으로 묶는다 (입력 형식이 달라도 같은 손님).
+   orders 배열이 이미 최신순이라 그룹 안에서도 최신 주문이 먼저 온다. */
+var custQuery = '';
+function custSearchInput(v){
+  custQuery = v;
+  var box = document.getElementById('custListBox');
+  if(box) box.innerHTML = custListHTML();
+}
+function custKeyOf(o){
+  var d = (o.phone || '').replace(/\D/g, '');
+  return d || (o.phone || '') || '(없음)';
+}
+function customerGroups(){
+  var byKey = {}, seq = [];
+  orders.forEach(function(o){
+    var k = custKeyOf(o);
+    if(!byKey[k]){
+      byKey[k] = {name:o.name || '', phone:o.phone || '', orders:[], total:0};
+      seq.push(byKey[k]);
+    }
+    byKey[k].orders.push(o);
+    byKey[k].total += o.total || 0;
+  });
+  return seq;
+}
+function custMatches(g, q){
+  if((g.name || '').toLowerCase().indexOf(q.toLowerCase()) >= 0) return true;
+  var qd = q.replace(/\D/g, '');
+  return !!qd && (g.phone || '').replace(/\D/g, '').indexOf(qd) >= 0;
+}
+function custListHTML(){
+  var q = custQuery.trim();
+  var groups = customerGroups().filter(function(g){ return !q || custMatches(g, q); });
+  var html = '';
+  if(q) html += '<div class="page-sub" style="margin:12px 0 2px">' + esc(t('custCount').replace('{n}', groups.length)) + '</div>';
+  if(!orders.length) html += '<div class="empty-note">' + esc(t('custEmpty')) + '</div>';
+  else if(!groups.length) html += '<div class="empty-note">' + esc(t('custNoMatch')) + '</div>';
+  html += groups.map(function(g){
+    var rows = g.orders.map(function(o){
+      var items = o.items.map(function(it){
+        var nm = lang === 'en' ? it.nameEn : it.nameKo;
+        return esc(nm) + ' × ' + it.qty;
+      }).join(', ');
+      return '<div class="cust-order">' +
+        '<div class="cline"><span>' + esc(o.createdAt) + ' · ' + esc(o.no) +
+        (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') +
+        '</span><span>' + money(o.total) + '</span></div>' +
+        '<div class="cdate">' + items + '</div>' +
+        '</div>';
+    }).join('');
+    return '<div class="cust-block">' +
+      '<div class="cust-head">' +
+      (g.name ? esc(g.name) + '<span class="cphone">' + esc(g.phone) + '</span>' : esc(g.phone)) +
+      '<span class="ctotal">' + money(g.total) + '</span></div>' +
+      '<div class="cdate">' + esc(t('custOrders').replace('{n}', g.orders.length)) + '</div>' +
+      rows +
+      '</div>';
+  }).join('');
+  return html;
+}
+function renderAdminCustomers(){
+  return '<div class="field" style="margin-top:14px"><input type="text" id="custSearch" placeholder="' + esc(t('custSearchPh')) + '" value="' + esc(custQuery) + '" oninput="custSearchInput(this.value)"></div>' +
+    '<div id="custListBox">' + custListHTML() + '</div>';
+}
+/*__HS_PREPCUST_END__*/
 function toggleMenuVisible(id, vis){
   var m = menuById(id); if(!m) return;
   m.visible = vis;
@@ -4311,7 +4403,7 @@ function restoreViewState(){
     /* 거절하면 초안은 버리고 아래에서 화면만 복원한다 */
   }
   if(st.v === 'admin'){
-    adminTab = ['orders','agg','shop','menu','recipes','order'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
+    adminTab = ['orders','agg','shop','menu','recipes','order','cust'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
     if(typeof st.mq === 'string') menuQuery = st.mq;
     if(st.reorder && adminTab === 'menu') reorderMode = true;
     showView('admin');
