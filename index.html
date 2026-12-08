@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>한스푼 HANSPOON — 주문하기 (테스트 버전)</title>
+<title>한스푼 HANSPOON — 주문하기</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -47,11 +47,6 @@
   .logo{line-height:1.15;margin-right:auto;cursor:pointer}
   .logo .ko{font-size:20px;font-weight:800;color:var(--brown);letter-spacing:.01em}
   .logo .en{font-size:9.5px;letter-spacing:.42em;color:var(--green);font-weight:700}
-  .test-badge{
-    border:1px solid var(--red);color:var(--red);
-    font-size:11px;font-weight:700;letter-spacing:.02em;
-    padding:4px 9px;border-radius:999px;white-space:nowrap;
-  }
   .lang-toggle{
     display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;
   }
@@ -427,7 +422,6 @@
       <div class="ko">한스푼</div>
       <div class="en">HANSPOON</div>
     </div>
-    <span class="test-badge" data-i18n="testBadge">테스트 버전</span>
     <div class="lang-toggle" role="group" aria-label="Language">
       <button type="button" id="langKo" onclick="setLang('ko')">한국어</button>
       <button type="button" id="langEn" onclick="setLang('en')">EN</button>
@@ -523,7 +517,7 @@
           <input type="text" id="timeRequest" data-i18n-ph="timeReqPh" placeholder="예: 오후 1시 이전 / 오후 5시 이후" autocomplete="off">
         </div>
         <div class="hint" data-i18n="freeDelivNote">배달은 $100 이상 주문 시 10마일 이내 무료입니다.</div>
-        <div class="warn" id="deliveryWarn" data-i18n="delivWarn">주문 금액이 $100 미만입니다. 배달은 $100 이상부터 무료이니 메뉴를 더 담아 주시거나 픽업을 선택해 주세요. (테스트 버전에서는 그대로 주문할 수 있습니다)</div>
+        <div class="warn" id="deliveryWarn" data-i18n="delivWarn">주문 금액이 $100 미만입니다. 배달은 $100 이상부터 무료이니 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.</div>
       </div>
     </div>
 
@@ -551,7 +545,6 @@
     <div class="confirm-wrap">
       <div class="confirm-check">✓</div>
       <h2 data-i18n="confirmTitle">주문이 접수되었습니다</h2>
-      <div style="color:var(--muted);font-size:14px" data-i18n="confirmTest">테스트 주문입니다 — 실제로 접수되지 않습니다.</div>
       <div class="order-no" id="confirmNo"></div>
       <div class="card confirm-detail" id="confirmDetail"></div>
       <div class="btn-row">
@@ -563,7 +556,6 @@
   <!-- ================= 관리자 ================= -->
   <section id="viewAdmin" class="hidden">
     <h2 class="page-title" data-i18n="adminTitle">관리자 화면</h2>
-    <p class="page-sub" data-i18n="adminNote">테스트용 — PIN 없음. 주문 목록 확인, 메뉴별 집계, 장보기 리스트, 주간 메뉴 켜기/끄기를 할 수 있습니다. 실제 버전에서는 관리자 인증이 붙습니다.</p>
 
     <div id="adminWindow"></div>
 
@@ -587,8 +579,7 @@
     <div id="adminMenu" class="hidden"></div>
 
     <div class="admin-actions">
-      <button type="button" onclick="seedSampleOrders()" data-i18n="sampleBtn">샘플 주문 넣기 (데모용)</button>
-      <button type="button" onclick="resetAll()" data-i18n="resetBtn">테스트 데이터 초기화</button>
+      <button type="button" onclick="resetAll()" data-i18n="resetBtn">데이터 초기화</button>
     </div>
     <div class="btn-row">
       <button type="button" class="btn-secondary" onclick="showView('cover')" data-i18n="backToShop">주문 화면으로</button>
@@ -608,7 +599,6 @@
   </div>
   <footer>
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
-    <span data-i18n="footerNote">이 페이지는 검토용 테스트 버전입니다. 실제 주문은 접수되지 않습니다.</span>
   </footer>
 </main>
 
@@ -2040,11 +2030,10 @@ var PICKUP_SLOTS = ['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:
 /* ================= 다국어 문자열 ================= */
 var STR = {
 ko:{
-  testBadge:'테스트 버전', admin:'관리자', back:'뒤로',
+  admin:'관리자', back:'뒤로',
   coverTagline:'Naperville 지역 한인분들을 위한 로컬 케이터링',
   coverWeek:'이번 주 메뉴가 열렸습니다',
   orderWindowLabel:'주문 기간', orderWindow:'월요일 오전 9:00 ~ 화요일 오후 7:00',
-  testNote:'※ 테스트 버전에서는 주문이 항상 열려 있습니다. 실제 버전에서는 정해진 시간에만 자동으로 열리고 닫힙니다.',
   orderBtn:'주문하기',
   browseBtn:'이번 주 메뉴 보기',
   closedLine:'지금은 주문 기간이 아닙니다 · 다음 주문은 월요일 오전 9시에 열립니다',
@@ -2076,7 +2065,7 @@ ko:{
   mapTitle:'배달 지도', cloudOffline:'오프라인 — 이 기기에만 저장됩니다',
   win1:'오전 10시–12시', win2:'오후 12시–2시', winExact:'정확한 시간 지정',
   exactTimeLabel:'원하시는 시간',
-  delivWarn:'주문 금액이 $100 미만입니다. 배달은 $100 이상부터 무료이니 메뉴를 더 담아 주시거나 픽업을 선택해 주세요. (테스트 버전에서는 그대로 주문할 수 있습니다)',
+  delivWarn:'주문 금액이 $100 미만입니다. 배달은 $100 이상부터 무료이니 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.',
   payTitle:'결제 방법', cash:'현금',
   zelleHint:'Zelle: 314-809-7666 (Yeonjoo Lee) — 화요일 오후 9시까지 보내 주세요.',
   cashHint:'현금: 수령하실 때 준비해 주세요.',
@@ -2085,25 +2074,21 @@ ko:{
   errPhone:'전화번호를 정확히 입력해 주세요.', errSlot:'픽업 시간을 선택해 주세요.',
   errAddr:'배달 주소를 입력해 주세요.', errWin:'희망 시간대를 선택해 주세요.',
   confirmTitle:'주문이 접수되었습니다',
-  confirmTest:'테스트 주문입니다 — 실제로 접수되지 않습니다.',
   orderNoLabel:'주문번호', backToStart:'처음으로',
-  smsNote:'확인 문자가 전화번호로 발송됩니다. (테스트 버전에서는 발송되지 않습니다)',
   nameLine:'이름', fulfillLine:'수령', payLine:'결제',
   pickupText:'픽업 · 금요일 {slot}',
   deliveryText:'배달 · {win} · {addr}',
   winTextExact:'정확한 시간 {time}',
-  footerNote:'이 페이지는 검토용 테스트 버전입니다. 실제 주문은 접수되지 않습니다.',
   adminTitle:'관리자 화면',
-  adminNote:'테스트용 — PIN 없음. 주문 목록, 메뉴별 집계, 재료 기준 장보기 리스트, 메뉴·재료 관리를 할 수 있습니다. 실제 버전에서는 관리자 인증이 붙습니다.',
   tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리',
   deleteBtn:'삭제',
-  emptyOrders:'아직 접수된 테스트 주문이 없습니다. 주문 화면에서 주문을 넣거나 아래 "샘플 주문 넣기"를 눌러 보세요.',
+  emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
   shopSub:'주문 수량과 메뉴별 1인분 재료를 곱해 계산한 총 필요량입니다. 장 본 것부터 체크해 보세요.',
   menuAdminSub:'메뉴를 추가·편집·삭제하고 메뉴별 재료와 인분을 관리할 수 있습니다. 끈 메뉴는 주문 화면에서 바로 사라집니다.',
   selling:'판매 중', hiddenLbl:'숨김',
-  sampleBtn:'샘플 주문 넣기 (데모용)', resetBtn:'테스트 데이터 초기화',
-  resetConfirm:'테스트 주문과 메뉴 설정을 모두 지우고 처음 상태로 되돌릴까요?',
+  resetBtn:'데이터 초기화',
+  resetConfirm:'주문과 메뉴 설정을 모두 지우고 처음 상태로 되돌릴까요?',
   backToShop:'주문 화면으로',
   aggItem:'메뉴', aggQty:'총 수량', aggAmt:'금액', aggTotal:'전체', qtyUnit:'개',
   customerLbl:'주문자', fulfillLbl:'수령', payLbl:'결제',
@@ -2135,11 +2120,10 @@ ko:{
   shopNoIng:'주문은 있지만 재료가 등록된 메뉴가 없습니다. 메뉴 관리에서 메뉴별 재료를 입력해 주세요.'
 },
 en:{
-  testBadge:'TEST', admin:'Admin', back:'Back',
+  admin:'Admin', back:'Back',
   coverTagline:'Local Korean catering for the Naperville community',
   coverWeek:"This week's menu is open",
   orderWindowLabel:'Ordering window', orderWindow:'Monday 9:00 AM – Tuesday 7:00 PM',
-  testNote:'※ In this test version, ordering is always open. In the live version it opens and closes automatically at the set times.',
   orderBtn:'Order Now',
   browseBtn:"View this week's menu",
   closedLine:'Ordering is closed · Next opening: Monday 9:00 AM',
@@ -2171,7 +2155,7 @@ en:{
   mapTitle:'Delivery map', cloudOffline:'Offline — saved on this device only',
   win1:'10 AM – 12 PM', win2:'12 PM – 2 PM', winExact:'Exact time',
   exactTimeLabel:'Preferred time',
-  delivWarn:'Your order is under $100. Free delivery starts at $100, so please add more items or choose pickup. (In this test version you can still place the order.)',
+  delivWarn:'Your order is under $100. Free delivery starts at $100, so please add more items or choose pickup.',
   payTitle:'Payment', cash:'Cash',
   zelleHint:'Zelle: 314-809-7666 (Yeonjoo Lee) — please send by Tuesday 9:00 PM.',
   cashHint:'Cash: please have it ready when you receive your order.',
@@ -2180,25 +2164,21 @@ en:{
   errPhone:'Please enter a valid phone number.', errSlot:'Please choose a pickup time.',
   errAddr:'Please enter your delivery address.', errWin:'Please choose a time window.',
   confirmTitle:'Order received',
-  confirmTest:'This is a test order — it was not actually submitted.',
   orderNoLabel:'Order No.', backToStart:'Back to Start',
-  smsNote:'A confirmation text will be sent to your phone. (Not sent in this test version.)',
   nameLine:'Name', fulfillLine:'Fulfillment', payLine:'Payment',
   pickupText:'Pickup · Friday {slot}',
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
-  footerNote:'This page is a test version for review. No real orders are taken.',
   adminTitle:'Admin',
-  adminNote:'For testing — no PIN. View orders, per-item summaries, an ingredient-based shopping list, and manage menus and ingredients. The live version will require admin sign-in.',
   tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu',
   deleteBtn:'Delete',
-  emptyOrders:'No test orders yet. Place an order from the order screen or use "Add Sample Orders" below.',
+  emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
   shopSub:'Totals are calculated from ordered quantities times the per-serving ingredients of each menu. Check items off as you buy them.',
   menuAdminSub:'Add, edit, or delete menus and manage the ingredients and servings of each menu. Hidden items disappear from the order screen right away.',
   selling:'Visible', hiddenLbl:'Hidden',
-  sampleBtn:'Add Sample Orders (Demo)', resetBtn:'Reset Test Data',
-  resetConfirm:'Delete all test orders and menu settings and start over?',
+  resetBtn:'Reset Data',
+  resetConfirm:'Delete all orders and menu settings and start over?',
   backToShop:'Back to Ordering',
   aggItem:'Item', aggQty:'Total Qty', aggAmt:'Amount', aggTotal:'Total', qtyUnit:'',
   customerLbl:'Customer', fulfillLbl:'Fulfillment', payLbl:'Payment',
@@ -2662,8 +2642,7 @@ function renderConfirm(order){
       '<div>' + esc(t('nameLine')) + ': ' + esc(order.name) + ' · ' + esc(order.phone) + '</div>' +
       '<div>' + esc(t('fulfillLine')) + ': ' + esc(fulfillTextOf(order)) + '</div>' +
       '<div>' + esc(t('payLine')) + ': ' + esc(payTextOf(order.pay)) + (order.pay==='Zelle' ? ' (314-809-7666, Yeonjoo Lee)' : '') + '</div>' +
-    '</div>' +
-    '<div class="hint" style="margin-top:10px">' + esc(t('smsNote')) + '</div>';
+    '</div>';
 }
 function newOrder(){
   cart = {}; saveCart();
@@ -2984,28 +2963,6 @@ function deleteMenu(id){
 }
 function deleteOrder(idx){
   orders.splice(idx, 1);
-  saveJSON(LS_ORDERS, orders);
-  renderAdmin();
-}
-function seedSampleOrders(){
-  var samples = [
-    {name:'김민지', phone:'630-555-0142', items:[['m1',2],['m8',1]], fulfill:'pickup', slot:'11:00', pay:'Zelle'},
-    {name:'박준호', phone:'312-555-0198', items:[['m3',1],['m4',2],['m6',2]], fulfill:'pickup', slot:'12:30', pay:'Cash'},
-    {name:'Sarah Kim', phone:'630-555-0117', items:[['m12',1],['m2',1]], fulfill:'delivery', win:'w2', addr:'123 Main St, Naperville, IL', pay:'Zelle'}
-  ];
-  samples.forEach(function(s){
-    var items = s.items.map(function(pair){
-      var m = menuById(pair[0]);
-      return {id:m.id, nameKo:m.nameKo, nameEn:m.nameEn, price:m.price, qty:pair[1]};
-    });
-    orders.unshift({
-      no: nextOrderNo(), createdAt: new Date().toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR'),
-      name:s.name, phone:s.phone, items:items,
-      total: items.reduce(function(tt,it){ return tt + it.price * it.qty; }, 0),
-      fulfill:s.fulfill, slot:s.slot || '', addr:s.addr || '', win:s.win || '', exactTime:'',
-      pay:s.pay
-    });
-  });
   saveJSON(LS_ORDERS, orders);
   renderAdmin();
 }
