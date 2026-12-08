@@ -2587,6 +2587,7 @@ function showView(v){
   document.getElementById('adminLink').textContent = v === 'admin' ? t('backToShop') : t('admin');
   if(v === 'menu') renderMenu();
   if(v === 'recipes') renderRecipes();
+  if(v === 'cover') renderCover();
   if(v === 'cart') renderCart();
   if(v === 'checkout'){ renderSummary(); }
   if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); }
@@ -4051,7 +4052,7 @@ function saveReorder(ids){
     if(m) m.dispOrder = i;
   });
   saveJSON(LS_MENU, menu);
-  renderMenu();
+  renderMenu(); renderCover();
 }
 function saveReorderFromDOM(container){
   var rows = container.querySelectorAll('.reorder-row');
