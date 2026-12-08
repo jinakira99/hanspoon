@@ -355,7 +355,8 @@
     box-shadow:2px 0 4px -2px rgba(62,42,32,.28)}
   .ing-table th.c-name{background:var(--cream-soft);z-index:2}
   .ing-table td.c-name{z-index:1}
-  .ing-table .c-name{min-width:132px}
+  .ing-table .c-name{min-width:96px}
+  .ing-table td.c-name input{width:100%;box-sizing:border-box}
   .ing-table .c-qty{min-width:84px}
   .ing-table .c-unit{min-width:88px}
   .ing-table .c-bp{min-width:100px}
@@ -403,6 +404,13 @@
     color:var(--red);border:1.5px dashed var(--red);background:#fff;text-align:center;line-height:1.25;padding:2px}
   .ed-photo-preview{width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:8px;display:block}
   .ed-photo-preview.hidden{display:none}
+  .login-box{max-width:420px;margin:24px auto;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:20px}
+  .login-box input{width:100%;padding:12px;font-size:15px;border:1px solid var(--line);
+    border-radius:10px;margin:4px 0 14px;box-sizing:border-box}
+  .login-err{color:var(--red);font-size:13.5px;min-height:18px;margin:8px 0 4px;line-height:1.45}
+  .login-note{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.55}
+  #viewAdmin.hs-locked>*:not(h2):not(#adminLogin){display:none!important}
   .drag-handle{font-size:20px;line-height:1;color:var(--muted);flex-shrink:0;padding:0 2px;cursor:grab;user-select:none;-webkit-user-select:none}
   .reorder-row{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .reorder-row img{-webkit-user-drag:none}
@@ -557,6 +565,8 @@
   <section id="viewAdmin" class="hidden">
     <h2 class="page-title" data-i18n="adminTitle">관리자 화면</h2>
 
+    <div id="adminLogin" class="hidden"></div>
+
     <div id="adminWindow"></div>
 
     <div class="admin-tabs">
@@ -580,6 +590,7 @@
 
     <div class="admin-actions">
       <button type="button" onclick="resetAll()" data-i18n="resetBtn">데이터 초기화</button>
+      <button type="button" onclick="adminLogout()" data-i18n="logoutBtn">로그아웃</button>
     </div>
     <div class="btn-row">
       <button type="button" class="btn-secondary" onclick="showView('cover')" data-i18n="backToShop">주문 화면으로</button>
@@ -2063,6 +2074,11 @@ ko:{
   timeReqLabel:'특정 시간대가 꼭 필요하신 경우에만 적어주세요', timeReqPh:'예: 오후 1시 이전 / 오후 5시 이후',
   timeReqAdmin:'⏰ 시간 요청', deliveryTextNoWin:'배달 · {addr}',
   mapTitle:'배달 지도', cloudOffline:'오프라인 — 이 기기에만 저장됩니다',
+  loginTitle:'관리자 로그인', loginEmail:'이메일', loginPw:'비밀번호', loginBtn:'로그인',
+  logoutBtn:'로그아웃', loginNeedMsg:'로그인이 필요합니다.',
+  loginFailed:'로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요.', loginLoading:'로그인 중…',
+  loginNote:'주문 정보(전화번호·주소)는 로그인한 관리자만 볼 수 있습니다.',
+  ordersLoadFail:'주문 목록을 불러오지 못했습니다.',
   win1:'오전 10시–12시', win2:'오후 12시–2시', winExact:'정확한 시간 지정',
   exactTimeLabel:'원하시는 시간',
   delivWarn:'주문 금액이 $100 미만입니다. 배달은 $100 이상부터 무료이니 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.',
@@ -2094,7 +2110,7 @@ ko:{
   customerLbl:'주문자', fulfillLbl:'수령', payLbl:'결제',
   addMenuBtn:'새 메뉴 추가', editBtn:'편집',
   editorTitleNew:'새 메뉴 추가', editorTitleEdit:'메뉴 편집',
-  fNameKo:'이름 (한국어)', fNameEn:'이름 (영문 로마자)', fPrice:'가격 ($)',
+  fNameKo:'이름 (한국어)', fNameEn:'이름 (영문 로마자)', fPrice:'최종 판매가 ($)', finalPriceHint:'손님 화면에 표시되는 가격입니다. 아래 자동 계산 판매가는 참고용입니다.',
   fDescKo:'설명 (한국어)', fDescEn:'설명 (영문)', fPhoto:'사진 URL',
   fKit:'밀키트 (조리전)', fVisible:'주문 화면에 보이기', fServings:'1개당 인분 수',
   fRecipe:'조리법', fCautions:'주의할 점', fNotes:'메모', fCostTotal:'총원가 ($)', fCostRatio:'원가율',
@@ -2112,7 +2128,7 @@ ko:{
   colBuyQty:'구입량', colBuyUnit:'구입 단위', colCost:'원가',
   scrollHint:'← 좌우로 밀어서 볼 수 있어요', multShortLbl:'배율',
   costPartialNote:'단가 없는 재료는 제외된 금액입니다', multLbl:'판매가 배수 (멀티플라이어)',
-  autoPriceLbl:'자동 계산 판매가', applyBtn:'적용', noteBigBtn:'크게 쓰기', mapNeedLoc:'위치 확인 필요',
+  autoPriceLbl:'자동 계산 판매가 (참고)', applyBtn:'적용', noteBigBtn:'크게 쓰기', mapNeedLoc:'위치 확인 필요',
   saveBtn:'저장', cancelBtn:'취소',
   deleteMenuConfirm:'이 메뉴를 삭제할까요? 장바구니에서도 함께 빠집니다.',
   errMenuName:'메뉴 이름을 입력해 주세요.',
@@ -2153,6 +2169,11 @@ en:{
   timeReqLabel:'Only if you truly need a specific time, write it here', timeReqPh:'e.g. before 1 PM / after 5 PM',
   timeReqAdmin:'⏰ Time request', deliveryTextNoWin:'Delivery · {addr}',
   mapTitle:'Delivery map', cloudOffline:'Offline — saved on this device only',
+  loginTitle:'Admin sign-in', loginEmail:'Email', loginPw:'Password', loginBtn:'Sign in',
+  logoutBtn:'Sign out', loginNeedMsg:'Please sign in to continue.',
+  loginFailed:'Sign-in failed. Please check your email and password.', loginLoading:'Signing in…',
+  loginNote:'Order details (phone numbers and addresses) are visible only to the signed-in admin.',
+  ordersLoadFail:'Could not load the order list.',
   win1:'10 AM – 12 PM', win2:'12 PM – 2 PM', winExact:'Exact time',
   exactTimeLabel:'Preferred time',
   delivWarn:'Your order is under $100. Free delivery starts at $100, so please add more items or choose pickup.',
@@ -2184,7 +2205,7 @@ en:{
   customerLbl:'Customer', fulfillLbl:'Fulfillment', payLbl:'Payment',
   addMenuBtn:'Add Menu', editBtn:'Edit',
   editorTitleNew:'Add Menu', editorTitleEdit:'Edit Menu',
-  fNameKo:'Name (Korean)', fNameEn:'Name (English)', fPrice:'Price ($)',
+  fNameKo:'Name (Korean)', fNameEn:'Name (English)', fPrice:'Final price ($)', finalPriceHint:'This is the price customers see. The auto-calculated price below is a reference only.',
   fDescKo:'Description (Korean)', fDescEn:'Description (English)', fPhoto:'Photo URL',
   fKit:'Meal kit', fVisible:'Visible on order screen', fServings:'Servings per item',
   fRecipe:'Recipe', fCautions:'Cautions', fNotes:'Notes', fCostTotal:'Total cost ($)', fCostRatio:'Cost ratio',
@@ -2202,7 +2223,7 @@ en:{
   colBuyQty:'Buy qty', colBuyUnit:'Buy unit', colCost:'Cost',
   scrollHint:'← Scroll sideways to see all columns', multShortLbl:'Multiplier',
   costPartialNote:'excludes ingredients without a buy price', multLbl:'Price multiplier',
-  autoPriceLbl:'Auto price', applyBtn:'Apply', noteBigBtn:'Large editor', mapNeedLoc:'Location needs checking',
+  autoPriceLbl:'Auto price (reference)', applyBtn:'Apply', noteBigBtn:'Large editor', mapNeedLoc:'Location needs checking',
   saveBtn:'Save', cancelBtn:'Cancel',
   deleteMenuConfirm:'Delete this menu? It will also be removed from the cart.',
   errMenuName:'Please enter a menu name.',
@@ -2683,6 +2704,11 @@ function aggregate(){
 }
 function aggName(r){ return lang === 'en' ? r.nameEn : r.nameKo; }
 function renderAdmin(){
+  if(!hsHasSession()){ renderAdminLogin(); return; }
+  var hsSec = document.getElementById('viewAdmin');
+  if(hsSec) hsSec.classList.remove('hs-locked');
+  var hsLb = document.getElementById('adminLogin');
+  if(hsLb){ hsLb.classList.add('hidden'); hsLb.innerHTML = ''; hsLb.removeAttribute('data-built'); }
   renderAdminWindow();
   var ow = document.getElementById('adminOrders');
   if(!orders.length){
@@ -2845,7 +2871,8 @@ function editorHTML(){
     '<div class="editor-title">' + esc(editingId === 'new' ? t('editorTitleNew') : t('editorTitleEdit')) + '</div>' +
     edField(t('fNameKo'), '<input type="text" value="' + esc(d.nameKo) + '" oninput="draftSet(\'nameKo\',this.value)">') +
     edField(t('fNameEn'), '<input type="text" value="' + esc(d.nameEn) + '" oninput="draftSet(\'nameEn\',this.value)">') +
-    edField(t('fPrice'), '<input type="number" id="edPriceInput" value="' + esc(d.price) + '" min="0" step="any" oninput="draftSet(\'price\',this.value)">') +
+    edField(t('fPrice'), '<input type="number" id="edPriceInput" value="' + esc(d.price) + '" min="0" step="any" oninput="draftSet(\'price\',this.value)">' +
+      '<div class="hint">' + esc(t('finalPriceHint')) + '</div>') +
     costLineHTML(d) +
     edField(t('fDescKo'), '<input type="text" value="' + esc(d.descKo) + '" oninput="draftSet(\'descKo\',this.value)">') +
     edField(t('fDescEn'), '<input type="text" value="' + esc(d.descEn) + '" oninput="draftSet(\'descEn\',this.value)">') +
@@ -2962,8 +2989,10 @@ function deleteMenu(id){
   renderMenu(); renderCart(); renderSummary();
 }
 function deleteOrder(idx){
+  var gone = orders[idx];
   orders.splice(idx, 1);
   saveJSON(LS_ORDERS, orders);
+  if(gone && gone.no) hsDeleteOrderDoc(gone.no);
   renderAdmin();
 }
 function resetAll(){
@@ -2973,7 +3002,9 @@ function resetAll(){
   localStorage.removeItem(LS_SEQ); localStorage.removeItem(LS_CART);
   localStorage.removeItem(LS_SHOPCHK);
   menu = JSON.parse(JSON.stringify(DEFAULT_MENU)); saveJSON(LS_MENU, menu);
+  var resetGone = orders.slice();
   orders = []; cart = {}; saveCart(); saveJSON(LS_ORDERS, orders);
+  resetGone.forEach(function(o){ if(o && o.no) hsDeleteOrderDoc(o.no); });
   shopChecks = {}; editingId = null; editDraft = null;
   renderMenu(); renderCart(); renderAdmin();
 }
@@ -3013,93 +3044,124 @@ function cloudFetchDoc(){
   var ctl = ('AbortController' in window) ? new AbortController() : null;
   var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 8000) : null;
   function done(){ if(timer) clearTimeout(timer); }
-  return fetch(FS_DOC_URL, ctl ? {signal: ctl.signal} : {}).then(function(r){
+  return hsFetch(FS_DOC_URL, ctl ? {signal: ctl.signal} : {}).then(function(r){
     done();
-    if(r.status === 404) return {ok:true, fields:null};
-    if(!r.ok) return {ok:false, fields:null};
+    if(!r) return {ok:false, authError:false, fields:null};
+    if(r.status === 404) return {ok:true, authError:false, fields:null};
+    if(r.status === 401 || r.status === 403) return {ok:false, authError:true, fields:null};
+    if(!r.ok) return {ok:false, authError:false, fields:null};
     return r.json().then(function(doc){
       var f = (doc && doc.fields) || {};
       var out = {};
       ['menus','orders','settings'].forEach(function(k){
         if(f[k] && typeof f[k].stringValue === 'string') out[k] = f[k].stringValue;
       });
-      return {ok:true, fields:out};
+      return {ok:true, authError:false, fields:out};
     });
-  }).catch(function(){ done(); return {ok:false, fields:null}; });
+  }).catch(function(){ done(); return {ok:false, authError:false, fields:null}; });
 }
 function cloudPatchFields(obj){
   var keys = Object.keys(obj);
-  if(!keys.length) return Promise.resolve(true);
+  if(!keys.length) return Promise.resolve('ok');
   var fields = {};
   keys.forEach(function(k){ fields[k] = {stringValue: JSON.stringify(obj[k])}; });
   var qs = keys.map(function(k){ return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
-  return fetch(FS_DOC_URL + '?' + qs, {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({fields: fields})})
-    .then(function(r){ return r.ok; })
-    .catch(function(){ return false; });
+  return hsFetch(FS_DOC_URL + '?' + qs, {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({fields: fields})})
+    .then(function(r){
+      if(r && r.ok) return 'ok';
+      if(r && (r.status === 401 || r.status === 403)) return 'auth';
+      return 'offline';
+    })
+    .catch(function(){ return 'offline'; });
 }
 /* saveJSON 훅: 메뉴/주문/설정이 로컬에 저장되면 공유 저장소에도 쓴다 (디바운스) */
 window.__hsCloudSave = function(key){
   if(!cloudReady) return;
+  if(key === LS_ORDERS){
+    /* 주문은 hanspoon/main이 아니라 hanspoon_orders 컬렉션으로 보낸다.
+       동기화는 로그인한 관리자 + 컬렉션을 한 번 읽은 뒤에만 (삭제 전파는
+       deleteOrder/resetAll이 문서 삭제로 직접 처리한다) */
+    if(hsHasSession() && hsOrdersLoaded){
+      clearTimeout(cloudTimers.orders);
+      var snapOrders = JSON.parse(JSON.stringify(orders));
+      cloudTimers.orders = setTimeout(function(){ syncOrdersUpserts(snapOrders); }, 400);
+    }
+    return;
+  }
   var field = null;
   if(key === LS_MENU) field = 'menus';
-  else if(key === LS_ORDERS) field = 'orders';
   else if(typeof LS_SETTINGS !== 'undefined' && key === LS_SETTINGS) field = 'settings';
   if(!field) return;
-  /* 값은 예약 시점에 스냅샷한다 — 타이머가 늦게 울릴 때 그 사이 되돌려진
+  /* 메뉴 저장은 개정 스탬프를 찍는다 — cloudInit이 오래된 서버 복사본으로
+     최신 로컬 편집(가격 포함)을 덮지 않게 하기 위한 것 */
+  if(field === 'menus') hsMenuTsSet(Date.now());
+  /* 값은 예약 시점에 스냅샷한다 — 콜백이 늦게 울릴 때 그 사이 되돌려진
      전역 값을 읽어 옛 값을 서버에 다시 쓰는 일을 막는다 (버그 수정) */
-  var raw = field === 'menus' ? menu : (field === 'orders' ? orders : settings);
-  var snap = JSON.parse(JSON.stringify(raw));
+  var snap = JSON.parse(JSON.stringify(field === 'menus' ? menu : settings));
   clearTimeout(cloudTimers[field]);
   var send = function(){
-    var o = {}; o[field] = snap;
-    cloudPatchFields(o).then(function(ok){ cloudShowOffline(!ok); });
+    var o = {};
+    /* 메뉴는 스탬프와 함께 감싸 보낸다 ({__ts, items}) — 받는 쪽은
+       예전 배열 형식도 그대로 읽는다 */
+    o[field] = (field === 'menus') ? {__ts: hsMenuTsGet(), items: snap} : snap;
+    cloudPatchFields(o).then(cloudWriteDone);
   };
-  /* 설정(주문창 토글)은 디바운스 없이 즉시 쓴다 — 관리자 새로고침 GET이
-     예약된 PATCH보다 먼저 도착해 토글을 되돌리는 경쟁을 없앤다 */
-  if(field === 'settings'){ send(); return; }
-  cloudTimers[field] = setTimeout(send, 400);
+  /* 설정과 메뉴는 디바운스 없이 즉시 쓴다 — 저장 직후 앱을 백그라운드로
+     보내도 쓰기가 시작조차 못 하는 일이 없게 한다 */
+  send();
 };
 /* 관리자 화면을 열 때 다른 기기에서 들어온 주문/설정 변경을 가져온다 */
 window.__hsCloudRefreshOrders = function(){
   cloudFetchDoc().then(function(res){
-    if(!res.ok || !res.fields) return;
-    var po = parseField(res.fields.orders);
-    if(Array.isArray(po) && JSON.stringify(po) !== JSON.stringify(orders)){
-      orders = po; cacheJSON(LS_ORDERS, orders); renderAdmin();
-    }
-    var ps = parseField(res.fields.settings);
-    if(ps && ['auto','open','closed'].indexOf(ps.orderMode) >= 0){
-      if((ps._ts || 0) >= (settings._ts || 0)){
-        if(ps.orderMode !== settings.orderMode || (ps._ts || 0) !== (settings._ts || 0)){
-          settings = ps; cacheJSON(LS_SETTINGS, settings);
-          renderCover(); renderAdminWindow(); renderMenu();
+    if(res.ok && res.fields){
+      var ps = parseField(res.fields.settings);
+      if(ps && ['auto','open','closed'].indexOf(ps.orderMode) >= 0){
+        if((ps._ts || 0) >= (settings._ts || 0)){
+          if(ps.orderMode !== settings.orderMode || (ps._ts || 0) !== (settings._ts || 0)){
+            settings = ps; cacheJSON(LS_SETTINGS, settings);
+            renderCover(); renderAdminWindow(); renderMenu();
+          }
+        } else {
+          /* 이 기기의 토글이 서버 값보다 최신이다 — 오래된 서버 값으로
+             되돌리지 않고 로컬 값을 서버에 다시 올린다 */
+          cloudPatchFields({settings: settings}).then(cloudWriteDone);
         }
-      } else {
-        /* 이 기기의 토글이 서버 값보다 최신이다 — 오래된 서버 값으로
-           되돌리지 않고 로컬 값을 서버에 다시 올린다 */
-        cloudPatchFields({settings: settings});
       }
+    }
+    /* 주문은 hanspoon_orders 컬렉션에서 읽는다 — 로그인한 관리자만 */
+    if(hsHasSession()){
+      loadOrdersCollection().then(function(r){
+        if(r === 'ok') renderAdmin();
+        else if(r === 'auth') hsAuthRequired();
+        else hsOrdersLoadFailed();
+      });
     }
   });
 };
 /* 주문 접수: 공유 문서를 새로 읽어(읽기-수정-쓰기) 이 주문을 덧붙인 뒤 되쓴다 */
 function placeOrderShared(order){
-  cloudFetchDoc().then(function(res){
-    if(!res.ok){
+  createOrderDoc(order).then(function(res){
+    if(res === 'exists'){
+      /* 같은 주문번호가 이미 있다 — 새 번호를 뽑아 한 번만 다시 시도 */
+      order.no = nextOrderNo();
+      if(typeof lastOrder !== 'undefined' && lastOrder === order) renderConfirm(order);
+      return createOrderDoc(order);
+    }
+    return res;
+  }).then(function(res){
+    if(res === 'ok'){
+      hsOrderSynced[order.no] = JSON.stringify(order);
+      if(!orders.some(function(o){ return o.no === order.no; })) orders.unshift(order);
+      cacheJSON(LS_ORDERS, orders);
+      renderAdmin();
+      cloudShowOffline(false);
+    } else {
+      /* 네트워크 문제 등 — 이 기기에 보관하고 오프라인 배지로 알린다 */
       if(!orders.some(function(o){ return o.no === order.no; })) orders.unshift(order);
       cacheJSON(LS_ORDERS, orders);
       renderAdmin();
       cloudShowOffline(true);
-      return;
     }
-    var base = parseField(res.fields ? res.fields.orders : null);
-    if(!Array.isArray(base)) base = orders.slice();
-    var exists = base.some(function(o){ return o && o.no === order.no; });
-    if(!exists) base.unshift(order);
-    orders = base;
-    cacheJSON(LS_ORDERS, orders);
-    renderAdmin();
-    cloudPatchFields({orders: orders}).then(function(ok){ cloudShowOffline(!ok); });
   });
 }
 function cloudInit(){
@@ -3107,18 +3169,52 @@ function cloudInit(){
     if(!res.ok){ cloudReady = true; cloudShowOffline(true); return; }
     var f = res.fields || {};
     var seed = {};
-    var pm = parseField(f.menus);
-    if(pm && pm.length){ menu = normalizeMenu(pm); cacheJSON(LS_MENU, menu); }
-    else seed.menus = menu;
-    var po = parseField(f.orders);
-    if(Array.isArray(po)){ orders = po; cacheJSON(LS_ORDERS, orders); }
-    else seed.orders = orders;
+    /* 메뉴: 개정 스탬프가 있는 {__ts, items} 형식과 예전 배열 형식을
+       모두 읽는다. 서버가 최신일 때만 받아들이고, 이 기기의 편집이
+       더 최신이면 덮지 않고 로컬을 다시 올린다 (가격 동기화 수정) */
+    var pmRaw = parseField(f.menus);
+    var pm = null, pmTs = 0;
+    if(Array.isArray(pmRaw)) pm = pmRaw;
+    else if(pmRaw && Array.isArray(pmRaw.items)){ pm = pmRaw.items; pmTs = pmRaw.__ts || 0; }
+    if(pm && pm.length && pmTs >= hsMenuTsGet()){
+      menu = normalizeMenu(pm); hsMenuTsSet(pmTs); cacheJSON(LS_MENU, menu);
+    } else if(pm && pm.length){
+      seed.menus = {__ts: hsMenuTsGet(), items: menu};
+    } else {
+      seed.menus = {__ts: hsMenuTsGet(), items: menu};
+    }
     var ps = parseField(f.settings);
     if(ps && ['auto','open','closed'].indexOf(ps.orderMode) >= 0 && (ps._ts || 0) >= (settings._ts || 0)){ settings = ps; cacheJSON(LS_SETTINGS, settings); }
     else seed.settings = settings;
     cloudReady = true;
-    if(Object.keys(seed).length) cloudPatchFields(seed).then(function(ok){ cloudShowOffline(!ok); });
-    renderMenu(); renderCart(); renderSummary(); renderAdmin(); renderCover();
+    if(Object.keys(seed).length) cloudPatchFields(seed).then(cloudWriteDone);
+    var finish = function(){
+      renderMenu(); renderCart(); renderSummary(); renderAdmin(); renderCover();
+      if(hsHasSession()){
+        loadOrdersCollection().then(function(r){
+          if(r === 'ok') renderAdmin();
+          else if(r === 'auth') hsAuthRequired();
+          else hsOrdersLoadFailed();
+        });
+      }
+    };
+    /* 마이그레이션: 예전 구조에서 hanspoon/main의 orders 필드에 남아
+       있는 주문을 hanspoon_orders 컬렉션으로 옮기고 필드를 지운다.
+       규칙이 열려 있는 배포 직후 첫 로드에서만 실행되고, 주문번호를
+       키로 멱등하게 복사하므로 다시 돌아도 안전하다 */
+    var legacy = parseField(f.orders);
+    if(Array.isArray(legacy) && legacy.length){
+      migrateOrdersToCollection(legacy).then(function(done){
+        if(done){
+          orders = legacy.slice();
+          legacy.forEach(function(o){ if(o && o.no) hsOrderSynced[o.no] = JSON.stringify(o); });
+          hsOrdersLoaded = true;
+          cacheJSON(LS_ORDERS, orders);
+          cloudDeleteMainOrdersField();
+        }
+        finish();
+      });
+    } else finish();
   });
 }
 
@@ -3313,10 +3409,10 @@ function photoSrc(m){
 }
 function fsPhotoDocUrl(id){ return FS_PHOTO_BASE + encodeURIComponent(id); }
 function uploadPhotoDoc(id, dataUrl){
-  return fetch(fsPhotoDocUrl(id) + '?updateMask.fieldPaths=data',
+  return hsFetch(fsPhotoDocUrl(id) + '?updateMask.fieldPaths=data',
     {method:'PATCH', headers:{'Content-Type':'application/json'},
      body: JSON.stringify({fields:{data:{stringValue: dataUrl}}})})
-    .then(function(r){ return r.ok; })
+    .then(function(r){ return !!(r && r.ok); })
     .catch(function(){ return false; });
 }
 function fetchFsPhotos(){
@@ -3756,6 +3852,275 @@ function restoreViewState(){
 }
 restoreViewState();
 /*__HS_VIEWSTATE_END__*/
+
+/*__HS_ADMINLOCK_START__*/
+/* ================= 관리자 로그인 잠금 (2026-12-07) =================
+   - 인증: Identity Toolkit REST (SDK 없음). 로그인 토큰은 이 기기 전용
+     localStorage 'hanspoon_auth_v1'에만 저장한다 — Firestore에는 절대
+     넣지 않는다.
+   - 관리자 판정: 세션(토큰 쌍)이 있으면 로그인 상태로 본다. 실제 API
+     호출은 hsFetch가 맡는다: 유효 토큰을 붙이고, 401/403이면 갱신을
+     1회 시도한 뒤 재시도한다. 그래도 실패하면 세션을 지우고 로그인
+     폼으로 떨어진다 (오프라인 배지와는 구분한다).
+   - 주문 데이터: hanspoon_orders 컬렉션 (문서 id = 주문번호, 본문은
+     data 문자열 필드에 주문 JSON). 손님 접수는 create-only POST라
+     읽기 권한이 필요 없고, 읽기는 관리자 토큰이 있을 때만 한다. */
+/* 상수는 var 대입이 아니라 함수로 읽는다 — cloudInit()과 화면 복원이
+   이 블록의 var 대입보다 먼저 실행될 수 있는데, 함수 선언은 스크립트
+   맨 앞부터 쓸 수 있어 어느 시점에 불려도 값이 보장된다 */
+function hsApiKey(){ return 'AIzaSyAuKl-vm8H0R6RHFOKBiyeARx1XxiD1kMI'; }
+var FS_ORDERS_BASE = 'https://firestore.googleapis.com/v1/projects/my-trading-journal-f6539/databases/(default)/documents/hanspoon_orders';
+var hsAuthCache;              /* undefined = 아직 안 읽음 / null = 세션 없음 */
+var hsAuthNotice = false;     /* 다음 로그인 폼에 '로그인이 필요합니다' 표시 */
+var hsOrdersLoaded = false;   /* 컬렉션을 한 번 읽어 로컬과 서버가 일치한 상태 */
+var hsOrderSynced = {};       /* 주문번호 -> 마지막으로 서버와 일치한 JSON */
+
+function authState(){
+  if(hsAuthCache === undefined){
+    try{ hsAuthCache = JSON.parse(localStorage.getItem('hanspoon_auth_v1') || 'null'); }
+    catch(e){ hsAuthCache = null; }
+    if(!hsAuthCache || typeof hsAuthCache !== 'object') hsAuthCache = null;
+  }
+  return hsAuthCache;
+}
+function setAuth(a){
+  hsAuthCache = a || null;
+  try{
+    if(a) localStorage.setItem('hanspoon_auth_v1', JSON.stringify(a));
+    else localStorage.removeItem('hanspoon_auth_v1');
+  }catch(e){}
+}
+function hsHasSession(){
+  var a = authState();
+  return !!(a && a.idToken && a.refreshToken);
+}
+function hsRefresh(force){
+  var a = authState();
+  if(!a || !a.refreshToken) return Promise.resolve(null);
+  return fetch('https://securetoken.googleapis.com/v1/token?key=' + hsApiKey(), {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({grant_type:'refresh_token', refresh_token:a.refreshToken})
+  }).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if(!j || !j.id_token){
+        /* 갱신 자체가 거부됐다 = 세션이 죽었다. 강제 갱신 경로에서는
+           세션을 비우고, 다음 로그인 폼에 안내를 띄운다 */
+        if(force){ setAuth(null); hsAuthNotice = true; }
+        return null;
+      }
+      var na = {idToken:j.id_token, refreshToken:j.refresh_token || a.refreshToken,
+        expiresAt: Date.now() + (parseInt(j.expires_in, 10) || 3600) * 1000,
+        email: a.email || 'hanspoon2023top@gmail.com'};
+      setAuth(na);
+      return na.idToken;
+    })
+    .catch(function(){ return null; });
+}
+function hsToken(){
+  var a = authState();
+  if(!a || !a.idToken) return Promise.resolve(null);
+  if(a.expiresAt && a.expiresAt - Date.now() > 60000) return Promise.resolve(a.idToken);
+  return hsRefresh(false);
+}
+function hsFetch(url, opts, retried){
+  opts = opts || {};
+  return hsToken().then(function(tok){
+    var o = {}, k;
+    for(k in opts) o[k] = opts[k];
+    o.headers = {};
+    if(opts.headers) for(k in opts.headers) o.headers[k] = opts.headers[k];
+    if(tok) o.headers['Authorization'] = 'Bearer ' + tok;
+    return fetch(url, o).then(function(r){
+      if((r.status === 401 || r.status === 403) && !retried && hsHasSession()){
+        return hsRefresh(true).then(function(t2){
+          if(t2) return hsFetch(url, opts, true);
+          return r;
+        });
+      }
+      return r;
+    }).catch(function(){ return null; });
+  });
+}
+function hsSignIn(email, pw){
+  return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + hsApiKey(), {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({email:email, password:pw, returnSecureToken:true})
+  }).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if(!j || !j.idToken) return false;
+      setAuth({idToken:j.idToken, refreshToken:j.refreshToken,
+        expiresAt: Date.now() + (parseInt(j.expiresIn, 10) || 3600) * 1000,
+        email: j.email || email});
+      return true;
+    })
+    .catch(function(){ return false; });
+}
+/* 권한 오류로 판명된 경우: 세션을 지우고 로그인 폼으로 떨어진다.
+   네트워크 오류(오프라인 배지)와는 절대 섞지 않는다 */
+function hsAuthRequired(){
+  setAuth(null);
+  hsOrdersLoaded = false;
+  hsAuthNotice = true;
+  cloudShowOffline(false);
+  if(view === 'admin') renderAdmin();
+}
+/* 공유 쓰기 결과 처리: ok / offline(배지) / auth(로그인 폼) */
+function cloudWriteDone(res){
+  if(res === 'ok') cloudShowOffline(false);
+  else if(res === 'auth'){ if(hsHasSession()) hsAuthRequired(); }
+  else cloudShowOffline(true);
+}
+/* ---------- 로그인 폼 ---------- */
+function renderAdminLogin(){
+  var sec = document.getElementById('viewAdmin');
+  if(sec) sec.classList.add('hs-locked');
+  var box = document.getElementById('adminLogin');
+  if(!box) return;
+  box.classList.remove('hidden');
+  var notice = hsAuthNotice; hsAuthNotice = false;
+  var builtKey = 'v1:' + lang;
+  if(box.getAttribute('data-built') === builtKey && !notice) return;
+  box.setAttribute('data-built', builtKey);
+  box.innerHTML = '<div class="login-box">' +
+    '<h3 class="card-title" style="margin-top:0">' + esc(t('loginTitle')) + '</h3>' +
+    (notice ? '<div class="login-err">' + esc(t('loginNeedMsg')) + '</div>' : '') +
+    '<label class="flabel">' + esc(t('loginEmail')) + '</label>' +
+    '<input type="email" id="loginEmail" value="hanspoon2023top@gmail.com" autocomplete="username">' +
+    '<label class="flabel">' + esc(t('loginPw')) + '</label>' +
+    '<input type="password" id="loginPw" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')adminLogin()">' +
+    '<button type="button" class="btn-primary" style="width:100%" onclick="adminLogin()">' + esc(t('loginBtn')) + '</button>' +
+    '<div class="login-err" id="loginError"></div>' +
+    '<div class="login-note">' + esc(t('loginNote')) + '</div>' +
+    '</div>';
+}
+function adminLogin(){
+  var emEl = document.getElementById('loginEmail');
+  var pwEl = document.getElementById('loginPw');
+  var err = document.getElementById('loginError');
+  var em = emEl ? emEl.value.trim() : '';
+  var pw = pwEl ? pwEl.value : '';
+  if(err) err.textContent = t('loginLoading');
+  hsSignIn(em, pw).then(function(ok){
+    if(ok){
+      hsOrdersLoaded = false;
+      renderAdmin();
+      if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders();
+    } else {
+      var e2 = document.getElementById('loginError');
+      if(e2) e2.textContent = t('loginFailed');
+    }
+  });
+}
+function adminLogout(){
+  setAuth(null);
+  hsOrdersLoaded = false;
+  hsOrderSynced = {};
+  renderAdmin();
+}
+/* ---------- 메뉴 개정 스탬프 (가격 동기화) ---------- */
+var LS_MENU_TS = 'hanspoon_menu_ts';
+var hsMenuTsCache;
+function hsMenuTsGet(){
+  if(hsMenuTsCache === undefined){
+    var v = 0;
+    try{ v = parseInt(localStorage.getItem(LS_MENU_TS) || '0', 10) || 0; }catch(e){}
+    hsMenuTsCache = v;
+  }
+  return hsMenuTsCache;
+}
+function hsMenuTsSet(ts){
+  hsMenuTsCache = ts;
+  try{ localStorage.setItem(LS_MENU_TS, String(ts)); }catch(e){}
+}
+/* ---------- 주문 컬렉션 ---------- */
+function orderDocUrl(no){ return FS_ORDERS_BASE + '/' + encodeURIComponent(no); }
+function orderDocBody(o){ return JSON.stringify({fields:{data:{stringValue: JSON.stringify(o)}}}); }
+function createOrderDoc(o){
+  /* 손님 주문 접수: create-only POST — 읽기 권한 없이 새 문서만 만든다.
+     이미 있는 번호면 409(ALREADY_EXISTS)가 돌아온다 */
+  return fetch(FS_ORDERS_BASE + '?documentId=' + encodeURIComponent(o.no), {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: orderDocBody(o)
+  }).then(function(r){
+    if(r.ok) return 'ok';
+    if(r.status === 409) return 'exists';
+    if(r.status === 401 || r.status === 403) return 'auth';
+    return 'offline';
+  }).catch(function(){ return 'offline'; });
+}
+function upsertOrderDoc(o){
+  return hsFetch(orderDocUrl(o.no) + '?updateMask.fieldPaths=data', {
+    method:'PATCH', headers:{'Content-Type':'application/json'}, body: orderDocBody(o)
+  }).then(function(r){ return !!(r && r.ok); }).catch(function(){ return false; });
+}
+function hsDeleteOrderDoc(no){
+  if(!no) return;
+  delete hsOrderSynced[no];
+  if(!hsHasSession()) return;
+  hsFetch(orderDocUrl(no), {method:'DELETE'}).then(function(r){
+    if(r && (r.status === 401 || r.status === 403)) hsAuthRequired();
+  }).catch(function(){});
+}
+function loadOrdersCollection(){
+  var collected = [];
+  function page(token){
+    var url = FS_ORDERS_BASE + '?pageSize=300' + (token ? '&pageToken=' + encodeURIComponent(token) : '');
+    return hsFetch(url, {}).then(function(r){
+      if(!r) return 'offline';
+      if(r.status === 401 || r.status === 403) return 'auth';
+      if(!r.ok) return 'offline';
+      return r.json().then(function(j){
+        (j.documents || []).forEach(function(doc){
+          var s = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
+          var o = parseField(s);
+          if(o && o.no) collected.push(o);
+        });
+        if(j.nextPageToken) return page(j.nextPageToken);
+        /* 오늘의 목록과 같은 순서: 최신 주문이 위 (주문번호 내림차순) */
+        collected.sort(function(a, b){ return a.no < b.no ? 1 : (a.no > b.no ? -1 : 0); });
+        orders = collected;
+        hsOrderSynced = {};
+        collected.forEach(function(o){ hsOrderSynced[o.no] = JSON.stringify(o); });
+        hsOrdersLoaded = true;
+        cacheJSON(LS_ORDERS, orders);
+        return 'ok';
+      });
+    }).catch(function(){ return 'offline'; });
+  }
+  return page(null);
+}
+function hsOrdersLoadFailed(){
+  if(view !== 'admin') return;
+  var ow = document.getElementById('adminOrders');
+  if(ow && !orders.length) ow.innerHTML = '<div class="empty-note">' + esc(t('ordersLoadFail')) + '</div>';
+}
+function syncOrdersUpserts(list){
+  (list || []).forEach(function(o){
+    if(!o || !o.no) return;
+    var s = JSON.stringify(o);
+    if(hsOrderSynced[o.no] === s) return;
+    hsOrderSynced[o.no] = s;
+    upsertOrderDoc(o).then(function(ok){ if(!ok) delete hsOrderSynced[o.no]; });
+  });
+}
+/* ---------- 마이그레이션 (cloudInit에서 호출) ---------- */
+function migrateOrdersToCollection(list){
+  var chain = Promise.resolve(true);
+  (list || []).forEach(function(o){
+    if(!o || !o.no) return;
+    chain = chain.then(function(prev){
+      return upsertOrderDoc(o).then(function(ok){ return prev && ok; });
+    });
+  });
+  return chain;
+}
+function cloudDeleteMainOrdersField(){
+  /* updateMask에 올리고 본문에 넣지 않은 필드는 삭제된다 */
+  return hsFetch(FS_DOC_URL + '?updateMask.fieldPaths=orders', {
+    method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({fields:{}})
+  }).then(function(r){ return !!(r && r.ok); }).catch(function(){ return false; });
+}
+/*__HS_ADMINLOCK_END__*/
+
 
 
 
