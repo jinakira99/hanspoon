@@ -387,6 +387,10 @@
     color:var(--red);border:1.5px dashed var(--red);background:#fff;text-align:center;line-height:1.25;padding:2px}
   .ed-photo-preview{width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:8px;display:block}
   .ed-photo-preview.hidden{display:none}
+  .drag-handle{font-size:20px;line-height:1;color:var(--muted);flex-shrink:0;padding:0 2px;cursor:grab;user-select:none;-webkit-user-select:none}
+  .reorder-row{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .reorder-row img{-webkit-user-drag:none}
+  .reorder-row.drag-on{box-shadow:0 10px 28px rgba(62,42,32,.30);transform:scale(1.02);position:relative;z-index:6;background:#fff;cursor:grabbing}
   .editor-btns{display:flex;gap:8px;margin-top:14px}
   .editor-btns button{flex:1;padding:13px;border-radius:12px;font-size:15px;font-weight:700;min-height:50px}
   .editor-btns .save{background:var(--green);color:#fff;border:none}
@@ -2094,6 +2098,8 @@ ko:{
   photoFile:'사진 파일 선택', photoUploading:'사진 업로드 중…', photoUploaded:'사진이 업로드되었습니다.',
   photoLocalOnly:'오프라인이라 이 기기에만 저장됩니다.', photoFailed:'사진 업로드에 실패했습니다.',
   photoServerFail:'서버에 올라가지 않았습니다 — 이 편집 화면에서만 보이고, 다른 기기에는 전파되지 않습니다.', photoNone:'사진 없음',
+  reorderBtn:'손님 화면 순서 편집', reorderDone:'순서 편집 완료',
+  reorderHint:'줄을 길게 누른 뒤 위아래로 끌어서 순서를 바꾸세요. 손을 놓으면 바로 저장됩니다.', reorderEmpty:'보이는 메뉴가 없습니다.',
   buyPricePh:'구입가', buyQtyPh:'구입량', menuCostLbl:'메뉴 원가 (주문 1개 기준)',
   costPartialNote:'단가 없는 재료는 제외된 금액입니다', multLbl:'판매가 배수 (멀티플라이어)',
   autoPriceLbl:'자동 계산 판매가', applyBtn:'적용', noteBigBtn:'크게 쓰기', mapNeedLoc:'위치 확인 필요',
@@ -2183,6 +2189,8 @@ en:{
   photoFile:'Choose a photo file', photoUploading:'Uploading photo…', photoUploaded:'Photo uploaded.',
   photoLocalOnly:'Offline — saved on this device only.', photoFailed:'Photo upload failed.',
   photoServerFail:'Not uploaded to the server — visible only in this editor; it will not reach other devices.', photoNone:'No photo',
+  reorderBtn:'Edit Customer Order', reorderDone:'Done Editing Order',
+  reorderHint:'Press and hold a row, then drag it up or down to reorder. The order saves when you let go.', reorderEmpty:'No visible menus.',
   buyPricePh:'Buy price', buyQtyPh:'Buy qty', menuCostLbl:'Menu cost (per item)',
   costPartialNote:'excludes ingredients without a buy price', multLbl:'Price multiplier',
   autoPriceLbl:'Auto price', applyBtn:'Apply', noteBigBtn:'Large editor', mapNeedLoc:'Location needs checking',
@@ -2229,6 +2237,7 @@ function normalizeMenu(list){
     if(m.variant_group === undefined) m.variant_group = null;
     if(!m.kind) m.kind = 'menu';
     if(m.multiplier === undefined) m.multiplier = null;
+    if(typeof m.dispOrder !== 'number' || isNaN(m.dispOrder)) m.dispOrder = null;
     (m.ingredients || []).forEach(function(ing){
       if(ing.buyPrice === undefined){
         var pb = (typeof PRICE_BOOK !== 'undefined' && PRICE_BOOK[(ing.name || '').trim()]) || null;
@@ -2462,7 +2471,7 @@ function renderMenu(){
   var banner = openNow ? '' : '<div class="closed-banner">' + esc(t('closedBanner')) + '</div>';
   var subEl = document.querySelector('#viewMenu .page-sub');
   if(subEl) subEl.textContent = openNow ? t('menuSub') : t('menuSubClosed');
-  var visible = menu.filter(function(m){ return m.visible; });
+  var visible = customerOrderedMenus(menu.filter(function(m){ return m.visible; }));
   if(!visible.length){
     wrap.innerHTML = banner + '<div class="empty-menu">' + esc(t('emptyMenu')) + '</div>';
   } else {
@@ -2700,6 +2709,7 @@ function renderAdmin(){
       '<tr><td><strong>' + esc(t('aggTotal')) + '</strong></td><td class="num">' + grandQty + esc(t('qtyUnit')) + '</td><td class="num">' + money(grandAmt) + '</td></tr></table>';
   document.getElementById('adminShop').innerHTML = renderShopHTML();
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
+  if(reorderMode && typeof initReorderDrag === 'function') initReorderDrag();
   renderAdminMap();
 }
 function toggleMenuVisible(id, vis){
@@ -2763,10 +2773,12 @@ function toggleShopCheck(i, on){
 
 /* ================= 메뉴 편집기 ================= */
 function renderAdminMenu(){
+  if(reorderMode) return reorderListHTML();
   var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('menuAdminSub')) + '</p>' +
-    '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="openEditor(\'new\')">' + esc(t('addMenuBtn')) + '</button>';
+    '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="openEditor(\'new\')">' + esc(t('addMenuBtn')) + '</button>' +
+    (editingId === null ? '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0;margin-top:8px" onclick="setReorderMode(true)">' + esc(t('reorderBtn')) + '</button>' : '');
   if(editingId !== null && editDraft) html += editorHTML();
-  html += menu.map(function(m){
+  html += adminSortedMenus().map(function(m){
     var hasIng = Array.isArray(m.ingredients) && m.ingredients.length > 0;
     return '<div class="menu-admin-row' + (m.visible ? '' : ' off') + '">' +
       adminThumbHTML(m) +
@@ -2837,7 +2849,6 @@ function editorHTML(){
     edField(t('fServings'), '<input type="number" value="' + esc(d.servings) + '" min="0" step="any" oninput="draftSet(\'servings\',this.value)">') +
     '<div class="check-row">' +
       '<label><input type="checkbox"' + (d.kit ? ' checked' : '') + ' onchange="draftSet(\'kit\',this.checked)"> ' + esc(t('fKit')) + '</label>' +
-      '<label><input type="checkbox"' + (d.visible ? ' checked' : '') + ' onchange="draftSet(\'visible\',this.checked)"> ' + esc(t('fVisible')) + '</label>' +
     '</div>' +
     '<div class="field"><label class="flabel">' + esc(t('ingTitle')) + '</label>' + rows +
       '<button type="button" class="ing-add" onclick="addIngRow()">' + esc(t('ingAddRow')) + '</button></div>' +
@@ -2900,7 +2911,7 @@ function saveEditor(){
   var data = {
     nameKo:nameKo, nameEn:nameEn, price:price,
     descKo:(d.descKo || '').trim(), descEn:(d.descEn || '').trim(),
-    photo:(d.photo || '').trim(), kit:!!d.kit, visible:!!d.visible,
+    photo:(d.photo || '').trim(), kit:!!d.kit,
     servings:servings, ingredients:ings,
     multiplier:(d.multiplier === '' || d.multiplier == null || isNaN(parseFloat(d.multiplier)) ? null : parseFloat(d.multiplier)),
     recipe:(d.recipe || '').trim(), cautions:(d.cautions || '').trim(), notes:(d.notes || '').trim(),
@@ -2912,6 +2923,7 @@ function saveEditor(){
   };
   if(editingId === 'new'){
     data.id = d.id || ('u' + Date.now().toString(36) + Math.floor(Math.random() * 1000));
+    data.visible = true; /* 새 메뉴 기본값 — 이후 표시는 목록 체크박스로만 바꾼다 */
     menu.push(data);
   } else {
     var m = menuById(editingId); if(!m) return;
@@ -3511,6 +3523,154 @@ function finishPhotoUpload(mid, dataUrl){
   });
 }
 /*__HS_BUGFIX_END__*/
+
+/*__HS_SORT_START__*/
+/* ================= 정렬 + 순서 편집 (2026-12-07) =================
+   - 관리자 메뉴 목록: 저장된 배열 순서와 무관하게 항상 가나다순 표시.
+   - 손님 화면: 메뉴 레코드의 dispOrder(수동 순서)가 있는 것부터 그 순서로,
+     위치가 없는 메뉴(신규 등)는 뒤에 가나다순으로 붙는다.
+   - 순서 편집 모드: 보이는 메뉴만, 줄을 길게 눌러(터치 ~250ms) 드래그하거나
+     마우스로 끌어 순서를 바꾸고, 놓는 순간 dispOrder를 공유 저장소에 저장.
+     스크롤과 싸우지 않게: 길게 누르기 전에 일정 이상 움직이면 스크롤로
+     간주해 드래그를 취소하고, 드래그가 시작된 뒤에만 touchmove를 막는다. */
+var reorderMode = false;
+function koNameCmp(a, b){
+  var c = (a.nameKo || '').localeCompare(b.nameKo || '', 'ko');
+  if(c) return c;
+  c = (a.nameEn || '').localeCompare(b.nameEn || '', 'en');
+  if(c) return c;
+  return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+}
+function adminSortedMenus(){ return menu.slice().sort(koNameCmp); }
+function customerOrderedMenus(list){
+  var pos = [], rest = [];
+  (list || []).forEach(function(m){
+    if(typeof m.dispOrder === 'number' && !isNaN(m.dispOrder)) pos.push(m);
+    else rest.push(m);
+  });
+  pos.sort(function(a, b){
+    if(a.dispOrder !== b.dispOrder) return a.dispOrder - b.dispOrder;
+    return koNameCmp(a, b);
+  });
+  rest.sort(koNameCmp);
+  return pos.concat(rest);
+}
+function setReorderMode(on){
+  reorderMode = !!on;
+  renderAdmin(); showAdminTab('menu');
+}
+function reorderListHTML(){
+  var vis = customerOrderedMenus(menu.filter(function(m){ return m.visible; }));
+  var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('reorderHint')) + '</p>' +
+    '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="setReorderMode(false)">' + esc(t('reorderDone')) + '</button>';
+  if(!vis.length) html += '<div class="empty-note">' + esc(t('reorderEmpty')) + '</div>';
+  html += vis.map(function(m){
+    return '<div class="menu-admin-row reorder-row" data-rid="' + esc(m.id) + '">' +
+      '<span class="drag-handle" aria-hidden="true">⠿</span>' +
+      adminThumbHTML(m) +
+      '<div class="mrow-info"><div class="mn">' + esc(itemName(m)) + '</div>' +
+      '<div class="mp">' + money(m.price) + (m.kit ? ' · ' + esc(t('kitBadge')) : '') + '</div></div>' +
+    '</div>';
+  }).join('');
+  return html;
+}
+/* 드롭 시점에 DOM에 늘어선 순서 그대로 전체 보이는 메뉴에 위치를 다시 매긴다 */
+function saveReorder(ids){
+  ids.forEach(function(id, i){
+    var m = menuById(id);
+    if(m) m.dispOrder = i;
+  });
+  saveJSON(LS_MENU, menu);
+  renderMenu();
+}
+function saveReorderFromDOM(container){
+  var rows = container.querySelectorAll('.reorder-row');
+  var ids = [];
+  for(var i = 0; i < rows.length; i++) ids.push(rows[i].getAttribute('data-rid'));
+  saveReorder(ids);
+}
+var dragState = null;
+var dragHandlersBound = false;
+function initReorderDrag(){
+  bindDragHandlers();
+  var wrap = document.getElementById('adminMenu');
+  if(!wrap) return;
+  var rows = wrap.querySelectorAll('.reorder-row');
+  for(var i = 0; i < rows.length; i++) attachReorderRow(rows[i], wrap);
+}
+function attachReorderRow(row, wrap){
+  row.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  row.addEventListener('pointerdown', function(e){
+    if(dragState) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(e.target && e.target.tagName === 'IMG') e.preventDefault(); /* 이미지 네이티브 드래그 방지 */
+    var st = {row: row, wrap: wrap, pointerId: e.pointerId, startY: e.clientY,
+              type: e.pointerType || 'touch', active: false, timer: null};
+    dragState = st;
+    if(st.type !== 'mouse'){
+      /* 터치/펜: ~250ms 길게 눌러야 드래그 시작 (그 전 움직임은 스크롤) */
+      st.timer = setTimeout(function(){ if(dragState === st) activateDrag(st); }, 250);
+    }
+  });
+}
+function activateDrag(st){
+  if(st.timer){ clearTimeout(st.timer); st.timer = null; }
+  st.active = true;
+  st.row.classList.add('drag-on'); /* 살짝 들린 표시 */
+  try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){}
+}
+function bindDragHandlers(){
+  if(dragHandlersBound) return;
+  dragHandlersBound = true;
+  document.addEventListener('pointermove', onDragPointerMove, {passive: false});
+  document.addEventListener('pointerup', onDragPointerEnd);
+  document.addEventListener('pointercancel', onDragPointerEnd);
+  /* 드래그가 시작된 뒤에만 스크롤을 막는다 (시작 전에는 평소대로 스크롤) */
+  document.addEventListener('touchmove', function(e){
+    if(dragState && dragState.active) e.preventDefault();
+  }, {passive: false});
+}
+function onDragPointerMove(e){
+  var st = dragState; if(!st) return;
+  if(e.pointerId !== undefined && st.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+  if(!st.active){
+    var dy = Math.abs(e.clientY - st.startY);
+    if(st.type === 'mouse'){ if(dy > 4) activateDrag(st); }
+    else if(dy > 10){ endDrag(false); } /* 길게 누르기 전 움직임 = 스크롤 의도 */
+    return;
+  }
+  e.preventDefault();
+  var rows = st.wrap.querySelectorAll('.reorder-row');
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i];
+    if(r === st.row) continue;
+    var rect = r.getBoundingClientRect();
+    var mid = rect.top + rect.height / 2;
+    if(e.clientY < mid && (st.row.compareDocumentPosition(r) & 4)){ /* 4 = DOCUMENT_POSITION_FOLLOWING */
+      st.wrap.insertBefore(st.row, r); break;
+    }
+    if(e.clientY > mid && (r.compareDocumentPosition(st.row) & 4)){
+      st.wrap.insertBefore(st.row, r.nextSibling); break;
+    }
+  }
+}
+function onDragPointerEnd(e){
+  if(!dragState) return;
+  if(e.pointerId !== undefined && dragState.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
+  endDrag(true);
+}
+function endDrag(save){
+  var st = dragState; if(!st) return;
+  dragState = null;
+  if(st.timer) clearTimeout(st.timer);
+  st.row.classList.remove('drag-on');
+  if(save && st.active){
+    saveReorderFromDOM(st.wrap); /* 놓는 순간 공유 저장소에 저장 */
+    renderAdmin(); showAdminTab('menu');
+  }
+}
+/*__HS_SORT_END__*/
+
 
 
 </script>
