@@ -44,7 +44,7 @@
     max-width:640px;margin:0 auto;padding:12px 20px;
     display:flex;align-items:center;gap:10px;
   }
-  .logo{line-height:1.15;margin-right:auto}
+  .logo{line-height:1.15;margin-right:auto;cursor:pointer}
   .logo .ko{font-size:20px;font-weight:800;color:var(--brown);letter-spacing:.01em}
   .logo .en{font-size:9.5px;letter-spacing:.42em;color:var(--green);font-weight:700}
   .test-badge{
@@ -423,7 +423,7 @@
 
 <header>
   <div class="header-in">
-    <div class="logo">
+    <div class="logo" onclick="goHome()" role="button" tabindex="0" aria-label="HanSpoon Home">
       <div class="ko">한스푼</div>
       <div class="en">HANSPOON</div>
     </div>
@@ -2120,6 +2120,7 @@ ko:{
   photoLocalOnly:'오프라인이라 이 기기에만 저장됩니다.', photoFailed:'사진 업로드에 실패했습니다.',
   photoServerFail:'서버에 올라가지 않았습니다 — 이 편집 화면에서만 보이고, 다른 기기에는 전파되지 않습니다.', photoNone:'사진 없음',
   reorderBtn:'손님 화면 순서 편집', reorderDone:'순서 편집 완료',
+  draftRestoreAsk:'작성 중이던 메뉴 편집이 있습니다. 이어서 편집할까요? 취소를 누르면 작성 내용이 버려집니다',
   reorderHint:'줄을 길게 누른 뒤 위아래로 끌어서 순서를 바꾸세요. 손을 놓으면 바로 저장됩니다.', reorderEmpty:'보이는 메뉴가 없습니다.',
   buyPricePh:'구입가', buyQtyPh:'구입량', menuCostLbl:'메뉴 원가 (주문 1개 기준)',
   colName:'재료명', colQty:'사용량', colUnit:'단위', colBuyPrice:'구입가 ($)',
@@ -2214,6 +2215,7 @@ en:{
   photoLocalOnly:'Offline — saved on this device only.', photoFailed:'Photo upload failed.',
   photoServerFail:'Not uploaded to the server — visible only in this editor; it will not reach other devices.', photoNone:'No photo',
   reorderBtn:'Edit Customer Order', reorderDone:'Done Editing Order',
+  draftRestoreAsk:'You have an unfinished menu edit. Continue editing? Cancel discards the draft',
   reorderHint:'Press and hold a row, then drag it up or down to reorder. The order saves when you let go.', reorderEmpty:'No visible menus.',
   buyPricePh:'Buy price', buyQtyPh:'Buy qty', menuCostLbl:'Menu cost (per item)',
   colName:'Ingredient', colQty:'Amount used', colUnit:'Unit', colBuyPrice:'Buy price ($)',
@@ -2448,6 +2450,7 @@ function showView(v){
   if(v === 'checkout'){ renderSummary(); }
   if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); }
   window.scrollTo({top:0});
+  saveViewState();
 }
 function goBack(){
   if(view === 'checkout') showView('cart');
@@ -2677,6 +2680,7 @@ function newOrder(){
 
 /* ================= 관리자 ================= */
 function showAdminTab(tab){
+  adminTab = tab; saveViewState();
   ['orders','agg','shop','menu'].forEach(function(k){
     document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
     document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
@@ -2897,8 +2901,8 @@ function editorHTML(){
     '</div>' +
   '</div>';
 }
-function draftSet(field, val){ if(editDraft) editDraft[field] = val; if(typeof refreshCostUI === 'function') refreshCostUI(); }
-function draftIng(i, field, val){ if(editDraft && editDraft.ingredients[i]) editDraft.ingredients[i][field] = val; if(typeof refreshCostUI === 'function') refreshCostUI(); }
+function draftSet(field, val){ if(editDraft) editDraft[field] = val; if(typeof refreshCostUI === 'function') refreshCostUI(); saveViewState(); }
+function draftIng(i, field, val){ if(editDraft && editDraft.ingredients[i]) editDraft.ingredients[i][field] = val; if(typeof refreshCostUI === 'function') refreshCostUI(); saveViewState(); }
 function addIngRow(){
   if(!editDraft) return;
   editDraft.ingredients.push({name:'', qty:'', unit:'g', buyPrice:null, buyQty:null, buyUnit:'g'});
@@ -3008,6 +3012,7 @@ function seedSampleOrders(){
 function resetAll(){
   if(!confirm(t('resetConfirm'))) return;
   localStorage.removeItem(LS_MENU); localStorage.removeItem(LS_ORDERS);
+  localStorage.removeItem(LS_VIEW);
   localStorage.removeItem(LS_SEQ); localStorage.removeItem(LS_CART);
   localStorage.removeItem(LS_SHOPCHK);
   menu = JSON.parse(JSON.stringify(DEFAULT_MENU)); saveJSON(LS_MENU, menu);
@@ -3332,6 +3337,7 @@ function applyAutoPrice(){
   if(c.total === null || isNaN(mp)) return;
   var p = Math.round(c.total * mp * 100) / 100;
   editDraft.price = p;
+  saveViewState();
   var inp = document.getElementById('edPriceInput');
   if(inp) inp.value = p;
 }
@@ -3428,6 +3434,7 @@ function noteModalSave(){
     var ta = document.getElementById('ed-' + noteField);
     if(ta) ta.value = v;
   }
+  saveViewState();
   closeNoteEditor();
 }
 function noteModalCancel(){ closeNoteEditor(); }
@@ -3545,6 +3552,7 @@ function finishPhotoUpload(mid, dataUrl){
         if(pi) pi.value = editDraft.photo;
       }
       persistDraftPhoto(mid);
+      saveViewState();
       setPhotoStatus(t('photoUploaded'));
     } else {
       /* 서버에 닿지 않았다 — 완료로 표시하지 않는다. 깨진 fs: 참조나
@@ -3705,6 +3713,93 @@ function endDrag(save){
   }
 }
 /*__HS_SORT_END__*/
+
+/*__HS_VIEWSTATE_START__*/
+/* ================= 화면 상태 유지 (2026-12-07) =================
+   새로고침하거나 다른 앱에 갔다가 돌아와도(폰 브라우저가 페이지를
+   다시 읽어도) 보던 화면에 그대로 있게 한다.
+   - 저장 항목: 현재 화면, 관리자 탭, 순서 편집 모드, 스크롤 위치,
+     작성 중인 메뉴 편집 초안. 저장소는 이 기기 전용 localStorage
+     'hanspoon_view_v1' — 공유 저장소와 섞지 않는다.
+   - 저장은 showView/showAdminTab/편집 입력 훅에서 일어나고, 복원은
+     이 블록 맨 끝 restoreViewState() 한 번으로 끝난다. 복원이 끝나기
+     전에는 saveViewState가 동작하지 않아, 부팅 중 showView('cover')
+     같은 초기 호출이 저장된 상태를 덮어쓰지 않는다.
+   - 주문 완료(confirm) 화면은 저장하지 않는다: 저장 시점에 'cover'로
+     바꿔 적어, 새로고침 때 끝난 주문 확인이 되살아나지 않게 한다.
+   - 헤더 로고 = 홈: 저장 상태를 지우고 표지로 간다. */
+var LS_VIEW = 'hanspoon_view_v1';
+var adminTab = 'orders';
+var __viewRestored = false;
+var __scrollSaveTimer = null;
+function saveViewState(){
+  if(!__viewRestored) return;
+  var st = {
+    v: (view === 'confirm' ? 'cover' : view),
+    tab: adminTab || 'orders',
+    reorder: (typeof reorderMode !== 'undefined') ? !!reorderMode : false,
+    scroll: Math.max(0, Math.round(window.scrollY || 0)),
+    editingId: (typeof editingId !== 'undefined') ? editingId : null,
+    draft: (typeof editDraft !== 'undefined') ? editDraft : null
+  };
+  try{ localStorage.setItem(LS_VIEW, JSON.stringify(st)); }catch(e){}
+}
+function loadViewState(){
+  try{
+    var st = JSON.parse(localStorage.getItem(LS_VIEW) || 'null');
+    return (st && typeof st === 'object') ? st : null;
+  }catch(e){ return null; }
+}
+function goHome(){
+  try{ localStorage.removeItem(LS_VIEW); }catch(e){}
+  showView('cover');
+}
+window.addEventListener('scroll', function(){
+  if(!__viewRestored || __scrollSaveTimer) return;
+  __scrollSaveTimer = setTimeout(function(){ __scrollSaveTimer = null; saveViewState(); }, 150);
+}, {passive:true});
+function restoreViewState(){
+  var st = loadViewState();
+  __viewRestored = true;
+  if(!st || VIEWS.indexOf(st.v) < 0 || st.v === 'confirm'){ saveViewState(); return; }
+  /* 작성 중이던 메뉴 편집이 있으면 먼저 물어본다 — 다른 기기에서 그
+     메뉴가 지워졌으면 초안은 조용히 버린다 */
+  if(st.draft && typeof st.draft === 'object' && st.editingId !== null && st.editingId !== undefined &&
+     (st.editingId === 'new' || menuById(st.editingId))){
+    var keep = false;
+    try{ keep = confirm(t('draftRestoreAsk')); }catch(e){}
+    if(keep){
+      editingId = st.editingId;
+      editDraft = st.draft;
+      showView('admin');
+      showAdminTab('menu');
+      var el = document.querySelector('.editor-card');
+      if(el) el.scrollIntoView({block:'start'});
+      saveViewState();
+      return;
+    }
+    /* 거절하면 초안은 버리고 아래에서 화면만 복원한다 */
+  }
+  if(st.v === 'admin'){
+    adminTab = ['orders','agg','shop','menu'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
+    if(st.reorder && adminTab === 'menu') reorderMode = true;
+    showView('admin');
+    showAdminTab(adminTab);
+  } else {
+    /* cart/checkout 복원도 showView를 거치므로 주문창이 닫혀 있으면
+       기존 가드가 그대로 메뉴 화면으로 돌려보낸다 */
+    showView(st.v);
+  }
+  var y = (typeof st.scroll === 'number' && isFinite(st.scroll) && st.scroll > 0) ? Math.round(st.scroll) : 0;
+  if(y){
+    window.scrollTo(0, y);
+    setTimeout(function(){ window.scrollTo(0, y); }, 60);
+  }
+  saveViewState();
+}
+restoreViewState();
+/*__HS_VIEWSTATE_END__*/
+
 
 
 
