@@ -345,6 +345,17 @@
   .mrow-info{flex:1;min-width:0}
   .mrow-btns{display:flex;gap:6px;flex-shrink:0}
   .menu-admin-row{flex-wrap:wrap}
+  #adminMenu .menu-admin-row{flex-direction:column;align-items:stretch;gap:10px}
+  #adminMenu .mrow-top{display:flex;align-items:center;gap:12px;width:100%}
+  #adminMenu .mrow-thumb{width:92px;height:92px;border-radius:12px}
+  #adminMenu .mrow-nophoto{font-size:12.5px;padding:6px}
+  #adminMenu .mrow-info{flex:1;min-width:0}
+  #adminMenu .mn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:break-word}
+  #adminMenu .mrow-actions{display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+  #adminMenu .mrow-vischk{display:flex;align-items:center;gap:7px;min-height:42px;cursor:pointer}
+  #adminMenu .mrow-vischk .vis{margin-left:0}
+  #adminMenu .mrow-actions .mrow-btns{margin-left:auto}
+  #adminMenu .mrow-actions .mini-btn{min-height:42px;padding:9px 16px}
   .mini-btn{
     background:#fff;border:1px solid var(--green);color:var(--green);
     border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;min-height:38px;
@@ -448,10 +459,11 @@
   .login-err{color:var(--red);font-size:13.5px;min-height:18px;margin:8px 0 4px;line-height:1.45}
   .login-note{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.55}
   #viewAdmin.hs-locked>*:not(h2):not(#adminLogin){display:none!important}
-  .drag-handle{font-size:20px;line-height:1;color:var(--muted);flex-shrink:0;padding:0 2px;cursor:grab;user-select:none;-webkit-user-select:none}
+  .drag-handle{font-size:22px;line-height:1;color:var(--muted);flex-shrink:0;padding:14px 10px;margin:-6px 0;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
   .reorder-row{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .reorder-row img{-webkit-user-drag:none}
-  .reorder-row.drag-on{box-shadow:0 10px 28px rgba(62,42,32,.30);transform:scale(1.02);position:relative;z-index:6;background:#fff;cursor:grabbing}
+  #adminOrder.dragging .reorder-row{transition:transform .18s ease}
+  .reorder-row.drag-on{box-shadow:0 10px 28px rgba(62,42,32,.30);transform:scale(1.02);position:relative;z-index:6;background:#fff;cursor:grabbing;transition:none}
   .editor-btns{display:flex;gap:8px;margin-top:14px}
   .editor-btns button{flex:1;padding:13px;border-radius:12px;font-size:15px;font-weight:700;min-height:50px}
   .editor-btns .save{background:var(--green);color:#fff;border:none}
@@ -508,7 +520,7 @@
       </div>
       <div class="cover-actions">
         <button type="button" class="btn-primary cover-order" id="coverOrderBtn" onclick="showView('menu')" data-i18n="orderBtn">주문하기</button>
-        <button type="button" class="btn-secondary cover-recipes" id="coverRecipesBtn" onclick="showView('recipes')" data-i18n="recipesBtn">조리법</button>
+        <button type="button" class="btn-secondary cover-recipes" id="coverRecipesBtn" onclick="showView('recipes')" data-i18n="recipesBtn">밀키트 조리법</button>
       </div>
       <div class="cover-week" id="coverWeekStrip">
         <div class="cover-week-head">
@@ -525,10 +537,10 @@
     </div>
   </section>
 
-  <!-- ================= 조리법 ================= -->
+  <!-- ================= 밀키트 조리법 ================= -->
   <section id="viewRecipes" class="hidden">
-    <h2 class="page-title" data-i18n="recipesTitle">조리법</h2>
-    <p class="page-sub" data-i18n="recipesSub">밀키트 조리법을 모아 두었습니다. 메뉴를 눌러 조리법을 확인하세요.</p>
+    <h2 class="page-title" data-i18n="recipesTitle">밀키트 조리법</h2>
+    <p class="page-sub" data-i18n="recipesSub">밀키트 조리법을 모아 두었습니다. 메뉴를 눌러 밀키트 조리법을 확인하세요.</p>
     <div id="recipesBody"></div>
     <div class="btn-row">
       <button type="button" class="btn-secondary" onclick="showView('cover')" data-i18n="backToStart">처음으로</button>
@@ -649,7 +661,8 @@
       <button type="button" id="atabAgg" onclick="showAdminTab('agg')" data-i18n="tabAgg">주문 집계</button>
       <button type="button" id="atabShop" onclick="showAdminTab('shop')" data-i18n="tabShop">장보기 리스트</button>
       <button type="button" id="atabMenu" onclick="showAdminTab('menu')" data-i18n="tabMenu">메뉴 관리</button>
-      <button type="button" id="atabRecipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">조리법 관리</button>
+      <button type="button" id="atabRecipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">밀키트 조리법 관리</button>
+      <button type="button" id="atabOrder" onclick="showAdminTab('order')" data-i18n="tabOrder">손님 화면 순서</button>
     </div>
 
     <div id="adminMapBlock" class="hidden">
@@ -664,6 +677,7 @@
     <div id="adminShop" class="hidden"></div>
     <div id="adminMenu" class="hidden"></div>
     <div id="adminRecipes" class="hidden"></div>
+    <div id="adminOrder" class="hidden"></div>
 
     <div class="admin-actions">
       <button type="button" onclick="resetAll()" data-i18n="resetBtn">데이터 초기화</button>
@@ -2179,7 +2193,7 @@ ko:{
   deliveryText:'배달 · {win} · {addr}',
   winTextExact:'정확한 시간 {time}',
   adminTitle:'관리자 화면',
-  tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'조리법 관리',
+  tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabOrder:'손님 화면 순서',
   deleteBtn:'삭제',
   emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
@@ -2192,12 +2206,12 @@ ko:{
   aggItem:'메뉴', aggQty:'총 수량', aggAmt:'금액', aggTotal:'전체', qtyUnit:'개',
   customerLbl:'주문자', fulfillLbl:'수령', payLbl:'결제',
   addMenuBtn:'새 메뉴 추가', editBtn:'편집',
-  recipesBtn:'조리법', recipesTitle:'조리법', recipesSub:'밀키트 조리법을 모아 두었습니다. 메뉴를 눌러 조리법을 확인하세요.',
-  recipeSearchPh:'메뉴 이름으로 찾기', recipesEmpty:'아직 등록된 조리법이 없습니다.', recipesNoMatch:'검색 결과가 없습니다.',
-  recipesBackList:'목록으로', recipeAdminSub:'손님 화면에 보이는 조리법을 추가·편집·삭제할 수 있습니다.',
-  addRecipeBtn:'조리법 추가', rcTitle:'메뉴 이름', rcBody:'조리법 내용',
-  recipeEditorNew:'새 조리법', recipeEditorEdit:'조리법 편집',
-  deleteRecipeConfirm:'이 조리법을 삭제할까요?', errRecipeTitle:'메뉴 이름을 입력해 주세요.',
+  recipesBtn:'밀키트 조리법', recipesTitle:'밀키트 조리법', recipesSub:'밀키트 조리법을 모아 두었습니다. 메뉴를 눌러 밀키트 조리법을 확인하세요.',
+  recipeSearchPh:'메뉴 이름으로 찾기', recipesEmpty:'아직 등록된 밀키트 조리법이 없습니다.', recipesNoMatch:'검색 결과가 없습니다.',
+  recipesBackList:'목록으로', recipeAdminSub:'손님 화면에 보이는 밀키트 조리법을 추가·편집·삭제할 수 있습니다.',
+  addRecipeBtn:'밀키트 조리법 추가', rcTitle:'메뉴 이름', rcBody:'밀키트 조리법 내용',
+  recipeEditorNew:'새 밀키트 조리법', recipeEditorEdit:'밀키트 조리법 편집',
+  deleteRecipeConfirm:'이 밀키트 조리법을 삭제할까요?', errRecipeTitle:'메뉴 이름을 입력해 주세요.',
   editorTitleNew:'새 메뉴 추가', editorTitleEdit:'메뉴 편집',
   fNameKo:'이름 (한국어)', fNameEn:'이름 (영문 로마자)', fPrice:'최종 판매가 ($)', finalPriceHint:'손님 화면에 표시되는 가격입니다. 아래 자동 계산 판매가는 참고용입니다.',
   fDescKo:'설명 (한국어)', fDescEn:'설명 (영문)', fPhoto:'사진 URL',
@@ -2211,7 +2225,7 @@ ko:{
   photoServerFail:'서버에 올라가지 않았습니다 — 이 편집 화면에서만 보이고, 다른 기기에는 전파되지 않습니다.', photoNone:'사진 없음',
   reorderBtn:'손님 화면 순서 편집', reorderDone:'순서 편집 완료',
   draftRestoreAsk:'작성 중이던 메뉴 편집이 있습니다. 이어서 편집할까요? 취소를 누르면 작성 내용이 버려집니다',
-  reorderHint:'줄을 길게 누른 뒤 위아래로 끌어서 순서를 바꾸세요. 손을 놓으면 바로 저장됩니다.', reorderEmpty:'보이는 메뉴가 없습니다.',
+  reorderHint:'왼쪽 손잡이(⠿)를 잡고 위아래로 끌어서 순서를 바꾸세요. 손을 놓으면 바로 저장됩니다.', reorderEmpty:'보이는 메뉴가 없습니다.',
   buyPricePh:'구입가', buyQtyPh:'구입량', menuCostLbl:'메뉴 원가 (주문 1개 기준)',
   colName:'재료명', colQty:'사용량', colUnit:'단위', colBuyPrice:'구입가 ($)',
   colBuyQty:'구입량', colBuyUnit:'구입 단위', colCost:'원가',
@@ -2283,7 +2297,7 @@ en:{
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
   adminTitle:'Admin',
-  tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Recipes',
+  tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabOrder:'Display Order',
   deleteBtn:'Delete',
   emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
@@ -2296,12 +2310,12 @@ en:{
   aggItem:'Item', aggQty:'Total Qty', aggAmt:'Amount', aggTotal:'Total', qtyUnit:'',
   customerLbl:'Customer', fulfillLbl:'Fulfillment', payLbl:'Payment',
   addMenuBtn:'Add Menu', editBtn:'Edit',
-  recipesBtn:'Recipes', recipesTitle:'Recipes', recipesSub:'Cooking instructions for the meal kits, all in one place. Tap a dish to see how to cook it.',
-  recipeSearchPh:'Search by dish name', recipesEmpty:'No recipes yet.', recipesNoMatch:'No matching recipes.',
-  recipesBackList:'Back to list', recipeAdminSub:'Add, edit, or delete the recipes customers see.',
-  addRecipeBtn:'Add Recipe', rcTitle:'Dish name', rcBody:'Cooking instructions',
-  recipeEditorNew:'New Recipe', recipeEditorEdit:'Edit Recipe',
-  deleteRecipeConfirm:'Delete this recipe?', errRecipeTitle:'Please enter a dish name.',
+  recipesBtn:'Meal-Kit Recipes', recipesTitle:'Meal-Kit Recipes', recipesSub:'Cooking instructions for the meal kits, all in one place. Tap a dish to see how to cook it.',
+  recipeSearchPh:'Search by dish name', recipesEmpty:'No meal-kit recipes yet.', recipesNoMatch:'No matching recipes.',
+  recipesBackList:'Back to list', recipeAdminSub:'Add, edit, or delete the meal-kit recipes customers see.',
+  addRecipeBtn:'Add Meal-Kit Recipe', rcTitle:'Dish name', rcBody:'Cooking instructions',
+  recipeEditorNew:'New Meal-Kit Recipe', recipeEditorEdit:'Edit Meal-Kit Recipe',
+  deleteRecipeConfirm:'Delete this meal-kit recipe?', errRecipeTitle:'Please enter a dish name.',
   editorTitleNew:'Add Menu', editorTitleEdit:'Edit Menu',
   fNameKo:'Name (Korean)', fNameEn:'Name (English)', fPrice:'Final price ($)', finalPriceHint:'This is the price customers see. The auto-calculated price below is a reference only.',
   fDescKo:'Description (Korean)', fDescEn:'Description (English)', fPhoto:'Photo URL',
@@ -2315,7 +2329,7 @@ en:{
   photoServerFail:'Not uploaded to the server — visible only in this editor; it will not reach other devices.', photoNone:'No photo',
   reorderBtn:'Edit Customer Order', reorderDone:'Done Editing Order',
   draftRestoreAsk:'You have an unfinished menu edit. Continue editing? Cancel discards the draft',
-  reorderHint:'Press and hold a row, then drag it up or down to reorder. The order saves when you let go.', reorderEmpty:'No visible menus.',
+  reorderHint:'Drag the ⠿ handle on the left to move a row up or down. The order saves when you let go.', reorderEmpty:'No visible menus.',
   buyPricePh:'Buy price', buyQtyPh:'Buy qty', menuCostLbl:'Menu cost (per item)',
   colName:'Ingredient', colQty:'Amount used', colUnit:'Unit', colBuyPrice:'Buy price ($)',
   colBuyQty:'Buy qty', colBuyUnit:'Buy unit', colCost:'Cost',
@@ -2969,7 +2983,7 @@ function newOrder(){
 /* ================= 관리자 ================= */
 function showAdminTab(tab){
   adminTab = tab; saveViewState();
-  ['orders','agg','shop','menu','recipes'].forEach(function(k){
+  ['orders','agg','shop','menu','recipes','order'].forEach(function(k){
     document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
     document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
   });
@@ -3034,7 +3048,8 @@ function renderAdmin(){
   document.getElementById('adminShop').innerHTML = renderShopHTML();
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
   document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
-  if(reorderMode && typeof initReorderDrag === 'function') initReorderDrag();
+  document.getElementById('adminOrder').innerHTML = renderAdminOrder();
+  if(typeof initReorderDrag === 'function') initReorderDrag();
   renderAdminMap();
 }
 function toggleMenuVisible(id, vis){
@@ -3098,26 +3113,28 @@ function toggleShopCheck(i, on){
 
 /* ================= 메뉴 편집기 ================= */
 function renderAdminMenu(){
-  if(reorderMode) return reorderListHTML();
   var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('menuAdminSub')) + '</p>' +
-    '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="openEditor(\'new\')">' + esc(t('addMenuBtn')) + '</button>' +
-    (editingId === null ? '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0;margin-top:8px" onclick="setReorderMode(true)">' + esc(t('reorderBtn')) + '</button>' : '');
+    '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="openEditor(\'new\')">' + esc(t('addMenuBtn')) + '</button>';
   if(editingId !== null && editDraft) html += editorHTML();
   html += adminSortedMenus().map(function(m){
     var hasIng = Array.isArray(m.ingredients) && m.ingredients.length > 0;
     return '<div class="menu-admin-row' + (m.visible ? '' : ' off') + '">' +
+      '<div class="mrow-top">' +
       adminThumbHTML(m) +
-      '<input type="checkbox" ' + (m.visible ? 'checked' : '') + ' onchange="toggleMenuVisible(\'' + m.id + '\', this.checked)">' +
       '<div class="mrow-info"><div class="mn">' + esc(itemName(m)) + '</div>' +
       '<div class="mp">' + money(m.price) + (m.kit ? ' · ' + esc(t('kitBadge')) : '') +
       (m.usage === 'unused' ? ' · <span class="badge-off">' + esc(t('badgeUnused')) + '</span>' : '') +
       (m.kind === 'base' ? ' · <span class="badge-base">' + esc(t('badgeBase')) + '</span>' : '') +
       ' · ' + esc(t('servesN').replace('{n}', fmtQty(parseFloat(m.servings) > 0 ? parseFloat(m.servings) : 1))) +
-      (hasIng ? '' : ' · <span class="noing">' + esc(t('noIngredients')) + '</span>') + '</div></div>' +
-      '<span class="vis">' + (m.visible ? esc(t('selling')) : esc(t('hiddenLbl'))) + '</span>' +
+      '</div></div></div>' +
+      '<div class="mrow-actions">' +
+      '<label class="mrow-vischk"><input type="checkbox" ' + (m.visible ? 'checked' : '') + ' onchange="toggleMenuVisible(\'' + m.id + '\', this.checked)">' +
+      '<span class="vis">' + (m.visible ? esc(t('selling')) : esc(t('hiddenLbl'))) + '</span></label>' +
+      (hasIng ? '' : '<span class="noing">' + esc(t('noIngredients')) + '</span>') +
       '<div class="mrow-btns">' +
         '<button type="button" class="mini-btn" onclick="openEditor(\'' + m.id + '\')">' + esc(t('editBtn')) + '</button>' +
         '<button type="button" class="mini-btn danger" onclick="deleteMenu(\'' + m.id + '\')">' + esc(t('deleteBtn')) + '</button>' +
+      '</div>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -3957,10 +3974,11 @@ function finishPhotoUpload(mid, dataUrl){
    - 관리자 메뉴 목록: 저장된 배열 순서와 무관하게 항상 가나다순 표시.
    - 손님 화면: 메뉴 레코드의 dispOrder(수동 순서)가 있는 것부터 그 순서로,
      위치가 없는 메뉴(신규 등)는 뒤에 가나다순으로 붙는다.
-   - 순서 편집 모드: 보이는 메뉴만, 줄을 길게 눌러(터치 ~250ms) 드래그하거나
-     마우스로 끌어 순서를 바꾸고, 놓는 순간 dispOrder를 공유 저장소에 저장.
-     스크롤과 싸우지 않게: 길게 누르기 전에 일정 이상 움직이면 스크롤로
-     간주해 드래그를 취소하고, 드래그가 시작된 뒤에만 touchmove를 막는다. */
+   - 순서 편집 모드: 보이는 메뉴만, 줄 왼쪽 손잡이(⠿)를 잡고 끌어 순서를
+     바꾸고, 놓는 순간 dispOrder를 공유 저장소에 저장. (2026-12-08 개편:
+     기존 '줄 전체 길게 누르기(250ms)' 방식이 터치에서 스크롤 판정과
+     충돌해 드래그가 거의 먹지 않았고, pointercancel까지 저장+전체
+     재렌더로 이어져 화면이 튀었다 — 아래 드래그 구현 주석 참고.) */
 var reorderMode = false;
 function koNameCmp(a, b){
   var c = (a.nameKo || '').localeCompare(b.nameKo || '', 'ko');
@@ -3987,10 +4005,12 @@ function setReorderMode(on){
   reorderMode = !!on;
   renderAdmin(); showAdminTab('menu');
 }
+function renderAdminOrder(){
+  return reorderListHTML();
+}
 function reorderListHTML(){
   var vis = customerOrderedMenus(menu.filter(function(m){ return m.visible; }));
-  var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('reorderHint')) + '</p>' +
-    '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="setReorderMode(false)">' + esc(t('reorderDone')) + '</button>';
+  var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('reorderHint')) + '</p>';
   if(!vis.length) html += '<div class="empty-note">' + esc(t('reorderEmpty')) + '</div>';
   html += vis.map(function(m){
     return '<div class="menu-admin-row reorder-row" data-rid="' + esc(m.id) + '">' +
@@ -4019,82 +4039,177 @@ function saveReorderFromDOM(container){
 }
 var dragState = null;
 var dragHandlersBound = false;
+var dragClickBlock = false;
+function hsClosestCls(el, cls){
+  while(el && el !== document){
+    if(el.classList && el.classList.contains(cls)) return el;
+    el = el.parentNode;
+  }
+  return null;
+}
 function initReorderDrag(){
   bindDragHandlers();
-  var wrap = document.getElementById('adminMenu');
-  if(!wrap) return;
-  var rows = wrap.querySelectorAll('.reorder-row');
-  for(var i = 0; i < rows.length; i++) attachReorderRow(rows[i], wrap);
 }
-function attachReorderRow(row, wrap){
-  row.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  row.addEventListener('pointerdown', function(e){
-    if(dragState) return;
-    if(e.pointerType === 'mouse' && e.button !== 0) return;
-    if(e.target && e.target.tagName === 'IMG') e.preventDefault(); /* 이미지 네이티브 드래그 방지 */
-    var st = {row: row, wrap: wrap, pointerId: e.pointerId, startY: e.clientY,
-              type: e.pointerType || 'touch', active: false, timer: null};
-    dragState = st;
-    if(st.type !== 'mouse'){
-      /* 터치/펜: ~250ms 길게 눌러야 드래그 시작 (그 전 움직임은 스크롤) */
-      st.timer = setTimeout(function(){ if(dragState === st) activateDrag(st); }, 250);
-    }
-  });
-}
-function activateDrag(st){
-  if(st.timer){ clearTimeout(st.timer); st.timer = null; }
-  st.active = true;
-  st.row.classList.add('drag-on'); /* 살짝 들린 표시 */
-  try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){}
-}
+/* 드래그 개편 (2026-12-08, Lee 피드백):
+   - 시작은 줄 왼쪽 손잡이(⠿)에서만. 줄 본문을 누르는 평소 동작은 그대로.
+   - 길게 누르기 없음: 손잡이를 잡고 6px 넘게 움직이면 바로 드래그 시작.
+     손잡이에 touch-action:none을 걸어 브라우저가 스크롤로 가로채지 않는다.
+   - pointerdown에서 줄에 setPointerCapture를 걸어, 손가락이 줄을 벗어나도
+     move/up이 계속 들어오게 한다 (리스너는 document에 한 번만 연결).
+   - 드래그 중에는 DOM 순서를 건드리지 않는다: 끌리는 줄은 transform으로
+     포인터를 따라가고, 나머지 줄은 transform으로 한 칸씩 밀려 자리 표시.
+     그래서 취소(pointercancel)는 transform만 지우면 원위치로 돌아간다.
+   - 포인터가 화면 위/아래 끝에 닿으면 자동 스크롤.
+   - 놓으면 그때 한 번만 DOM 순서를 바꾸고 기존 저장 경로(saveReorderFromDOM
+     → dispOrder + 공유 저장)로 저장한다. 전체 재렌더는 하지 않는다
+     (옛 방식은 드롭할 때마다 화면이 튀었다).
+   - 진짜 드래그 뒤에 따라오는 click 한 번은 capture 단계에서 삼킨다.
+     움직임 없이 끝난 터치는 클릭으로 취급 — 저장도 차단도 하지 않는다. */
 function bindDragHandlers(){
+  var wrap = document.getElementById('adminOrder');
+  if(wrap && !wrap.__hsDragBound){
+    wrap.__hsDragBound = true;
+    wrap.addEventListener('pointerdown', onDragPointerDown);
+    wrap.addEventListener('contextmenu', function(e){
+      if(hsClosestCls(e.target, 'reorder-row')) e.preventDefault();
+    });
+  }
   if(dragHandlersBound) return;
   dragHandlersBound = true;
   document.addEventListener('pointermove', onDragPointerMove, {passive: false});
   document.addEventListener('pointerup', onDragPointerEnd);
-  document.addEventListener('pointercancel', onDragPointerEnd);
-  /* 드래그가 시작된 뒤에만 스크롤을 막는다 (시작 전에는 평소대로 스크롤) */
+  document.addEventListener('pointercancel', onDragPointerCancel);
   document.addEventListener('touchmove', function(e){
     if(dragState && dragState.active) e.preventDefault();
   }, {passive: false});
+  document.addEventListener('click', function(e){
+    if(dragClickBlock){
+      dragClickBlock = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+}
+function onDragPointerDown(e){
+  if(dragState) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  var handle = hsClosestCls(e.target, 'drag-handle');
+  if(!handle) return; /* 손잡이가 아닌 곳은 평소 동작 그대로 */
+  var row = hsClosestCls(handle, 'reorder-row');
+  var wrap = document.getElementById('adminOrder');
+  if(!row || !wrap || row.parentNode !== wrap) return;
+  if(e.pointerType === 'mouse') e.preventDefault(); /* 텍스트 선택/이미지 끌기 방지 */
+  dragState = {row: row, wrap: wrap, pointerId: e.pointerId,
+               type: e.pointerType || 'touch', active: false,
+               startX: e.clientX, startY: e.clientY,
+               startDocY: e.clientY + (window.scrollY || 0),
+               lastX: e.clientX, lastY: e.clientY,
+               rows: null, tops: null, heights: null, from: -1, to: -1, timer: null};
+  try{ row.setPointerCapture(e.pointerId); }catch(err){}
+}
+function activateDrag(st){
+  var rows = st.wrap.querySelectorAll('.reorder-row');
+  var sy = window.scrollY || 0;
+  st.rows = []; st.tops = []; st.heights = [];
+  for(var i = 0; i < rows.length; i++){
+    var rc = rows[i].getBoundingClientRect();
+    st.rows.push(rows[i]);
+    st.tops.push(rc.top + sy);
+    st.heights.push(rc.height);
+    if(rows[i] === st.row) st.from = i;
+  }
+  if(st.from < 0){ dragState = null; return; }
+  st.to = st.from;
+  st.active = true;
+  st.row.classList.add('drag-on'); /* 살짝 들린 표시 */
+  st.wrap.classList.add('dragging');
+  try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){}
+  st.timer = setInterval(dragScrollTick, 30);
+  dragUpdate(st);
+}
+/* 포인터 위치로 목표 자리 계산: 다른 줄들의 (밀린 뒤) 중간선을 몇 개
+   넘었는지가 곧 놓일 자리다. 가정이 바뀔 때마다 중간선도 바뀌므로
+   안정될 때까지 몇 번 반복한다. */
+function dragTargetFor(st){
+  var n = st.rows.length;
+  var pointerDocY = st.lastY + (window.scrollY || 0);
+  var to = st.to;
+  for(var iter = 0; iter <= n; iter++){
+    var cnt = 0, k = 0;
+    for(var i = 0; i < n; i++){
+      if(i === st.from) continue;
+      var slot = (k < to) ? k : k + 1;
+      if(pointerDocY > st.tops[slot] + st.heights[i] / 2) cnt++;
+      k++;
+    }
+    if(cnt === to) break;
+    to = cnt;
+  }
+  return to;
+}
+function dragUpdate(st){
+  if(!st.active || !st.rows) return;
+  var pointerDocY = st.lastY + (window.scrollY || 0);
+  st.row.style.transform = 'translateY(' + (pointerDocY - st.startDocY) + 'px) scale(1.02)';
+  st.to = dragTargetFor(st);
+  var k = 0;
+  for(var i = 0; i < st.rows.length; i++){
+    if(i === st.from) continue;
+    var slot = (k < st.to) ? k : k + 1;
+    var shift = st.tops[slot] - st.tops[i];
+    var tf = shift ? 'translateY(' + shift + 'px)' : '';
+    if(st.rows[i].style.transform !== tf) st.rows[i].style.transform = tf;
+    k++;
+  }
+}
+function dragScrollTick(){
+  var st = dragState; if(!st || !st.active) return;
+  var vh = window.innerHeight || 0;
+  var step = 0;
+  if(st.lastY < 90) step = -Math.min(18, Math.ceil((90 - st.lastY) / 5));
+  else if(vh && st.lastY > vh - 90) step = Math.min(18, Math.ceil((st.lastY - (vh - 90)) / 5));
+  if(step){ window.scrollBy(0, step); dragUpdate(st); }
 }
 function onDragPointerMove(e){
   var st = dragState; if(!st) return;
   if(e.pointerId !== undefined && st.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+  if(st.row.parentNode !== st.wrap){ finishDrag(st, false); return; } /* 재렌더로 줄이 사라진 경우 */
+  st.lastX = e.clientX; st.lastY = e.clientY;
   if(!st.active){
-    var dy = Math.abs(e.clientY - st.startY);
-    if(st.type === 'mouse'){ if(dy > 4) activateDrag(st); }
-    else if(dy > 10){ endDrag(false); } /* 길게 누르기 전 움직임 = 스크롤 의도 */
+    if(Math.abs(e.clientY - st.startY) > 6 || Math.abs(e.clientX - st.startX) > 6) activateDrag(st);
     return;
   }
   e.preventDefault();
-  var rows = st.wrap.querySelectorAll('.reorder-row');
-  for(var i = 0; i < rows.length; i++){
-    var r = rows[i];
-    if(r === st.row) continue;
-    var rect = r.getBoundingClientRect();
-    var mid = rect.top + rect.height / 2;
-    if(e.clientY < mid && (st.row.compareDocumentPosition(r) & 4)){ /* 4 = DOCUMENT_POSITION_FOLLOWING */
-      st.wrap.insertBefore(st.row, r); break;
-    }
-    if(e.clientY > mid && (r.compareDocumentPosition(st.row) & 4)){
-      st.wrap.insertBefore(st.row, r.nextSibling); break;
-    }
-  }
+  dragUpdate(st);
 }
 function onDragPointerEnd(e){
-  if(!dragState) return;
-  if(e.pointerId !== undefined && dragState.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
-  endDrag(true);
-}
-function endDrag(save){
   var st = dragState; if(!st) return;
-  dragState = null;
-  if(st.timer) clearTimeout(st.timer);
+  if(e.pointerId !== undefined && st.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+  finishDrag(st, st.active); /* 움직임이 없었으면 클릭 — 저장/차단 없음 */
+}
+function onDragPointerCancel(e){
+  var st = dragState; if(!st) return;
+  if(e.pointerId !== undefined && st.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+  finishDrag(st, false); /* 취소는 항상 원위치 (옛 방식은 취소도 저장했다) */
+}
+function finishDrag(st, save){
+  if(dragState === st) dragState = null;
+  if(st.timer){ clearInterval(st.timer); st.timer = null; }
   st.row.classList.remove('drag-on');
-  if(save && st.active){
-    saveReorderFromDOM(st.wrap); /* 놓는 순간 공유 저장소에 저장 */
-    renderAdmin(); showAdminTab('menu');
+  st.wrap.classList.remove('dragging');
+  if(st.rows) for(var i = 0; i < st.rows.length; i++) st.rows[i].style.transform = '';
+  st.row.style.transform = '';
+  if(!save || !st.active || !st.rows) return;
+  dragClickBlock = true; /* 뒤따라오는 click 한 번을 삼킨다 */
+  if(st.to === st.from) return; /* 제자리 드롭 — 저장할 변화 없음 */
+  var seq = [];
+  for(var j = 0; j < st.rows.length; j++) if(st.rows[j] !== st.row) seq.push(st.rows[j]);
+  var next = (st.to < seq.length) ? seq[st.to] : null;
+  try{
+    st.wrap.insertBefore(st.row, next);
+    saveReorderFromDOM(st.wrap); /* 놓는 순간 기존 경로로 공유 저장소에 저장 */
+  }catch(err){
+    for(var m = 0; m < st.rows.length; m++) st.wrap.appendChild(st.rows[m]); /* 실패 시 원래 순서로 */
   }
 }
 /*__HS_SORT_END__*/
@@ -4168,7 +4283,7 @@ function restoreViewState(){
     /* 거절하면 초안은 버리고 아래에서 화면만 복원한다 */
   }
   if(st.v === 'admin'){
-    adminTab = ['orders','agg','shop','menu','recipes'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
+    adminTab = ['orders','agg','shop','menu','recipes','order'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
     if(st.reorder && adminTab === 'menu') reorderMode = true;
     showView('admin');
     showAdminTab(adminTab);
