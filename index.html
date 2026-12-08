@@ -491,6 +491,13 @@
   footer a{color:var(--green);font-weight:700;text-decoration:none}
   footer a:hover{text-decoration:underline}
   .sms-consent{font-size:12px;line-height:1.55;background:var(--cream-soft);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .hs-modal{position:fixed;inset:0;background:rgba(30,20,12,.55);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:26px 14px;overflow:auto}
+  .hs-modal-card{background:var(--surface);border-radius:var(--radius);padding:20px;width:100%;max-width:420px;box-shadow:0 14px 44px rgba(0,0,0,.28)}
+  .verify-box{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:11px;background:#FFFBF4}
+  .verify-box.done{border:1px solid #2E7D32;color:#2E7D32;font-weight:700;font-size:13.5px}
+  .verify-hint{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:9px}
+  .verify-status{font-size:13px;margin-top:9px;line-height:1.5}
+  .verify-status.err{color:#C0392B;font-weight:700}
 </style>
 </head>
 <body>
@@ -504,6 +511,7 @@
       <button type="button" id="langKo" onclick="setLang('ko')">한국어</button>
       <button type="button" id="langEn" onclick="setLang('en')">EN</button>
     </div>
+    <button type="button" class="admin-link" id="custLoginBtn" onclick="custLoginBtnTap()">로그인</button>
     <button type="button" class="admin-link" id="adminLink" onclick="toggleAdmin()" data-i18n="admin">관리자</button>
   </div>
 </header>
@@ -593,13 +601,14 @@
     <div class="card">
       <div class="field">
         <label class="flabel" for="custName"><span data-i18n="nameLabel">이름</span> <span class="req">*</span></label>
-        <input type="text" id="custName" data-i18n-ph="namePh" placeholder="예: 김민지" autocomplete="name">
+        <input type="text" id="custName" data-i18n-ph="namePh" placeholder="예: 김민지" autocomplete="name" oninput="if(window.__hsCartSyncSoon)window.__hsCartSyncSoon()">
       </div>
       <div class="field">
         <label class="flabel" for="custPhone"><span data-i18n="phoneLabel">전화번호</span> <span class="req">*</span></label>
-        <input type="tel" id="custPhone" placeholder="630-555-1234" autocomplete="tel">
+        <input type="tel" id="custPhone" placeholder="630-555-1234" autocomplete="tel" oninput="if(window.__hsCartSyncSoon)window.__hsCartSyncSoon()">
         <div class="hint" data-i18n="phoneHint">주문 확인과 배달 안내 문자를 보내드립니다.</div>
         <div class="hint sms-consent">주문 관련 문자 수신에 동의합니다 — By entering your phone number, you agree to receive order-related text messages from HanSpoon at (331) 333-5390. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</div>
+        <div id="checkoutVerify"></div>
       </div>
     </div>
 
@@ -664,6 +673,17 @@
     </div>
   </section>
 
+  <!-- ================= 내 주문 ================= -->
+  <section id="viewMyorders" class="hidden">
+    <h2 class="page-title" data-i18n="myOrdersTitle">내 주문</h2>
+    <p class="page-sub" data-i18n="myOrdersSub">로그인한 전화번호로 주문한 내역입니다.</p>
+    <div id="myOrdersBody"></div>
+    <div class="btn-row">
+      <button type="button" class="btn-secondary" onclick="showView('cover')" data-i18n="backToStart">처음으로</button>
+      <button type="button" class="btn-secondary" id="myOrdersLogout" onclick="custLogout()" data-i18n="custLogout">로그아웃</button>
+    </div>
+  </section>
+
   <!-- ================= 관리자 ================= -->
   <section id="viewAdmin" class="hidden">
     <h2 class="page-title" data-i18n="adminTitle">관리자 화면</h2>
@@ -682,6 +702,7 @@
       <button type="button" id="atabRecipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">밀키트 조리법 관리</button>
       <button type="button" id="atabOrder" onclick="showAdminTab('order')" data-i18n="tabOrder">손님 화면 순서</button>
       <button type="button" id="atabCust" onclick="showAdminTab('cust')" data-i18n="tabCust">고객별 주문</button>
+      <button type="button" id="atabCarts" onclick="showAdminTab('carts')" data-i18n="tabCarts">장바구니 현황</button>
     </div>
     </div>
 
@@ -699,6 +720,7 @@
     <div id="adminRecipes" class="hidden"></div>
     <div id="adminOrder" class="hidden"></div>
     <div id="adminCust" class="hidden"></div>
+    <div id="adminCarts" class="hidden"></div>
 
     <div class="admin-actions">
       <button type="button" onclick="resetAll()" data-i18n="resetBtn">데이터 초기화</button>
@@ -718,6 +740,23 @@
         <button type="button" class="save" id="noteModalOk" onclick="noteModalSave()"></button>
         <button type="button" class="cancel" id="noteModalCancel" onclick="noteModalCancel()"></button>
       </div>
+    </div>
+  </div>
+  <div id="custLoginModal" class="hs-modal hidden">
+    <div class="hs-modal-card">
+      <h3 class="card-title" style="margin-top:0" data-i18n="loginPhoneTitle">휴대폰 로그인</h3>
+      <p class="page-sub" data-i18n="loginPhoneSub">비밀번호 없이, 문자로 받는 인증번호로 로그인합니다.</p>
+      <label class="flabel" data-i18n="phoneLabel">전화번호</label>
+      <input type="tel" id="clPhone" placeholder="630-555-1234" autocomplete="tel">
+      <button type="button" class="btn-primary" style="width:100%;margin-top:10px" onclick="custSendCode('modal')" data-i18n="sendCodeBtn">인증번호 받기</button>
+      <div id="clCodeRow" class="hidden" style="margin-top:12px">
+        <label class="flabel" data-i18n="codeLabel">인증번호</label>
+        <input type="text" id="clCode" inputmode="numeric" autocomplete="one-time-code" data-i18n-ph="codePh" placeholder="인증번호 6자리">
+        <button type="button" class="btn-primary" style="width:100%;margin-top:10px" onclick="custConfirmCode('modal')" data-i18n="verifyBtn">확인</button>
+      </div>
+      <div class="verify-status" id="clStatus"></div>
+      <div id="clRecaptcha"></div>
+      <button type="button" class="btn-secondary" style="width:100%;margin-top:10px" onclick="custCloseLogin()" data-i18n="closeBtn">닫기</button>
     </div>
   </div>
   <footer>
@@ -2215,7 +2254,7 @@ ko:{
   deliveryText:'배달 · {win} · {addr}',
   winTextExact:'정확한 시간 {time}',
   adminTitle:'관리자 화면',
-  tabsTitle:'관리 메뉴', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건',
+  tabsTitle:'관리 메뉴', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건', custLogin:'로그인', custMyOrders:'내 주문', custLogout:'로그아웃', loginPhoneTitle:'휴대폰 로그인', loginPhoneSub:'비밀번호 없이, 문자로 받는 인증번호로 로그인합니다.', codeLabel:'인증번호', sendCodeBtn:'인증번호 받기', verifyBtn:'확인', codePh:'인증번호 6자리', codeSentMsg:'인증번호를 문자로 보냈습니다.', loginSending:'인증번호를 보내는 중입니다…', loginVerifying:'확인 중입니다…', loginDoneMsg:'로그인되었습니다.', loginErrPhone:'휴대폰 번호를 정확히 입력해 주세요.', loginErrCode:'인증번호가 맞지 않습니다. 다시 확인해 주세요.', loginErrExpired:'인증번호가 만료되었습니다. 새로 받아 주세요.', loginErrMany:'요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요.', loginErrGeneric:'문제가 생겼습니다. 다시 시도해 주세요.', loginNotReady:'문자 로그인은 아직 준비 중입니다.', checkoutVerifyHint:'이 번호로 인증하면 다음 주문부터 번호가 자동으로 입력되고, 지난 주문을 볼 수 있습니다. (선택 사항 — 인증 없이도 주문할 수 있습니다)', custVerified:'번호 인증 완료', myOrdersTitle:'내 주문', myOrdersSub:'로그인한 전화번호로 주문한 내역입니다.', myOrdersEmpty:'아직 주문 내역이 없습니다.', myOrdersNeedLogin:'주문 내역을 보려면 로그인해 주세요.', myOrdersLoading:'주문 내역을 불러오는 중입니다…', custStatusReceived:'접수됨', tabCarts:'장바구니 현황', cartsEmpty:'지금 장바구니를 담고 있는 손님이 없습니다.', cartsAnon:'손님', closeBtn:'닫기',
   deleteBtn:'삭제',
   emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
@@ -2319,7 +2358,7 @@ en:{
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
   adminTitle:'Admin',
-  tabsTitle:'Manage', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders',
+  tabsTitle:'Manage', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', loginPhoneTitle:'Phone sign-in', loginPhoneSub:'Sign in with a text-message code — no password needed.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'You are signed in.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Too many requests. Please wait a bit and try again.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Text sign-in is not available yet.', checkoutVerifyHint:'Verify this number to have it filled in automatically next time and to see your past orders. (Optional — you can order without verifying.)', custVerified:'Number verified', myOrdersTitle:'My Orders', myOrdersSub:'Orders placed with your signed-in phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please sign in to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', tabCarts:'Live Carts', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', closeBtn:'Close',
   deleteBtn:'Delete',
   emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
@@ -2588,13 +2627,16 @@ function setLang(l){
   if(l === lang) return;
   lang = l; saveJSON(LS_LANG, lang);
   applyI18n();
+  if(typeof custRenderAuthUI === 'function') custRenderAuthUI();
+  if(typeof custRenderVerifyBox === 'function'){ hsVerifyBoxState = ''; custRenderVerifyBox(); }
   renderMenu(); renderCart(); renderSummary(); renderPickupSlots();
   if(view === 'admin') renderAdmin();
   if(view === 'confirm' && lastOrder) renderConfirm(lastOrder);
+  if(view === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
 }
 
 /* ================= 화면 전환 ================= */
-var VIEWS = ['cover','menu','cart','checkout','confirm','recipes','admin'];
+var VIEWS = ['cover','menu','cart','checkout','confirm','recipes','admin','myorders'];
 function showView(v){
   if((v === 'cart' || v === 'checkout') && !isOrderOpen()) v = 'menu';
   view = v;
@@ -2611,7 +2653,8 @@ function showView(v){
   if(v === 'recipes') renderRecipes();
   if(v === 'cover') renderCover();
   if(v === 'cart') renderCart();
-  if(v === 'checkout'){ renderSummary(); }
+  if(v === 'checkout'){ renderSummary(); if(typeof custOnCheckout === 'function') custOnCheckout(); }
+  if(v === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
   if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); }
   window.scrollTo({top:0});
   saveViewState();
@@ -2798,7 +2841,7 @@ function cartEntries(){
 }
 function cartCount(){ return cartEntries().reduce(function(s,e){ return s + e.qty; }, 0); }
 function cartTotal(){ return cartEntries().reduce(function(s,e){ return s + e.item.price * e.qty; }, 0); }
-function saveCart(){ saveJSON(LS_CART, cart); }
+function saveCart(){ saveJSON(LS_CART, cart); if(window.__hsCartSyncSoon) window.__hsCartSyncSoon(); }
 function changeQty(id, d){
   if(!isOrderOpen()) return;
   var q = (cart[id] || 0) + d;
@@ -3006,7 +3049,7 @@ function newOrder(){
 /* ================= 관리자 ================= */
 function showAdminTab(tab){
   adminTab = tab; saveViewState();
-  ['orders','agg','shop','menu','recipes','order','cust'].forEach(function(k){
+  ['orders','agg','shop','menu','recipes','order','cust','carts'].forEach(function(k){
     document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
     document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
   });
@@ -3074,6 +3117,7 @@ function renderAdmin(){
   document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
   document.getElementById('adminOrder').innerHTML = renderAdminOrder();
   document.getElementById('adminCust').innerHTML = renderAdminCustomers();
+  document.getElementById('adminCarts').innerHTML = renderAdminCarts();
   if(typeof initReorderDrag === 'function') initReorderDrag();
   renderAdminMap();
 }
@@ -3544,6 +3588,7 @@ window.__hsCloudSave = function(key){
 };
 /* 관리자 화면을 열 때 다른 기기에서 들어온 주문/설정 변경을 가져온다 */
 window.__hsCloudRefreshOrders = function(){
+  if(typeof loadCartsCollection === 'function') loadCartsCollection();
   cloudFetchDoc().then(function(res){
     if(res.ok && res.fields){
       var prRaw2 = parseField(res.fields.recipes);
@@ -3592,6 +3637,8 @@ function placeOrderShared(order){
   }).then(function(res){
     if(res === 'ok'){
       hsOrderSynced[order.no] = JSON.stringify(order);
+      if(typeof custIndexWrite === 'function') custIndexWrite(order);
+      if(typeof hsCartMarkConverted === 'function') hsCartMarkConverted(order);
       if(!orders.some(function(o){ return o.no === order.no; })) orders.unshift(order);
       cacheJSON(LS_ORDERS, orders);
       renderAdmin();
@@ -4408,7 +4455,7 @@ function restoreViewState(){
     /* 거절하면 초안은 버리고 아래에서 화면만 복원한다 */
   }
   if(st.v === 'admin'){
-    adminTab = ['orders','agg','shop','menu','recipes','order','cust'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
+    adminTab = ['orders','agg','shop','menu','recipes','order','cust','carts'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
     if(typeof st.mq === 'string') menuQuery = st.mq;
     if(st.reorder && adminTab === 'menu') reorderMode = true;
     showView('admin');
@@ -4434,6 +4481,421 @@ function restoreViewState(){
 restoreViewState();
 /*__HS_VIEWSTATE_END__*/
 
+/*__HS_CUSTLOGIN_START__*/
+/* ================= 손님 로그인 + 내 주문 (2026-12-08) =================
+   비밀번호 없는 손님 로그인: 전화번호 → 문자 인증번호 6자리 → 로그인.
+   - 인증은 Firebase JS SDK(modular)를 처음 필요할 때만 동적 import 한다.
+     관리자 인증(AL: Identity Toolkit REST + localStorage
+     'hanspoon_auth_v1')과는 저장소·흐름이 완전히 분리돼 서로 건드리지
+     않는다. 손님 세션은 SDK의 LOCAL 지속성으로 이 기기에 남아 몇 주간
+     코드 재입력 없이 유지된다.
+   - '내 주문'은 hanspoon_orders를 직접 읽지 않는다 (관리자 전용 읽기
+     유지). 주문 접수 성공 시점에 hanspoon_cust_orders 인덱스 문서
+     (id = 주문번호, phone = E.164, data = 주문 JSON 복사본)를 만들고,
+     규칙이 본인 번호로 인증한 손님에게만 그 인덱스 읽기를 허용한다.
+   - 인증이 아직 콘솔에서 켜지지 않은 경우(Phone 제공자 비활성/도메인
+     미승인)에는 '준비 중' 안내만 띄우고, 주문 흐름은 절대 막지 않는다. */
+var FS_CUST_ORDERS_BASE = 'https://firestore.googleapis.com/v1/projects/my-trading-journal-f6539/databases/(default)/documents/hanspoon_cust_orders';
+var FS_RUNQUERY_URL = 'https://firestore.googleapis.com/v1/projects/my-trading-journal-f6539/databases/(default)/documents:runQuery';
+var LS_CUST_HINT = 'hanspoon_cust_hint_v1';
+var hsFbUser = null;        /* 손님 Firebase 사용자 (없으면 null) */
+var hsFbLoading = null;     /* SDK 로드 Promise (한 번만) */
+var hsConfirmRes = null;    /* 진행 중인 전화 인증 확인 객체 */
+var hsVerifiers = {};       /* ctx별 invisible reCAPTCHA */
+var hsVerifyBoxState = '';  /* 결제 단계 인증 박스 렌더 상태 */
+
+function hsE164(raw){
+  var d = (raw == null ? '' : String(raw)).replace(/\D/g, '');
+  if(d.length === 10) return '+1' + d;
+  if(d.length === 11 && d.charAt(0) === '1') return '+' + d;
+  if(d.length > 11) return '+' + d;
+  return '';
+}
+function hsNational(e164){
+  var d = (e164 || '').replace(/\D/g, '');
+  if(d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+  if(d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  return e164 || '';
+}
+function hsCustHint(){
+  try{ return JSON.parse(localStorage.getItem(LS_CUST_HINT) || 'null'); }catch(e){ return null; }
+}
+function hsFbLoad(){
+  if(hsFbLoading) return hsFbLoading;
+  hsFbLoading = Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
+  ]).then(function(mods){
+    var appMod = mods[0], authMod = mods[1];
+    var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp({
+      apiKey: hsApiKey(),
+      authDomain: 'my-trading-journal-f6539.firebaseapp.com',
+      projectId: 'my-trading-journal-f6539'
+    });
+    var auth = authMod.getAuth(app);
+    try{ auth.languageCode = (lang === 'en' ? 'en' : 'ko'); }catch(e){}
+    window.__hsFb = {app: app, auth: auth, mod: authMod};
+    if(authMod.browserLocalPersistence){
+      authMod.setPersistence(auth, authMod.browserLocalPersistence).catch(function(){});
+    }
+    authMod.onAuthStateChanged(auth, function(u){ hsCustSetUser(u); });
+    return window.__hsFb;
+  });
+  return hsFbLoading;
+}
+function hsCustSetUser(u){
+  hsFbUser = u || null;
+  try{
+    if(u && u.phoneNumber) localStorage.setItem(LS_CUST_HINT, JSON.stringify({phone: u.phoneNumber, ts: Date.now()}));
+    else if(!u) localStorage.removeItem(LS_CUST_HINT);
+  }catch(e){}
+  custRenderAuthUI();
+  custRenderVerifyBox();
+  if(view === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
+  if(window.__hsCartSyncSoon) window.__hsCartSyncSoon();
+}
+function custBoot(){
+  custRenderAuthUI();
+  /* 예전에 로그인한 기기면 SDK를 미리 불러 세션을 복원한다 */
+  if(hsCustHint()) hsFbLoad().catch(function(){});
+}
+function custRenderAuthUI(){
+  var b = document.getElementById('custLoginBtn');
+  if(b) b.textContent = hsFbUser ? t('custMyOrders') : t('custLogin');
+}
+function custLoginBtnTap(){
+  if(hsFbUser) showView('myorders');
+  else custOpenLogin();
+}
+function custOpenLogin(){
+  var m = document.getElementById('custLoginModal');
+  if(!m) return;
+  m.classList.remove('hidden');
+  var inp = document.getElementById('clPhone');
+  if(inp && !inp.value){
+    var h = hsCustHint();
+    if(h && h.phone) inp.value = hsNational(h.phone);
+  }
+}
+function custCloseLogin(){
+  var m = document.getElementById('custLoginModal');
+  if(m) m.classList.add('hidden');
+}
+function custSetStatus(ctx, msg, isErr){
+  var el = document.getElementById(ctx === 'checkout' ? 'cvStatus' : 'clStatus');
+  if(!el) return;
+  el.textContent = msg || '';
+  el.classList.toggle('err', !!isErr);
+}
+function hsGetVerifier(ctx){
+  var fb = window.__hsFb;
+  if(hsVerifiers[ctx]) return hsVerifiers[ctx];
+  var v = new fb.mod.RecaptchaVerifier(fb.auth, ctx === 'checkout' ? 'cvRecaptcha' : 'clRecaptcha', {size: 'invisible'});
+  hsVerifiers[ctx] = v;
+  return v;
+}
+function hsResetVerifier(ctx){
+  var v = hsVerifiers[ctx];
+  if(v){ try{ v.clear(); }catch(e){} delete hsVerifiers[ctx]; }
+}
+function custAuthError(ctx, err){
+  hsResetVerifier(ctx);
+  var code = err && err.code ? String(err.code) : '';
+  var msg;
+  if(code.indexOf('operation-not-allowed') >= 0 || code.indexOf('unauthorized-domain') >= 0) msg = t('loginNotReady');
+  else if(code.indexOf('invalid-phone-number') >= 0) msg = t('loginErrPhone');
+  else if(code.indexOf('invalid-verification-code') >= 0) msg = t('loginErrCode');
+  else if(code.indexOf('code-expired') >= 0) msg = t('loginErrExpired');
+  else if(code.indexOf('too-many-requests') >= 0 || code.indexOf('quota') >= 0) msg = t('loginErrMany');
+  else msg = t('loginErrGeneric');
+  custSetStatus(ctx, msg, true);
+}
+function custSendCode(ctx){
+  var raw = '';
+  var p = document.getElementById(ctx === 'checkout' ? 'custPhone' : 'clPhone');
+  if(p) raw = p.value;
+  var e164 = hsE164(raw);
+  if(!e164){ custSetStatus(ctx, t('loginErrPhone'), true); return; }
+  custSetStatus(ctx, t('loginSending'), false);
+  hsFbLoad().then(function(fb){
+    return fb.mod.signInWithPhoneNumber(fb.auth, e164, hsGetVerifier(ctx));
+  }).then(function(cr){
+    hsConfirmRes = cr;
+    var row = document.getElementById(ctx === 'checkout' ? 'cvCodeRow' : 'clCodeRow');
+    if(row) row.classList.remove('hidden');
+    custSetStatus(ctx, t('codeSentMsg'), false);
+  }).catch(function(err){ custAuthError(ctx, err); });
+}
+function custConfirmCode(ctx){
+  var inp = document.getElementById(ctx === 'checkout' ? 'cvCode' : 'clCode');
+  var code = inp ? inp.value.replace(/\D/g, '') : '';
+  if(!hsConfirmRes || code.length < 6){ custSetStatus(ctx, t('loginErrCode'), true); return; }
+  custSetStatus(ctx, t('loginVerifying'), false);
+  hsConfirmRes.confirm(code).then(function(){
+    hsConfirmRes = null;
+    hsResetVerifier(ctx);
+    custSetStatus(ctx, t('loginDoneMsg'), false);
+    if(ctx === 'modal') custCloseLogin();
+    /* 로그인 상태 반영은 onAuthStateChanged → hsCustSetUser가 맡는다 */
+  }).catch(function(err){ custAuthError(ctx, err); });
+}
+function custLogout(){
+  if(window.__hsFb && window.__hsFb.mod && window.__hsFb.auth){
+    window.__hsFb.mod.signOut(window.__hsFb.auth).catch(function(){});
+  }
+  hsFbUser = null;
+  try{ localStorage.removeItem(LS_CUST_HINT); }catch(e){}
+  custRenderAuthUI();
+  custRenderVerifyBox();
+  if(view === 'myorders') renderMyOrders();
+}
+/* ---------- 결제 단계 연동 ---------- */
+function custOnCheckout(){
+  if(hsFbUser && hsFbUser.phoneNumber){
+    var p = document.getElementById('custPhone');
+    if(p && !p.value.trim()) p.value = hsNational(hsFbUser.phoneNumber);
+  }
+  custRenderVerifyBox();
+}
+function custRenderVerifyBox(){
+  var box = document.getElementById('checkoutVerify');
+  if(!box) return;
+  var state = hsFbUser ? 'in' : 'out';
+  if(hsVerifyBoxState === state) return;
+  hsVerifyBoxState = state;
+  hsResetVerifier('checkout');
+  if(hsFbUser){
+    box.innerHTML = '<div class="verify-box done">✓ ' + esc(t('custVerified')) + ' · ' + esc(hsFbUser.phoneNumber || '') + '</div>';
+  } else {
+    box.innerHTML = '<div class="verify-box">' +
+      '<div class="verify-hint">' + esc(t('checkoutVerifyHint')) + '</div>' +
+      '<button type="button" class="btn-secondary" onclick="custSendCode(\'checkout\')">' + esc(t('sendCodeBtn')) + '</button>' +
+      '<div id="cvCodeRow" class="hidden" style="margin-top:10px">' +
+        '<input type="text" id="cvCode" inputmode="numeric" autocomplete="one-time-code" placeholder="' + esc(t('codePh')) + '">' +
+        '<button type="button" class="btn-primary" style="width:100%;margin-top:8px" onclick="custConfirmCode(\'checkout\')">' + esc(t('verifyBtn')) + '</button>' +
+      '</div>' +
+      '<div class="verify-status" id="cvStatus"></div>' +
+      '<div id="cvRecaptcha"></div>' +
+    '</div>';
+  }
+}
+/* ---------- 내 주문 ---------- */
+function custFetchMyOrders(){
+  if(!hsFbUser) return Promise.resolve([]);
+  return hsFbUser.getIdToken().then(function(tok){
+    var body = {structuredQuery: {
+      from: [{collectionId: 'hanspoon_cust_orders'}],
+      where: {fieldFilter: {field: {fieldPath: 'phone'}, op: 'EQUAL', value: {stringValue: hsFbUser.phoneNumber}}},
+      limit: 300
+    }};
+    return fetch(FS_RUNQUERY_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok},
+      body: JSON.stringify(body)
+    }).then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){
+      var out = [];
+      (rows || []).forEach(function(row){
+        var doc = row && row.document;
+        var s = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
+        var o = parseField(s);
+        if(o && o.no) out.push(o);
+      });
+      out.sort(function(a, b){ return a.no < b.no ? 1 : (a.no > b.no ? -1 : 0); });
+      return out;
+    });
+  }).catch(function(){ return []; });
+}
+function renderMyOrders(){
+  var box = document.getElementById('myOrdersBody');
+  if(!box) return;
+  var lo = document.getElementById('myOrdersLogout');
+  if(lo) lo.style.display = hsFbUser ? '' : 'none';
+  if(!hsFbUser){
+    box.innerHTML = '<div class="empty-note">' + esc(t('myOrdersNeedLogin')) + '</div>' +
+      '<div class="btn-row"><button type="button" class="btn-primary" onclick="custOpenLogin()">' + esc(t('custLogin')) + '</button></div>';
+    return;
+  }
+  box.innerHTML = '<div class="empty-note">' + esc(t('myOrdersLoading')) + '</div>';
+  custFetchMyOrders().then(function(list){
+    var b2 = document.getElementById('myOrdersBody');
+    if(!b2) return;
+    if(!list.length){
+      b2.innerHTML = '<div class="empty-note">' + esc(t('myOrdersEmpty')) + '</div>';
+      return;
+    }
+    b2.innerHTML = list.map(function(o){
+      var items = (o.items || []).map(function(it){
+        var nm = lang === 'en' ? it.nameEn : it.nameKo;
+        return esc(nm) + ' × ' + it.qty;
+      }).join(', ');
+      return '<div class="cust-block">' +
+        '<div class="cust-head">' + esc(o.createdAt || '') + '<span class="ctotal">' + money(o.total) + '</span></div>' +
+        '<div class="cdate">' + esc(o.no) + ' · ' + esc(fulfillTextOf(o)) + ' · ' + (o.prepDone ? esc(t('prepDone')) : esc(t('custStatusReceived'))) + '</div>' +
+        '<div class="cust-order"><div class="cdate">' + items + '</div></div>' +
+      '</div>';
+    }).join('');
+  });
+}
+/* ---------- 손님 주문 인덱스 (hanspoon_cust_orders) ---------- */
+function custIndexWrite(o){
+  if(!o || !o.no) return;
+  var e164 = hsE164(o.phone);
+  if(!e164) return;
+  var body = JSON.stringify({fields: {phone: {stringValue: e164}, data: {stringValue: JSON.stringify(o)}}});
+  fetch(FS_CUST_ORDERS_BASE + '?documentId=' + encodeURIComponent(o.no), {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: body
+  }).catch(function(){});
+}
+function custIndexUpsertAdmin(o){
+  if(!o || !o.no || !hsHasSession()) return;
+  var e164 = hsE164(o.phone);
+  if(!e164) return;
+  var body = JSON.stringify({fields: {phone: {stringValue: e164}, data: {stringValue: JSON.stringify(o)}}});
+  hsFetch(FS_CUST_ORDERS_BASE + '/' + encodeURIComponent(o.no) + '?updateMask.fieldPaths=phone&updateMask.fieldPaths=data', {
+    method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: body
+  }).then(function(){}).catch(function(){});
+}
+var hsCustBackfillDone = false;
+function custBackfillIndex(list){
+  if(hsCustBackfillDone || !hsHasSession()) return;
+  hsCustBackfillDone = true;
+  hsFetch(FS_CUST_ORDERS_BASE + '?pageSize=300', {}).then(function(r){
+    return (r && r.ok) ? r.json() : null;
+  }).then(function(j){
+    if(!j) return;
+    var have = {};
+    (j.documents || []).forEach(function(doc){
+      var nm = (doc && doc.name) || '';
+      have[nm.split('/').pop()] = true;
+    });
+    (list || []).forEach(function(o){
+      if(o && o.no && !have[o.no]) custIndexUpsertAdmin(o);
+    });
+  }).catch(function(){});
+}
+custBoot();
+/*__HS_CUSTLOGIN_END__*/
+/*__HS_CARTS_START__*/
+/* ================= 장바구니 현황 (관리자, 2026-12-08) =================
+   손님이 메뉴를 담을 때마다(디바운스 1.5초) 익명 세션 단위 스냅샷을
+   hanspoon_carts 컬렉션에 올린다. 세션 id는 추측할 수 없는 UUID를
+   이 기기 localStorage에 보관한다. 주문이 접수되면 그 세션 문서는
+   converted(주문번호)로 표시하고 세션 id를 새로 뽑아, 관리자 목록에는
+   실제로 담는 중인 장바구니만 남는다. 읽기는 관리자만 (규칙). */
+var FS_CARTS_BASE = 'https://firestore.googleapis.com/v1/projects/my-trading-journal-f6539/databases/(default)/documents/hanspoon_carts';
+var LS_CART_SID = 'hanspoon_cart_sid_v1';
+var hsCarts = [];
+var hsCartTimer = null;
+var hsCartLastJson = '';
+var hsCartLastSnap = null;
+
+function hsCartSid(){
+  try{
+    var s = localStorage.getItem(LS_CART_SID);
+    if(!s){
+      s = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+        var r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+      localStorage.setItem(LS_CART_SID, s);
+    }
+    return s;
+  }catch(e){ return 'ephemeral'; }
+}
+function hsCartSnapshot(){
+  var entries = cartEntries();
+  var name = '', phone = '';
+  var nEl = document.getElementById('custName');
+  var pEl = document.getElementById('custPhone');
+  if(nEl) name = nEl.value.trim();
+  if(pEl) phone = pEl.value.trim();
+  if(!phone && typeof hsFbUser !== 'undefined' && hsFbUser && hsFbUser.phoneNumber) phone = hsFbUser.phoneNumber;
+  return {
+    sid: hsCartSid(),
+    items: entries.map(function(e){
+      return {id: e.item.id, nameKo: e.item.nameKo, nameEn: e.item.nameEn, qty: e.qty, price: e.item.price};
+    }),
+    total: cartTotal(),
+    count: entries.reduce(function(s, e){ return s + e.qty; }, 0),
+    name: name, phone: phone,
+    updatedAt: Date.now(),
+    converted: null
+  };
+}
+function hsCartSend(snap){
+  var body = JSON.stringify({fields: {data: {stringValue: JSON.stringify(snap)}}});
+  return fetch(FS_CARTS_BASE + '/' + encodeURIComponent(snap.sid), {
+    method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: body
+  }).catch(function(){});
+}
+function hsCartSyncNow(){
+  var snap = hsCartSnapshot();
+  hsCartLastSnap = snap;
+  var core = JSON.stringify({items: snap.items, total: snap.total, name: snap.name, phone: snap.phone});
+  if(core === hsCartLastJson) return;
+  if(!snap.items.length && !hsCartLastJson) return;  /* 빈 장바구니로는 문서를 만들지 않는다 */
+  hsCartLastJson = core;
+  hsCartSend(snap);
+}
+window.__hsCartSyncSoon = function(){
+  if(hsCartTimer) clearTimeout(hsCartTimer);
+  hsCartTimer = setTimeout(function(){ hsCartTimer = null; hsCartSyncNow(); }, 1500);
+};
+function hsCartMarkConverted(order){
+  if(!order || !order.no) return;
+  if(!hsCartLastJson && !hsCartLastSnap) return;  /* 올라간 스냅샷이 없으면 표시할 문서도 없다 */
+  var snap = hsCartLastSnap || hsCartSnapshot();
+  snap.converted = order.no;
+  snap.updatedAt = Date.now();
+  hsCartSend(snap);
+  /* 다음 장바구니는 새 세션으로 — 전환된 문서는 그대로 남는다 */
+  try{ localStorage.removeItem(LS_CART_SID); }catch(e){}
+  hsCartLastJson = '';
+  hsCartLastSnap = null;
+}
+/* ---------- 관리자: 장바구니 불러오기/표시 ---------- */
+function loadCartsCollection(){
+  if(!hsHasSession()) return Promise.resolve('auth');
+  return hsFetch(FS_CARTS_BASE + '?pageSize=300', {}).then(function(r){
+    if(!r) return 'offline';
+    if(r.status === 401 || r.status === 403) return 'auth';
+    if(!r.ok) return 'offline';
+    return r.json().then(function(j){
+      var out = [];
+      (j.documents || []).forEach(function(doc){
+        var s = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
+        var c = parseField(s);
+        if(c && c.sid) out.push(c);
+      });
+      hsCarts = out;
+      if(view === 'admin') renderAdmin();
+      return 'ok';
+    });
+  }).catch(function(){ return 'offline'; });
+}
+function renderAdminCarts(){
+  var now = Date.now();
+  var list = hsCarts.filter(function(c){
+    return !c.converted && c.items && c.items.length && (now - (c.updatedAt || 0)) < 24 * 3600 * 1000;
+  }).sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  if(!list.length) return '<div class="empty-note" style="margin-top:14px">' + esc(t('cartsEmpty')) + '</div>';
+  return list.map(function(c){
+    var items = c.items.map(function(it){
+      var nm = lang === 'en' ? it.nameEn : it.nameKo;
+      return esc(nm) + ' × ' + it.qty;
+    }).join(', ');
+    var who = c.name ? esc(c.name) + (c.phone ? '<span class="cphone">' + esc(c.phone) + '</span>' : '')
+                     : (c.phone ? esc(c.phone) : esc(t('cartsAnon')));
+    var when = c.updatedAt ? new Date(c.updatedAt).toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR') : '';
+    return '<div class="cust-block">' +
+      '<div class="cust-head">' + who + '<span class="ctotal">' + money(c.total) + '</span></div>' +
+      '<div class="cdate">' + esc(when) + '</div>' +
+      '<div class="cust-order"><div class="cdate">' + items + '</div></div>' +
+    '</div>';
+  }).join('');
+}
+/*__HS_CARTS_END__*/
 /*__HS_ADMINLOCK_START__*/
 /* ================= 관리자 로그인 잠금 (2026-12-07) =================
    - 인증: Identity Toolkit REST (SDK 없음). 로그인 토큰은 이 기기 전용
@@ -4678,6 +5140,8 @@ function loadOrdersCollection(){
         collected.forEach(function(o){ hsOrderSynced[o.no] = JSON.stringify(o); });
         hsOrdersLoaded = true;
         cacheJSON(LS_ORDERS, orders);
+        if(typeof custBackfillIndex === 'function') custBackfillIndex(collected);
+        if(typeof loadCartsCollection === 'function') loadCartsCollection();
         return 'ok';
       });
     }).catch(function(){ return 'offline'; });
@@ -4696,6 +5160,7 @@ function syncOrdersUpserts(list){
     if(hsOrderSynced[o.no] === s) return;
     hsOrderSynced[o.no] = s;
     upsertOrderDoc(o).then(function(ok){ if(!ok) delete hsOrderSynced[o.no]; });
+    if(typeof custIndexUpsertAdmin === 'function') custIndexUpsertAdmin(o);
   });
 }
 /* ---------- 마이그레이션 (cloudInit에서 호출) ---------- */
