@@ -630,7 +630,7 @@
 .inbox-name{font-weight:700}
 .inbox-time{font-size:12px;color:#999}
 .inbox-prev{font-size:13px;color:#666;margin-top:2px}
-.inbox-thread{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .inbox-thread{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:min(54vh,580px);overflow-y:auto;padding:2px 4px 2px 2px}
 .ibubble{max-width:82%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 .ibubble.in{align-self:flex-start;background:#f1f3f5;border-bottom-left-radius:4px}
 .ibubble.out{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
@@ -944,7 +944,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1216</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1230</div>
   </footer>
 </main>
 
@@ -6034,7 +6034,9 @@ function loadSmsInbox(){
     if(box && adminTab === 'sms' && smsSubTab === 'inbox') box.innerHTML = renderAdminInbox();
   });
 }
+function hsInboxScrollBottom(){ setTimeout(function(){ var th = document.querySelector('#adminInbox .inbox-thread'); if(th) th.scrollTop = th.scrollHeight; }, 30); }
 function renderAdminInbox(){
+  hsInboxScrollBottom();
   if(smsInboxOpenPhone) return inboxThreadHTML(smsInboxOpenPhone);
   var ths = inboxThreads();
   var h = '<div class="card" style="margin-top:14px;padding:14px">' +
