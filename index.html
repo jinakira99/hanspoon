@@ -815,7 +815,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-0911</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-0919</div>
   </footer>
 </main>
 
@@ -3310,7 +3310,7 @@ function setAdminPeriod(p){ adminPeriod = p; renderAdmin(); }
 function aggregate(){
   var agg = {};
   periodOrders().forEach(function(o){
-    o.items.forEach(function(it){
+    (o.items || []).forEach(function(it){
       if(!agg[it.id]) agg[it.id] = {nameKo:it.nameKo, nameEn:it.nameEn, qty:0, amount:0};
       agg[it.id].qty += it.qty;
       agg[it.id].amount += it.price * it.qty;
@@ -3348,7 +3348,7 @@ function renderAdmin(){
           (o.timeRequest ? '<div><span class="k">' + esc(t('timeReqAdmin')) + '</span>: ' + esc(o.timeRequest) + '</div>' : '') +
           '<div><span class="k">' + esc(t('payLbl')) + '</span>' + esc(payTextOf(o.pay)) + '</div>' +
         '</div>' +
-        '<div class="order-items">' + o.items.map(function(it){
+        '<div class="order-items">' + (o.items || []).map(function(it){
           var nm = lang === 'en' ? it.nameEn : it.nameKo;
           return '<div class="row"><span>' + esc(nm) + ' × ' + it.qty + '</span><span>' + money(it.price * it.qty) + '</span></div>';
         }).join('') + '</div>' +
@@ -3429,7 +3429,7 @@ function custListHTML(){
   else if(!groups.length) html += '<div class="empty-note">' + esc(t('custNoMatch')) + '</div>';
   html += groups.map(function(g){
     var rows = g.orders.map(function(o){
-      var items = o.items.map(function(it){
+      var items = (o.items || []).map(function(it){
         var nm = lang === 'en' ? it.nameEn : it.nameKo;
         return '<div class="citem"><span>' + esc(nm) + '</span><span>× ' + it.qty + '</span></div>';
       }).join('');
@@ -3674,7 +3674,7 @@ function fmtQty(q){
 function computeShopping(){
   var totals = {};
   orders.forEach(function(o){
-    o.items.forEach(function(it){
+    (o.items || []).forEach(function(it){
       var m = menuById(it.id);
       if(!m || !Array.isArray(m.ingredients) || !m.ingredients.length) return;
       var servings = parseFloat(m.servings) > 0 ? parseFloat(m.servings) : 1;
@@ -4995,8 +4995,7 @@ window.addEventListener('load', function(){ setTimeout(function(){
   try{
     if(typeof view !== 'undefined' && view === 'admin'){
       var __lt = null; try{ __lt = localStorage.getItem('hs_admin_tab'); }catch(e){}
-      if(['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(__lt) >= 0 && __lt !== adminTab) showAdminTab(__lt);
-      else if(adminTab === 'carts' && typeof loadCartsCollection === 'function') loadCartsCollection();
+      if(['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(__lt) >= 0) showAdminTab(__lt);
     }
     if(typeof hsDbgRender === 'function') hsDbgRender();
   }catch(e){}
