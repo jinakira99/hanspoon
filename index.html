@@ -5659,7 +5659,7 @@ function loadSmsInbox(){
     }
     smsInboxLoaded = true;
     var box = document.getElementById('adminInbox');
-    if(box && adminTab === 'inbox') box.innerHTML = renderAdminInbox();
+    if(box && adminTab === 'sms' && smsSubTab === 'inbox') box.innerHTML = renderAdminInbox();
   });
 }
 function renderAdminInbox(){
