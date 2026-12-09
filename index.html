@@ -5537,11 +5537,13 @@ function custLogout(){
 /* ================= 손님 주문 취소 (2026-12-09) ================= */
 function hsMarkWinDirty(){ var b = document.getElementById('owSaveBtn'); if(b) b.classList.remove('saved'); }
 function hsCvCanCancel(o){
-  if(!o || o.prepDone) return false;
-  if(typeof isOrderOpen !== 'function' || !isOrderOpen()) return false;
-  var ots = (typeof orderTs === 'function') ? orderTs(o) : null;
-  if(ots == null) return false;
-  return ots >= hsMondayStart(new Date()).getTime();
+  try{
+    if(!o || o.prepDone) return false;
+    if(typeof isOrderOpen !== 'function' || !isOrderOpen()) return false;
+    var ots = (typeof orderTs === 'function') ? orderTs(o) : null;
+    if(ots == null) return false;
+    return ots >= hsMondayStart(new Date());
+  }catch(e){ return false; }
 }
 function hsCvCancelHTML(o){
   if(!hsCvCanCancel(o)) return '';
