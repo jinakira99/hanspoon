@@ -4935,6 +4935,8 @@ function restoreViewState(){
   saveViewState();
 }
 restoreViewState();
+/* 인증 창을 열어 둔 채 새로고침됐으면 같은 창을 다시 연다 (LG) */
+try{ if(localStorage.getItem('hs_login_open') === '1'){ var lp = localStorage.getItem('hs_login_phone'); custOpenLogin(); var li2 = document.getElementById('clPhone'); if(li2 && lp) li2.value = lp; } }catch(e){}
 /*__HS_VIEWSTATE_END__*/
 
 /*__HS_CUSTLOGIN_START__*/
@@ -5027,6 +5029,7 @@ function custOpenLogin(){
   var m = document.getElementById('custLoginModal');
   if(!m) return;
   m.classList.remove('hidden');
+  try{ localStorage.setItem('hs_login_open', '1'); }catch(e){}
   var inp = document.getElementById('clPhone');
   if(inp && !inp.value){
     var h = hsCustHint();
@@ -5036,6 +5039,7 @@ function custOpenLogin(){
 function custCloseLogin(){
   var m = document.getElementById('custLoginModal');
   if(m) m.classList.add('hidden');
+  try{ localStorage.removeItem('hs_login_open'); localStorage.removeItem('hs_login_phone'); }catch(e){}
 }
 function custSetStatus(ctx, msg, isErr){
   var el = document.getElementById(ctx === 'checkout' ? 'cvStatus' : 'clStatus');
@@ -5072,6 +5076,7 @@ function custSendCode(ctx){
   if(p) raw = p.value;
   var e164 = hsE164(raw);
   if(!e164){ custSetStatus(ctx, t('loginErrPhone'), true); return; }
+  if(ctx === 'modal'){ try{ localStorage.setItem('hs_login_phone', raw); }catch(e){} }
   custSetStatus(ctx, t('loginSending'), false);
   hsFbLoad().then(function(fb){
     return fb.mod.signInWithPhoneNumber(fb.auth, e164, hsGetVerifier(ctx));
