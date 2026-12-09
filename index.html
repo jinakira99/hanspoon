@@ -562,6 +562,7 @@
 .admin-tabs button{touch-action:none;-webkit-user-select:none;user-select:none}
 .admin-tabs button.tab-dragging{position:relative;z-index:30;opacity:.94;box-shadow:0 8px 20px rgba(0,0,0,.28);cursor:grabbing}
 .admin-tabs button.tab-drophint{outline:2px dashed var(--green);outline-offset:-2px}
+.admin-tabs button.tab-holding{box-shadow:inset 0 0 0 2.5px var(--green)}
 </style>
 </head>
 <body>
@@ -845,7 +846,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1123</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1134</div>
   </footer>
 </main>
 
@@ -3328,17 +3329,29 @@ function onTabDragDown(e){
   var el = e.target;
   while(el && el.tagName !== 'BUTTON') el = el.parentNode;
   if(!el || !hsTabKeyOf(el)) return;
-  tabDrag = {btn: el, x0: e.clientX, y0: e.clientY, active: false, target: null};
+  var st = {btn: el, x0: e.clientX, y0: e.clientY, active: false, target: null, holdTimer: null};
+  tabDrag = st;
+  el.classList.add('tab-holding');
+  st.holdTimer = setTimeout(function(){
+    if(tabDrag !== st) return;
+    st.active = true;
+    el.classList.remove('tab-holding');
+    el.classList.add('tab-dragging');
+    if(navigator.vibrate) navigator.vibrate(10);
+  }, 400);
   try { el.setPointerCapture(e.pointerId); } catch(err){}
 }
 function onTabDragMove(e){
   if(!tabDrag) return;
   var dx = e.clientX - tabDrag.x0, dy = e.clientY - tabDrag.y0;
-  if(!tabDrag.active && Math.abs(dx) + Math.abs(dy) > 10){
-    tabDrag.active = true;
-    tabDrag.btn.classList.add('tab-dragging');
+  if(!tabDrag.active){
+    if(Math.abs(dx) + Math.abs(dy) > 10){
+      clearTimeout(tabDrag.holdTimer);
+      tabDrag.btn.classList.remove('tab-holding');
+      tabDrag = null;
+    }
+    return;
   }
-  if(!tabDrag.active) return;
   e.preventDefault();
   tabDrag.btn.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   var grid = document.getElementById('adminTabGrid'); if(!grid) return;
@@ -3355,6 +3368,8 @@ function onTabDragMove(e){
 function onTabDragEnd(e){
   if(!tabDrag) return;
   var st = tabDrag; tabDrag = null;
+  clearTimeout(st.holdTimer);
+  st.btn.classList.remove('tab-holding');
   if(!st.active) return;
   tabDragClickBlock = true;
   st.btn.classList.remove('tab-dragging');
