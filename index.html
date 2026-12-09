@@ -808,6 +808,17 @@
       </div>
     </div>
   </div>
+  <div id="quickTextModal" class="hs-modal hidden">
+    <div class="hs-modal-card">
+      <h3 class="card-title" style="margin-top:0" id="qtTitle">문자 보내기</h3>
+      <p class="page-sub" id="qtTo" style="margin:2px 0 8px"></p>
+      <div class="sms-compose"><textarea id="qtBody"></textarea></div>
+      <div class="editor-btns" style="margin-top:12px">
+        <button type="button" class="save" id="qtSendBtn" onclick="quickTextSend()">전송</button>
+        <button type="button" class="cancel" id="qtCancelBtn" onclick="quickTextClose()">취소</button>
+      </div>
+    </div>
+  </div>
   <div id="custLoginModal" class="hs-modal hidden">
     <div class="hs-modal-card">
       <h3 class="card-title" style="margin-top:0" data-i18n="loginPhoneTitle">지난 주문 확인</h3>
@@ -829,7 +840,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1109</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1116</div>
   </footer>
 </main>
 
@@ -3771,12 +3782,32 @@ function orderCallBtn(idx){
     alert(st === 'ok' ? t('smsCallQueued') : t('cloudOffline'));
   });
 }
+var hsQuickText = null;
 function orderTextBtn(idx){
   var o = orders[idx]; if(!o || !o.phone) return;
-  smsDirectPhone = o.phone;
-  showAdminTab('sms');
-  if(typeof smsShowSub === 'function') smsShowSub('send');
-  window.scrollTo(0, 0);
+  hsQuickText = {phone: o.phone, name: o.name || ''};
+  document.getElementById('qtTitle').textContent = t('smsDirectBtn');
+  document.getElementById('qtTo').textContent = (o.name ? o.name + ' · ' : '') + o.phone;
+  var ta = document.getElementById('qtBody');
+  ta.value = ''; ta.placeholder = t('smsMsgPh');
+  document.getElementById('qtSendBtn').textContent = t('smsSend');
+  document.getElementById('qtCancelBtn').textContent = t('smsCancel');
+  document.getElementById('quickTextModal').classList.remove('hidden');
+  setTimeout(function(){ ta.focus(); }, 60);
+}
+function quickTextClose(){
+  document.getElementById('quickTextModal').classList.add('hidden');
+  hsQuickText = null;
+}
+function quickTextSend(){
+  if(!hsQuickText) return;
+  var body = document.getElementById('qtBody').value.trim();
+  if(!body){ alert(t('smsNeedMsg')); return; }
+  var to = hsQuickText.phone;
+  smsQueueRequest({type: 'sms', to: to, body: body}).then(function(st){
+    if(st === 'ok'){ quickTextClose(); alert(t('smsQueued')); }
+    else alert(t('cloudOffline'));
+  });
 }
 function smsCallRcpt(key){
   var found = null;
