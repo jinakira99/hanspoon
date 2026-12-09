@@ -120,6 +120,10 @@
   .ow-field{margin-bottom:10px}
   .ow-field label{display:block;font-size:13.5px;margin-bottom:4px;color:var(--brown)}
   .ow-field textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.5;font-family:inherit;resize:none;height:78px}
+  .pbar{display:flex;gap:8px;margin:14px 0 2px}
+  .pbar.hidden{display:none}
+  .pbar button{flex:1;padding:9px 6px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--brown);cursor:pointer;font-family:inherit}
+  .pbar button.active{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
   .map-box{height:300px;border:1px solid var(--line);border-radius:12px;margin-top:10px;
     position:relative;z-index:0;background:var(--cream-soft)}
   .map-list{margin-top:10px}
@@ -338,6 +342,7 @@
   .cdate{color:var(--muted);font-size:12.5px}
   .cust-order{border-top:1px solid var(--line);padding:8px 0 2px;margin-top:8px;font-size:14px}
   .cust-order .cline{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
+  .cust-order .citem{display:flex;justify-content:space-between;gap:10px;padding:1px 0;color:var(--muted);font-size:13px}
   .del-btn{
     background:none;border:1px solid var(--line);color:var(--muted);
     border-radius:8px;padding:6px 10px;font-size:12.5px;
@@ -722,6 +727,11 @@
     </div>
     </div>
 
+    <div id="adminPeriodBar" class="pbar">
+      <button type="button" id="pbar-this" class="active" onclick="setAdminPeriod('this')" data-i18n="periodThis">이번 주</button>
+      <button type="button" id="pbar-last" onclick="setAdminPeriod('last')" data-i18n="periodLast">지난 주</button>
+      <button type="button" id="pbar-all" onclick="setAdminPeriod('all')" data-i18n="periodAll">전체</button>
+    </div>
     <div id="adminMapBlock" class="hidden">
       <h3 class="card-title" data-i18n="mapTitle">배달 지도</h3>
       <div class="card">
@@ -2277,7 +2287,7 @@ ko:{
   deliveryText:'배달 · {win} · {addr}',
   winTextExact:'정확한 시간 {time}',
   adminTitle:'관리자 화면',
-  tabsTitle:'관리 메뉴', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', recipeSearchPh:'조리법 이름으로 찾기', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건', custLogin:'로그인', custMyOrders:'내 주문', custLogout:'로그아웃', custPastOrders:'내 지난 주문 확인하기', loginPhoneTitle:'지난 주문 확인', loginPhoneSub:'지난 주문을 확인하시려면, 휴대폰 번호로 인증 코드를 받아 입력해 주세요.', codeLabel:'인증번호', sendCodeBtn:'인증번호 받기', verifyBtn:'확인', codePh:'인증번호 6자리', codeSentMsg:'인증번호를 문자로 보냈습니다.', loginSending:'인증번호를 보내는 중입니다…', loginVerifying:'확인 중입니다…', loginDoneMsg:'번호가 확인되었습니다.', loginErrPhone:'휴대폰 번호를 정확히 입력해 주세요.', loginErrCode:'인증번호가 맞지 않습니다. 다시 확인해 주세요.', loginErrExpired:'인증번호가 만료되었습니다. 새로 받아 주세요.', loginErrMany:'요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요.', loginErrGeneric:'문제가 생겼습니다. 다시 시도해 주세요.', loginNotReady:'주문 확인은 아직 준비 중입니다.', checkoutVerifyHint:'주문하시면 주문 내역과 함께 확인 문자가 발송됩니다. 문자를 받을 수 있는 정확한 번호를 입력해 주세요.', custVerified:'번호 인증 완료', myOrdersTitle:'내 지난 주문', myOrdersSub:'인증한 전화번호로 주문한 내역입니다.', myOrdersEmpty:'아직 주문 내역이 없습니다.', myOrdersNeedLogin:'주문 내역을 보려면 휴대폰 번호 인증을 해 주세요.', myOrdersLoading:'주문 내역을 불러오는 중입니다…', custStatusReceived:'접수됨', tabCarts:'장바구니 현황', tabSms:'문자 보내기', smsBtn:'문자', smsCallBtn:'전화', smsSend:'전송', smsCancel:'취소', smsMsgPh:'문자 내용을 입력하세요', smsQueued:'요청이 접수되었습니다. 잠시 후 발송됩니다.', smsCallConfirm:'{name}님에게 전화를 걸까요? 연주님 폰이 먼저 울립니다.', smsCallQueued:'전화 요청이 접수되었습니다. 연주님 폰이 먼저 울립니다.', smsDirectPh:'전화번호 (예: 312-555-1234)', smsDirectBtn:'문자 보내기', smsDirectCallBtn:'전화 걸기', smsNeedPhone:'전화번호를 정확히 입력해 주세요.', smsNeedMsg:'문자 내용을 입력해 주세요.', smsBcSub:'주문 기록으로 만든 손님 목록입니다. 직접 추가한 연락처도 함께 표시됩니다.', smsSelAll:'전체 선택', smsSelRecent:'최근 손님', smsSelNone:'선택 해제', smsAddNamePh:'이름', smsAddPhonePh:'전화번호', smsAddBtn:'추가', smsBcPh:'단체 문자 내용을 입력하세요', smsBcSend:'{n}명에게 보내기', smsBcConfirm:'{n}명에게 단체 문자를 보낼까요?', smsOptoutNote:'STOP으로 수신거부한 번호는 자동으로 제외됩니다.', smsBcEmpty:'아직 주문한 손님이 없습니다.', smsNeedRcpt:'받는 사람을 한 명 이상 선택해 주세요.', cartsEmpty:'지금 장바구니를 담고 있는 손님이 없습니다.', cartsAnon:'손님', cartsAuth:'관리자 세션이 만료되어 장바구니를 불러오지 못했습니다. 로그아웃 후 다시 로그인해 주세요.', cartsOffline:'장바구니를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', closeBtn:'닫기', privacyLink:'개인정보처리방침', termsLink:'이용약관',
+  tabsTitle:'관리 메뉴', periodThis:'이번 주', periodLast:'지난 주', periodAll:'전체', periodEmpty:'선택한 기간에 주문이 없습니다.', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', recipeSearchPh:'조리법 이름으로 찾기', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건', custLogin:'로그인', custMyOrders:'내 주문', custLogout:'로그아웃', custPastOrders:'내 지난 주문 확인하기', loginPhoneTitle:'지난 주문 확인', loginPhoneSub:'지난 주문을 확인하시려면, 휴대폰 번호로 인증 코드를 받아 입력해 주세요.', codeLabel:'인증번호', sendCodeBtn:'인증번호 받기', verifyBtn:'확인', codePh:'인증번호 6자리', codeSentMsg:'인증번호를 문자로 보냈습니다.', loginSending:'인증번호를 보내는 중입니다…', loginVerifying:'확인 중입니다…', loginDoneMsg:'번호가 확인되었습니다.', loginErrPhone:'휴대폰 번호를 정확히 입력해 주세요.', loginErrCode:'인증번호가 맞지 않습니다. 다시 확인해 주세요.', loginErrExpired:'인증번호가 만료되었습니다. 새로 받아 주세요.', loginErrMany:'요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요.', loginErrGeneric:'문제가 생겼습니다. 다시 시도해 주세요.', loginNotReady:'주문 확인은 아직 준비 중입니다.', checkoutVerifyHint:'주문하시면 주문 내역과 함께 확인 문자가 발송됩니다. 문자를 받을 수 있는 정확한 번호를 입력해 주세요.', custVerified:'번호 인증 완료', myOrdersTitle:'내 지난 주문', myOrdersSub:'인증한 전화번호로 주문한 내역입니다.', myOrdersEmpty:'아직 주문 내역이 없습니다.', myOrdersNeedLogin:'주문 내역을 보려면 휴대폰 번호 인증을 해 주세요.', myOrdersLoading:'주문 내역을 불러오는 중입니다…', custStatusReceived:'접수됨', tabCarts:'장바구니 현황', tabSms:'문자 보내기', smsBtn:'문자', smsCallBtn:'전화', smsSend:'전송', smsCancel:'취소', smsMsgPh:'문자 내용을 입력하세요', smsQueued:'요청이 접수되었습니다. 잠시 후 발송됩니다.', smsCallConfirm:'{name}님에게 전화를 걸까요? 연주님 폰이 먼저 울립니다.', smsCallQueued:'전화 요청이 접수되었습니다. 연주님 폰이 먼저 울립니다.', smsDirectPh:'전화번호 (예: 312-555-1234)', smsDirectBtn:'문자 보내기', smsDirectCallBtn:'전화 걸기', smsNeedPhone:'전화번호를 정확히 입력해 주세요.', smsNeedMsg:'문자 내용을 입력해 주세요.', smsBcSub:'주문 기록으로 만든 손님 목록입니다. 직접 추가한 연락처도 함께 표시됩니다.', smsSelAll:'전체 선택', smsSelRecent:'최근 손님', smsSelNone:'선택 해제', smsAddNamePh:'이름', smsAddPhonePh:'전화번호', smsAddBtn:'추가', smsBcPh:'단체 문자 내용을 입력하세요', smsBcSend:'{n}명에게 보내기', smsBcConfirm:'{n}명에게 단체 문자를 보낼까요?', smsOptoutNote:'STOP으로 수신거부한 번호는 자동으로 제외됩니다.', smsBcEmpty:'아직 주문한 손님이 없습니다.', smsNeedRcpt:'받는 사람을 한 명 이상 선택해 주세요.', cartsEmpty:'지금 장바구니를 담고 있는 손님이 없습니다.', cartsAnon:'손님', cartsAuth:'관리자 세션이 만료되어 장바구니를 불러오지 못했습니다. 로그아웃 후 다시 로그인해 주세요.', cartsOffline:'장바구니를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', closeBtn:'닫기', privacyLink:'개인정보처리방침', termsLink:'이용약관',
   deleteBtn:'삭제',
   emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
@@ -2386,7 +2396,7 @@ en:{
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
   adminTitle:'Admin',
-  tabsTitle:'Manage', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', recipeSearchPh:'Search by recipe name', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', custPastOrders:'View my past orders', loginPhoneTitle:'View past orders', loginPhoneSub:'To view your past orders, enter the verification code sent to your phone number.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'Your number is verified.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Too many requests. Please wait a bit and try again.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Order lookup is not available yet.', checkoutVerifyHint:'When you place your order, a confirmation text with your order details will be sent to this number. Please make sure the number is correct.', custVerified:'Number verified', myOrdersTitle:'My past orders', myOrdersSub:'Orders placed with your verified phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please verify your phone number to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', tabCarts:'Live Carts', tabSms:'Text Messages', smsBtn:'Text', smsCallBtn:'Call', smsSend:'Send', smsCancel:'Cancel', smsMsgPh:'Type a message', smsQueued:'Request received. It will be sent shortly.', smsCallConfirm:'Call {name}? Yeonjoo phone rings first.', smsCallQueued:'Call requested. Yeonjoo phone rings first.', smsDirectPh:'Phone number (e.g. 312-555-1234)', smsDirectBtn:'Send text', smsDirectCallBtn:'Call', smsNeedPhone:'Please enter a valid phone number.', smsNeedMsg:'Please enter a message.', smsBcSub:'Customer list built from order history. Manually added contacts are included.', smsSelAll:'Select all', smsSelRecent:'Recent', smsSelNone:'Clear', smsAddNamePh:'Name', smsAddPhonePh:'Phone number', smsAddBtn:'Add', smsBcPh:'Type the group message', smsBcSend:'Send to {n}', smsBcConfirm:'Send a group text to {n} people?', smsOptoutNote:'Numbers that opted out with STOP are excluded automatically.', smsBcEmpty:'No customers yet.', smsNeedRcpt:'Please select at least one recipient.', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', cartsAuth:'Admin session expired — please log out and back in to load carts.', cartsOffline:'Could not load carts. Please try again in a moment.', closeBtn:'Close', privacyLink:'Privacy Policy', termsLink:'Terms & Conditions',
+  tabsTitle:'Manage', periodThis:'This week', periodLast:'Last week', periodAll:'All', periodEmpty:'No orders in the selected period.', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', recipeSearchPh:'Search by recipe name', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', custPastOrders:'View my past orders', loginPhoneTitle:'View past orders', loginPhoneSub:'To view your past orders, enter the verification code sent to your phone number.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'Your number is verified.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Too many requests. Please wait a bit and try again.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Order lookup is not available yet.', checkoutVerifyHint:'When you place your order, a confirmation text with your order details will be sent to this number. Please make sure the number is correct.', custVerified:'Number verified', myOrdersTitle:'My past orders', myOrdersSub:'Orders placed with your verified phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please verify your phone number to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', tabCarts:'Live Carts', tabSms:'Text Messages', smsBtn:'Text', smsCallBtn:'Call', smsSend:'Send', smsCancel:'Cancel', smsMsgPh:'Type a message', smsQueued:'Request received. It will be sent shortly.', smsCallConfirm:'Call {name}? Yeonjoo phone rings first.', smsCallQueued:'Call requested. Yeonjoo phone rings first.', smsDirectPh:'Phone number (e.g. 312-555-1234)', smsDirectBtn:'Send text', smsDirectCallBtn:'Call', smsNeedPhone:'Please enter a valid phone number.', smsNeedMsg:'Please enter a message.', smsBcSub:'Customer list built from order history. Manually added contacts are included.', smsSelAll:'Select all', smsSelRecent:'Recent', smsSelNone:'Clear', smsAddNamePh:'Name', smsAddPhonePh:'Phone number', smsAddBtn:'Add', smsBcPh:'Type the group message', smsBcSend:'Send to {n}', smsBcConfirm:'Send a group text to {n} people?', smsOptoutNote:'Numbers that opted out with STOP are excluded automatically.', smsBcEmpty:'No customers yet.', smsNeedRcpt:'Please select at least one recipient.', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', cartsAuth:'Admin session expired — please log out and back in to load carts.', cartsOffline:'Could not load carts. Please try again in a moment.', closeBtn:'Close', privacyLink:'Privacy Policy', termsLink:'Terms & Conditions',
   deleteBtn:'Delete',
   emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
@@ -3164,6 +3174,7 @@ function submitOrder(){
   var order = {
     no: nextOrderNo(),
     createdAt: new Date().toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR'),
+    ts: Date.now(),
     name: name, phone: phone,
     items: entries.map(function(e){ return {id:e.item.id, nameKo:e.item.nameKo, nameEn:e.item.nameEn, price:e.item.price, qty:e.qty}; }),
     total: cartTotal(),
@@ -3223,13 +3234,42 @@ function showAdminTab(tab){
     document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
     document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
   });
+  syncPeriodBar();
   renderAdminMap();
   if(tab === 'carts'){ if(typeof loadCartsCollection === 'function') loadCartsCollection(); if(window.__hsCartAutoStart) window.__hsCartAutoStart(); }
   else if(window.__hsCartAutoStop) window.__hsCartAutoStop();
 }
+/* ============ 기간(주) 필터 (2026-12-09) ============
+   createdAt은 손님 언어 설정에 따라 한국어/영어 로케일 문자열이라
+   두 형식을 모두 파싱한다. 새 주문은 ts(숫자)를 함께 저장한다. */
+var adminPeriod = 'this';
+function orderTs(o){
+  if(o && o.ts) return o.ts;
+  var s = (o && o.createdAt) || '';
+  var m = s.match(/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(오전|오후)\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if(m){ var h = parseInt(m[5], 10) % 12; if(m[4] === '오후') h += 12; return new Date(+m[1], +m[2] - 1, +m[3], h, +m[6], +(m[7] || 0)).getTime(); }
+  m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4}),\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)/i);
+  if(m){ var h2 = parseInt(m[4], 10) % 12; if(/pm/i.test(m[7])) h2 += 12; return new Date(+m[3], +m[1] - 1, +m[2], h2, +m[5], +(m[6] || 0)).getTime(); }
+  var t = Date.parse(s); return isNaN(t) ? null : t;
+}
+function hsMondayStart(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); }
+function periodOrders(){
+  if(adminPeriod === 'all') return orders.slice();
+  var thisStart = hsMondayStart(new Date());
+  var from = adminPeriod === 'this' ? thisStart : thisStart - 7 * 864e5;
+  var to = from + 7 * 864e5;
+  return orders.filter(function(o){ var ts = orderTs(o); return ts !== null && ts >= from && ts < to; });
+}
+function syncPeriodBar(){
+  var pb = document.getElementById('adminPeriodBar');
+  if(!pb) return;
+  pb.classList.toggle('hidden', !(adminTab === 'orders' || adminTab === 'agg' || adminTab === 'shop'));
+  ['this', 'last', 'all'].forEach(function(k){ var b = document.getElementById('pbar-' + k); if(b) b.classList.toggle('active', adminPeriod === k); });
+}
+function setAdminPeriod(p){ adminPeriod = p; renderAdmin(); }
 function aggregate(){
   var agg = {};
-  orders.forEach(function(o){
+  periodOrders().forEach(function(o){
     o.items.forEach(function(it){
       if(!agg[it.id]) agg[it.id] = {nameKo:it.nameKo, nameEn:it.nameEn, qty:0, amount:0};
       agg[it.id].qty += it.qty;
@@ -3251,10 +3291,13 @@ function renderAdmin(){
   if(hsLb){ hsLb.classList.add('hidden'); hsLb.innerHTML = ''; hsLb.removeAttribute('data-built'); }
   renderAdminWindow();
   var ow = document.getElementById('adminOrders');
-  if(!orders.length){
-    ow.innerHTML = '<div class="empty-note">' + esc(t('emptyOrders')) + '</div>';
+  var pList = periodOrders();
+  syncPeriodBar();
+  if(!pList.length){
+    ow.innerHTML = '<div class="empty-note">' + esc(t(orders.length ? 'periodEmpty' : 'emptyOrders')) + '</div>';
   } else {
-    ow.innerHTML = orders.map(function(o, idx){
+    ow.innerHTML = pList.map(function(o){
+      var idx = orders.indexOf(o);
       return '<div class="order-card' + (o.prepDone ? ' prep-done' : '') + '">' +
         '<div class="order-head"><div><span class="ono">' + esc(o.no) + '</span>' + (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') +
         '<div class="otime">' + esc(o.createdAt) + '</div></div>' +
@@ -3347,13 +3390,13 @@ function custListHTML(){
     var rows = g.orders.map(function(o){
       var items = o.items.map(function(it){
         var nm = lang === 'en' ? it.nameEn : it.nameKo;
-        return esc(nm) + ' × ' + it.qty;
-      }).join(', ');
+        return '<div class="citem"><span>' + esc(nm) + '</span><span>× ' + it.qty + '</span></div>';
+      }).join('');
       return '<div class="cust-order">' +
         '<div class="cline"><span>' + esc(o.createdAt) + ' · ' + esc(o.no) +
         (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') +
         '</span><span>' + money(o.total) + '</span></div>' +
-        '<div class="cdate">' + items + '</div>' +
+        '<div class="citems">' + items + '</div>' +
         '</div>';
     }).join('');
     return '<div class="cust-block">' +
