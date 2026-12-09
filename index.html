@@ -344,11 +344,11 @@
   .cust-order .cline{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
   .cust-order .citem{display:flex;justify-content:space-between;gap:10px;padding:1px 0;color:var(--muted);font-size:13px}
   .ccancel{margin-top:10px}
-  .ccancel-btn{width:100%;padding:10px;border-radius:10px;border:1.5px solid #C92A2A;background:#fff;color:#C92A2A;font-weight:700;font-size:14px;cursor:pointer}
+  .ccancel-btn{width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--green);background:var(--green);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
   .ccancel-q{font-size:14px;margin-bottom:8px}
   .ccancel-q.err{color:#C92A2A}
   .ccancel-row{display:flex;gap:8px}
-  .ccancel-yes{flex:1;padding:10px;border-radius:10px;border:none;background:#C92A2A;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+  .ccancel-yes{flex:1;padding:10px;border-radius:10px;border:none;background:var(--green);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
   .ccancel-no{flex:1;padding:10px;border-radius:10px;border:1.5px solid #D8C7AE;background:#fff;font-weight:600;font-size:14px;cursor:pointer}
   #owSaveBtn.saved{background:#fff;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
   .del-btn{
@@ -521,6 +521,11 @@
   footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:36px;padding:0 20px;line-height:1.6}
   footer a{color:var(--green);font-weight:700;text-decoration:none}
   footer a.footer-tel{text-decoration:underline;text-underline-offset:3px}
+  .hs-load{text-align:center;padding:34px 10px 28px}
+  .hs-load .word{display:inline-block;position:relative;font-size:36px;font-weight:900;letter-spacing:3px;line-height:1.2;color:#F0E7D8}
+  .hs-load .word .fill{position:absolute;left:0;top:0;width:0;overflow:hidden;white-space:nowrap;color:var(--green);animation:hsFillSweep 2.4s ease-in-out infinite}
+  .hs-load .msg{margin-top:12px;font-size:13.5px;color:var(--muted)}
+  @keyframes hsFillSweep{0%{width:0}45%{width:100%}70%{width:100%}100%{width:0}}
   footer a.footer-text-btn{display:inline-block;background:var(--green);color:#fff;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:999px;margin-left:8px;vertical-align:middle}
   footer a.footer-text-btn:hover{text-decoration:none;background:var(--green-dark)}
   footer a:hover{text-decoration:underline}
@@ -840,7 +845,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1118</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1123</div>
   </footer>
 </main>
 
@@ -5396,6 +5401,11 @@ function custFetchMyOrders(){
     });
   }).catch(function(){ return []; });
 }
+function hsLoadingHTML(msgKey){
+  var word = lang === 'en' ? 'HANSPOON' : '한스푼';
+  return '<div class="hs-load"><span class="word">' + word + '<span class="fill">' + word + '</span></span>' +
+    '<div class="msg">' + esc(t(msgKey)) + '</div></div>';
+}
 function renderMyOrders(){
   var box = document.getElementById('myOrdersBody');
   if(!box) return;
@@ -5406,7 +5416,7 @@ function renderMyOrders(){
       '<div class="btn-row"><button type="button" class="btn-primary" onclick="custOpenLogin()">' + esc(t('custPastOrders')) + '</button></div>';
     return;
   }
-  box.innerHTML = '<div class="empty-note">' + esc(t('myOrdersLoading')) + '</div>';
+  box.innerHTML = hsLoadingHTML('myOrdersLoading');
   custFetchMyOrders().then(function(list){
     var b2 = document.getElementById('myOrdersBody');
     if(!b2) return;
