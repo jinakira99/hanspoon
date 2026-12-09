@@ -597,6 +597,17 @@
     .co-side .btn-primary{font-size:18px;min-height:60px}
     #cartFooter .subtotal-row{font-size:19px}
     #cartFooter .btn-primary{font-size:17px}
+    #viewAdmin{display:grid;grid-template-columns:600px 1fr;gap:6px 28px;align-items:start}
+    #viewAdmin>*{grid-column:2}
+    #viewAdmin>h2{grid-column:1/-1}
+    #viewAdmin>#adminLogin{grid-column:1/-1}
+    #viewAdmin>#adminWindow{grid-column:1;grid-row:3/span 12;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto}
+    #viewAdmin .admin-tabs{grid-template-columns:repeat(3,1fr)}
+    #viewAdmin #adminWindow .card{display:block}
+    #viewAdmin #adminOrders{display:block}
+    #viewAdmin #custListBox{display:block}
+    #viewAdmin #adminCarts{display:block}
+    #viewAdmin #menuListBox{display:block}
   }
   footer a.footer-text-btn{display:inline-block;background:var(--green);color:#fff;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:999px;margin-left:8px;vertical-align:middle}
   footer a.footer-text-btn:hover{text-decoration:none;background:var(--green-dark)}
@@ -920,7 +931,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1158</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1200</div>
   </footer>
 </main>
 
