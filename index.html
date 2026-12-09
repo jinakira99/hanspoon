@@ -815,7 +815,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-0927</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-0934</div>
   </footer>
 </main>
 
@@ -4991,6 +4991,13 @@ function restoreViewState(){
 try{ var __bn0 = parseInt(localStorage.getItem('hs_boot_n') || '0', 10) || 0; localStorage.setItem('hs_boot_n', String(__bn0 + 1)); }catch(e){}
 try{ restoreViewState(); }catch(e){ window.__hsBootErr = (e && e.name ? e.name : 'Error') + ': ' + (e && e.message ? e.message : e); try{ var __stk = (e && e.stack ? String(e.stack) : '').split('\n').slice(1, 4).map(function(s){ return s.trim().replace(/^at /, '').split(' (')[0]; }).filter(Boolean).join(' > '); if(__stk) window.__hsBootErr += ' @ ' + __stk; }catch(e2){} }
 if(typeof hsDbgRender === 'function') hsDbgRender();
+if(window.__hsBootErr && !window.__hsBootRetried){
+  window.__hsBootRetried = true;
+  document.addEventListener('DOMContentLoaded', function(){
+    try{ restoreViewState(); window.__hsBootErr = null; }catch(e){}
+    if(typeof hsDbgRender === 'function') hsDbgRender();
+  });
+}
 window.addEventListener('load', function(){ setTimeout(function(){
   try{
     if(typeof view !== 'undefined' && view === 'admin'){
@@ -5658,7 +5665,7 @@ function inboxFmtTs(ts){
 }
 function inboxThreads(){
   var by = {};
-  smsInbox.forEach(function(m){
+  (smsInbox || []).forEach(function(m){
     if(!m || !m.phone) return;
     var k = smsDigits(m.phone);
     if(!by[k]) by[k] = {phone: m.phone, msgs: []};
