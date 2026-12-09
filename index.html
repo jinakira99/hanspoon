@@ -103,12 +103,6 @@
     display:block;background:var(--cream-soft);border:1px solid var(--line)}
   .cover-strip-name{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-top:6px;line-height:1.3}
   .cover-strip-price{display:block;font-size:12px;color:var(--green);font-weight:800}
-  .cover-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  .cover-contact{margin-top:12px;font-size:13.5px;color:var(--muted)}
-  .cover-contact a{color:var(--green);font-weight:700;text-decoration:none}
-  .cover-contact a:hover{text-decoration:underline}
-  .cover-chip{background:#FFF1E3;color:#9A4A08;font-size:12px;font-weight:700;
-    padding:7px 11px;border-radius:999px}
   .cover-logo{width:min(330px,84%);height:auto;display:block;margin:0 auto 6px}
   .closed-banner{border:1px solid var(--tan);background:var(--cream-soft);color:var(--brown);
     border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.55;margin-bottom:14px}
@@ -494,6 +488,8 @@
   .recipe-body{white-space:pre-line;font-size:15px;line-height:1.65}
   footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:36px;padding:0 20px;line-height:1.6}
   footer a{color:var(--green);font-weight:700;text-decoration:none}
+  footer a.footer-text-btn{display:inline-block;background:var(--green);color:#fff;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  footer a.footer-text-btn:hover{text-decoration:none;background:var(--green-dark)}
   footer a:hover{text-decoration:underline}
   .sms-consent{font-size:12px;line-height:1.55;background:var(--cream-soft);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
   .hs-modal{position:fixed;inset:0;background:rgba(30,20,12,.55);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:26px 14px;overflow:auto}
@@ -557,12 +553,6 @@
         </div>
         <div class="cover-strip" id="coverStrip"></div>
       </div>
-      <div class="cover-chips">
-        <span class="cover-chip" data-i18n="chipPickup">금요일 픽업 10:00–14:00</span>
-        <span class="cover-chip" data-i18n="chipFreeDel">$100+ 무료 배달</span>
-        <span class="cover-chip" data-i18n="chipPay">Zelle · 현금</span>
-      </div>
-      <div class="cover-contact"><a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> · <a href="sms:+13313335390" data-i18n="contactText">문자 보내기</a></div>
     </div>
   </section>
 
@@ -706,6 +696,7 @@
       <button type="button" id="atabShop" onclick="showAdminTab('shop')" data-i18n="tabShop">장보기 리스트</button>
       <button type="button" id="atabMenu" onclick="showAdminTab('menu')" data-i18n="tabMenu">메뉴 관리</button>
       <button type="button" id="atabRecipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">밀키트 조리법 관리</button>
+      <button type="button" id="atabRecipefind" onclick="showAdminTab('recipefind')" data-i18n="tabRecipeFind">조리법 찾기</button>
       <button type="button" id="atabOrder" onclick="showAdminTab('order')" data-i18n="tabOrder">손님 화면 순서</button>
       <button type="button" id="atabCust" onclick="showAdminTab('cust')" data-i18n="tabCust">고객별 주문</button>
       <button type="button" id="atabCarts" onclick="showAdminTab('carts')" data-i18n="tabCarts">장바구니 현황</button>
@@ -724,6 +715,7 @@
     <div id="adminShop" class="hidden"></div>
     <div id="adminMenu" class="hidden"></div>
     <div id="adminRecipes" class="hidden"></div>
+    <div id="adminRecipefind" class="hidden"></div>
     <div id="adminOrder" class="hidden"></div>
     <div id="adminCust" class="hidden"></div>
     <div id="adminCarts" class="hidden"></div>
@@ -767,7 +759,7 @@
   </div>
   <footer>
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
-    <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a><br>
+    <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms &amp; Conditions</a>
   </footer>
 </main>
@@ -2207,7 +2199,7 @@ ko:{
   coverTagline:'Naperville 지역 한인분들을 위한 로컬 케이터링',
   heroCaps:'KOREAN FOOD CATERING · SINCE 2023', heroHeadline:'전직 영양사가 만드는 진짜 한국 음식',
   weekMenuTitle:'이번 주 메뉴', seeAllBtn:'전체 보기',
-  chipPickup:'금요일 픽업 10:00–14:00', chipFreeDel:'$100+ 무료 배달', chipPay:'Zelle · 현금', contactLine:'문의: 전화·문자 (331) 333-5390', contactText:'문자 보내기',
+  contactLine:'문의: 전화·문자 (331) 333-5390', contactText:'문자 보내기',
   coverWeek:'이번 주 메뉴가 열렸습니다',
   orderWindowLabel:'주문 기간', orderWindow:'월요일 오전 9:00 ~ 화요일 오후 9:00',
   orderBtn:'주문하기',
@@ -2261,7 +2253,7 @@ ko:{
   deliveryText:'배달 · {win} · {addr}',
   winTextExact:'정확한 시간 {time}',
   adminTitle:'관리자 화면',
-  tabsTitle:'관리 메뉴', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건', custLogin:'로그인', custMyOrders:'내 주문', custLogout:'로그아웃', custPastOrders:'내 지난 주문 확인하기', loginPhoneTitle:'지난 주문 확인', loginPhoneSub:'지난 주문을 확인하시려면, 휴대폰 번호로 인증 코드를 받아 입력해 주세요.', codeLabel:'인증번호', sendCodeBtn:'인증번호 받기', verifyBtn:'확인', codePh:'인증번호 6자리', codeSentMsg:'인증번호를 문자로 보냈습니다.', loginSending:'인증번호를 보내는 중입니다…', loginVerifying:'확인 중입니다…', loginDoneMsg:'번호가 확인되었습니다.', loginErrPhone:'휴대폰 번호를 정확히 입력해 주세요.', loginErrCode:'인증번호가 맞지 않습니다. 다시 확인해 주세요.', loginErrExpired:'인증번호가 만료되었습니다. 새로 받아 주세요.', loginErrMany:'요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요.', loginErrGeneric:'문제가 생겼습니다. 다시 시도해 주세요.', loginNotReady:'주문 확인은 아직 준비 중입니다.', checkoutVerifyHint:'주문하시면 주문 내역과 함께 확인 문자가 발송됩니다. 문자를 받을 수 있는 정확한 번호를 입력해 주세요.', custVerified:'번호 인증 완료', myOrdersTitle:'내 지난 주문', myOrdersSub:'인증한 전화번호로 주문한 내역입니다.', myOrdersEmpty:'아직 주문 내역이 없습니다.', myOrdersNeedLogin:'주문 내역을 보려면 휴대폰 번호 인증을 해 주세요.', myOrdersLoading:'주문 내역을 불러오는 중입니다…', custStatusReceived:'접수됨', tabCarts:'장바구니 현황', cartsEmpty:'지금 장바구니를 담고 있는 손님이 없습니다.', cartsAnon:'손님', closeBtn:'닫기',
+  tabsTitle:'관리 메뉴', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabRecipeFind:'조리법 찾기', recipeFindPh:'조리법 이름으로 찾기', recipeFindSub:'요리 중이거나 손님이 물어볼 때, 이름으로 빠르게 찾아 바로 볼 수 있습니다.', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건', custLogin:'로그인', custMyOrders:'내 주문', custLogout:'로그아웃', custPastOrders:'내 지난 주문 확인하기', loginPhoneTitle:'지난 주문 확인', loginPhoneSub:'지난 주문을 확인하시려면, 휴대폰 번호로 인증 코드를 받아 입력해 주세요.', codeLabel:'인증번호', sendCodeBtn:'인증번호 받기', verifyBtn:'확인', codePh:'인증번호 6자리', codeSentMsg:'인증번호를 문자로 보냈습니다.', loginSending:'인증번호를 보내는 중입니다…', loginVerifying:'확인 중입니다…', loginDoneMsg:'번호가 확인되었습니다.', loginErrPhone:'휴대폰 번호를 정확히 입력해 주세요.', loginErrCode:'인증번호가 맞지 않습니다. 다시 확인해 주세요.', loginErrExpired:'인증번호가 만료되었습니다. 새로 받아 주세요.', loginErrMany:'요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요.', loginErrGeneric:'문제가 생겼습니다. 다시 시도해 주세요.', loginNotReady:'주문 확인은 아직 준비 중입니다.', checkoutVerifyHint:'주문하시면 주문 내역과 함께 확인 문자가 발송됩니다. 문자를 받을 수 있는 정확한 번호를 입력해 주세요.', custVerified:'번호 인증 완료', myOrdersTitle:'내 지난 주문', myOrdersSub:'인증한 전화번호로 주문한 내역입니다.', myOrdersEmpty:'아직 주문 내역이 없습니다.', myOrdersNeedLogin:'주문 내역을 보려면 휴대폰 번호 인증을 해 주세요.', myOrdersLoading:'주문 내역을 불러오는 중입니다…', custStatusReceived:'접수됨', tabCarts:'장바구니 현황', cartsEmpty:'지금 장바구니를 담고 있는 손님이 없습니다.', cartsAnon:'손님', closeBtn:'닫기',
   deleteBtn:'삭제',
   emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
@@ -2311,7 +2303,7 @@ en:{
   coverTagline:'Local Korean catering for the Naperville community',
   heroCaps:'KOREAN FOOD CATERING · SINCE 2023', heroHeadline:'Real Korean food, made by a former nutritionist',
   weekMenuTitle:"This week's menu", seeAllBtn:'See all',
-  chipPickup:'Friday pickup 10 AM – 2 PM', chipFreeDel:'Free delivery on $100+', chipPay:'Zelle · Cash', contactLine:'Questions? Call or text (331) 333-5390', contactText:'Text us',
+  contactLine:'Questions? Call or text (331) 333-5390', contactText:'Text us',
   coverWeek:"This week's menu is open",
   orderWindowLabel:'Ordering window', orderWindow:'Monday 9:00 AM – Tuesday 9:00 PM',
   orderBtn:'Order Now',
@@ -2365,7 +2357,7 @@ en:{
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
   adminTitle:'Admin',
-  tabsTitle:'Manage', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', custPastOrders:'View my past orders', loginPhoneTitle:'View past orders', loginPhoneSub:'To view your past orders, enter the verification code sent to your phone number.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'Your number is verified.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Too many requests. Please wait a bit and try again.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Order lookup is not available yet.', checkoutVerifyHint:'When you place your order, a confirmation text with your order details will be sent to this number. Please make sure the number is correct.', custVerified:'Number verified', myOrdersTitle:'My past orders', myOrdersSub:'Orders placed with your verified phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please verify your phone number to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', tabCarts:'Live Carts', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', closeBtn:'Close',
+  tabsTitle:'Manage', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabRecipeFind:'Find a Recipe', recipeFindPh:'Search by recipe name', recipeFindSub:'Find a recipe by name and open it right away — view only.', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', custPastOrders:'View my past orders', loginPhoneTitle:'View past orders', loginPhoneSub:'To view your past orders, enter the verification code sent to your phone number.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'Your number is verified.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Too many requests. Please wait a bit and try again.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Order lookup is not available yet.', checkoutVerifyHint:'When you place your order, a confirmation text with your order details will be sent to this number. Please make sure the number is correct.', custVerified:'Number verified', myOrdersTitle:'My past orders', myOrdersSub:'Orders placed with your verified phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please verify your phone number to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', tabCarts:'Live Carts', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', closeBtn:'Close',
   deleteBtn:'Delete',
   emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
@@ -2766,11 +2758,32 @@ function renderAdminRecipes(){
   var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('recipeAdminSub')) + '</p>' +
     '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="openRecipeEditor(\'new\')">' + esc(t('addRecipeBtn')) + '</button>';
   if(recipeEditingId !== null && recipeDraft) html += recipeEditorHTML();
+  html += '<div class="field" style="margin-top:14px"><input type="text" id="recipeAdminSearch" placeholder="' + esc(t('recipeFindPh')) + '" value="' + esc(recipeAdminQuery) + '" oninput="recipeAdminSearchInput(this.value)"></div>' +
+    '<div id="recipeAdminListBox">' + recipeAdminListHTML() + '</div>';
+  return html;
+}
+var recipeAdminQuery = '';
+function recipeAdminSearchInput(v){
+  recipeAdminQuery = v;
+  var box = document.getElementById('recipeAdminListBox');
+  if(box) box.innerHTML = recipeAdminListHTML();
+  saveViewState();
+}
+function recipeMatchesQuery(r, q){
+  if(!q) return true;
+  return (r.title || '').toLowerCase().indexOf(q.toLowerCase()) >= 0;
+}
+function recipeAdminListHTML(){
+  var html = '';
   if(!recipes.length){
     html += '<div class="empty-note">' + esc(t('recipesEmpty')) + '</div>';
     return html;
   }
-  html += sortedRecipes().map(function(r){
+  var q = recipeAdminQuery.trim();
+  var list = sortedRecipes().filter(function(r){ return recipeMatchesQuery(r, q); });
+  if(q) html += '<div class="page-sub" style="margin:12px 0 2px">' + esc(t('menuSearchCount').replace('{n}', list.length)) + '</div>';
+  if(q && !list.length) html += '<div class="empty-note">' + esc(t('recipesNoMatch')) + '</div>';
+  html += list.map(function(r){
     return '<div class="menu-admin-row">' +
       '<div class="mrow-info"><div class="mn">' + esc(r.title) + '</div></div>' +
       '<div class="mrow-btns">' +
@@ -2831,9 +2844,55 @@ function deleteRecipe(id){
   recipes = recipes.filter(function(r){ return r.id !== id; });
   if(recipeEditingId === id){ recipeEditingId = null; recipeDraft = null; }
   if(recipeOpenId === id) recipeOpenId = null;
+  if(recipeFindOpenId === id) recipeFindOpenId = null;
   saveRecipes();
   renderAdmin(); showAdminTab('recipes');
   renderRecipes();
+}
+/* ---------- 관리자 조리법 찾기 (보기 전용) ---------- */
+var recipeFindQuery = '';
+var recipeFindOpenId = null;
+function renderAdminRecipeFind(){
+  var open = recipeFindOpenId ? recipeById(recipeFindOpenId) : null;
+  if(recipeFindOpenId && !open) recipeFindOpenId = null;
+  if(open){
+    return '<button type="button" class="btn-secondary" style="min-height:44px;padding:10px 18px;margin-top:14px" onclick="closeRecipeFind()">← ' + esc(t('recipesBackList')) + '</button>' +
+      '<h3 class="card-title" style="margin-top:16px">' + esc(open.title) + '</h3>' +
+      '<div class="card"><div class="recipe-body">' + esc(open.body) + '</div></div>';
+  }
+  return '<p class="page-sub" style="margin-top:14px">' + esc(t('recipeFindSub')) + '</p>' +
+    '<div class="field" style="margin-top:14px"><input type="text" id="recipeFindSearch" placeholder="' + esc(t('recipeFindPh')) + '" value="' + esc(recipeFindQuery) + '" oninput="recipeFindSearchInput(this.value)"></div>' +
+    '<div id="recipeFindListBox">' + recipeFindListHTML() + '</div>';
+}
+function recipeFindSearchInput(v){
+  recipeFindQuery = v;
+  var box = document.getElementById('recipeFindListBox');
+  if(box) box.innerHTML = recipeFindListHTML();
+  saveViewState();
+}
+function recipeFindListHTML(){
+  if(!recipes.length) return '<div class="empty-note">' + esc(t('recipesEmpty')) + '</div>';
+  var q = recipeFindQuery.trim();
+  var list = sortedRecipes().filter(function(r){ return recipeMatchesQuery(r, q); });
+  var html = '';
+  if(q) html += '<div class="page-sub" style="margin:12px 0 2px">' + esc(t('menuSearchCount').replace('{n}', list.length)) + '</div>';
+  if(q && !list.length) html += '<div class="empty-note">' + esc(t('recipesNoMatch')) + '</div>';
+  html += list.map(function(r){
+    return '<button type="button" class="recipe-row" onclick="openRecipeFind(\'' + r.id + '\')">' +
+      '<span class="rt">' + esc(r.title) + '</span><span class="chev">›</span></button>';
+  }).join('');
+  return html;
+}
+function openRecipeFind(id){
+  recipeFindOpenId = id;
+  var box = document.getElementById('adminRecipefind');
+  if(box) box.innerHTML = renderAdminRecipeFind();
+  window.scrollTo({top:0});
+}
+function closeRecipeFind(){
+  recipeFindOpenId = null;
+  var box = document.getElementById('adminRecipefind');
+  if(box) box.innerHTML = renderAdminRecipeFind();
 }
 
 </script>
@@ -3056,7 +3115,7 @@ function newOrder(){
 /* ================= 관리자 ================= */
 function showAdminTab(tab){
   adminTab = tab; saveViewState();
-  ['orders','agg','shop','menu','recipes','order','cust','carts'].forEach(function(k){
+  ['orders','agg','shop','menu','recipes','recipefind','order','cust','carts'].forEach(function(k){
     document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
     document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
   });
@@ -3122,6 +3181,7 @@ function renderAdmin(){
   document.getElementById('adminShop').innerHTML = renderShopHTML();
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
   document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
+  document.getElementById('adminRecipefind').innerHTML = renderAdminRecipeFind();
   document.getElementById('adminOrder').innerHTML = renderAdminOrder();
   document.getElementById('adminCust').innerHTML = renderAdminCustomers();
   document.getElementById('adminCarts').innerHTML = renderAdminCarts();
@@ -4421,7 +4481,9 @@ function saveViewState(){
     draft: (typeof editDraft !== 'undefined') ? editDraft : null,
     recipe: (typeof recipeOpenId !== 'undefined') ? recipeOpenId : null,
     rq: (typeof recipeQuery !== 'undefined') ? recipeQuery : '',
-    mq: (typeof menuQuery !== 'undefined') ? menuQuery : ''
+    mq: (typeof menuQuery !== 'undefined') ? menuQuery : '',
+    rfq: (typeof recipeFindQuery !== 'undefined') ? recipeFindQuery : '',
+    raq: (typeof recipeAdminQuery !== 'undefined') ? recipeAdminQuery : ''
   };
   try{ localStorage.setItem(LS_VIEW, JSON.stringify(st)); }catch(e){}
 }
@@ -4462,8 +4524,10 @@ function restoreViewState(){
     /* 거절하면 초안은 버리고 아래에서 화면만 복원한다 */
   }
   if(st.v === 'admin'){
-    adminTab = ['orders','agg','shop','menu','recipes','order','cust','carts'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
+    adminTab = ['orders','agg','shop','menu','recipes','recipefind','order','cust','carts'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
     if(typeof st.mq === 'string') menuQuery = st.mq;
+    if(typeof st.rfq === 'string') recipeFindQuery = st.rfq;
+    if(typeof st.raq === 'string') recipeAdminQuery = st.raq;
     if(st.reorder && adminTab === 'menu') reorderMode = true;
     showView('admin');
     showAdminTab(adminTab);
