@@ -769,7 +769,7 @@
           <input type="text" id="timeRequest" data-i18n-ph="timeReqPh" placeholder="예: 오후 1시 이전 / 오후 5시 이후" autocomplete="off">
         </div>
         <div class="hint" data-i18n="freeDelivNote">배달은 $100 이상 주문 시 10마일 이내 무료입니다.</div>
-        <div class="warn" id="deliveryWarn" data-i18n="delivWarn">주문 금액이 $100 미만입니다. 배달은 $100 이상부터 무료이니 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.</div>
+        <div class="warn" id="deliveryWarn" data-i18n="delivWarn">배달은 $100 이상 주문 시 가능합니다. 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.</div>
       </div>
     </div>
 
@@ -920,7 +920,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1157</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1158</div>
   </footer>
 </main>
 
@@ -2403,14 +2403,14 @@ ko:{
   ordersLoadFail:'주문 목록을 불러오지 못했습니다.',
   win1:'오전 10시–12시', win2:'오후 12시–2시', winExact:'정확한 시간 지정',
   exactTimeLabel:'원하시는 시간',
-  delivWarn:'주문 금액이 $100 미만입니다. 배달은 $100 이상부터 무료이니 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.',
+  delivWarn:'배달은 $100 이상 주문 시 가능합니다. 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.',
   payTitle:'결제 방법', cash:'현금',
   zelleHint:'Zelle: 314-809-7666 (Yeonjoo Lee) — 화요일 오후 9시까지 보내 주세요.',
   cashHint:'현금: 수령하실 때 준비해 주세요.',
   summaryTitle:'주문 확인', placeOrder:'주문 확정',
   errItems:'메뉴를 하나 이상 담아 주세요.', errName:'이름을 입력해 주세요.',
   errPhone:'전화번호를 정확히 입력해 주세요.', errSlot:'픽업 시간을 선택해 주세요.',
-  errAddr:'배달 주소를 입력해 주세요.', errWin:'희망 시간대를 선택해 주세요.',
+  errAddr:'배달 주소를 입력해 주세요.', errDeliveryMin:'배달은 $100 이상 주문 시 가능합니다. 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.', errWin:'희망 시간대를 선택해 주세요.',
   confirmTitle:'주문이 접수되었습니다',
   orderNoLabel:'주문번호', backToStart:'처음으로',
   nameLine:'이름', fulfillLine:'수령', payLine:'결제',
@@ -2512,14 +2512,14 @@ en:{
   ordersLoadFail:'Could not load the order list.',
   win1:'10 AM – 12 PM', win2:'12 PM – 2 PM', winExact:'Exact time',
   exactTimeLabel:'Preferred time',
-  delivWarn:'Your order is under $100. Free delivery starts at $100, so please add more items or choose pickup.',
+  delivWarn:'Delivery is available for orders of $100 or more. Please add more items or choose pickup.',
   payTitle:'Payment', cash:'Cash',
   zelleHint:'Zelle: 314-809-7666 (Yeonjoo Lee) — please send by Tuesday 9:00 PM.',
   cashHint:'Cash: please have it ready when you receive your order.',
   summaryTitle:'Order Summary', placeOrder:'Place Order',
   errItems:'Please add at least one item.', errName:'Please enter your name.',
   errPhone:'Please enter a valid phone number.', errSlot:'Please choose a pickup time.',
-  errAddr:'Please enter your delivery address.', errWin:'Please choose a time window.',
+  errAddr:'Please enter your delivery address.', errDeliveryMin:'Delivery is available for orders of $100 or more. Please add more items or choose pickup.', errWin:'Please choose a time window.',
   confirmTitle:'Order received',
   orderNoLabel:'Order No.', backToStart:'Back to Start',
   nameLine:'Name', fulfillLine:'Fulfillment', payLine:'Payment',
@@ -3325,6 +3325,7 @@ function submitOrder(){
   } else {
     var addr = document.getElementById('delivAddr').value.trim();
     if(!addr) return showError(t('errAddr'));
+    if(order.total < 100) return showError(t('errDeliveryMin'));
     order.addr = addr; order.win = '';
     order.lat = delivLat; order.lng = delivLng;
     order.exactTime = '';
