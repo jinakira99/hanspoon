@@ -5465,6 +5465,7 @@ function custSendCode(ctx){
   custSetStatus(ctx, t('loginSending'), false);
   hsCvCreate({type: 'code', phone: e164, status: 'requested', ts: Date.now()}).then(function(id){
     hsCvPendingId = id; hsCvPendingPhone = e164;
+    try{ localStorage.setItem('hs_cv_pending', JSON.stringify({id: id, phone: e164, ts: Date.now()})); }catch(e){}
     hsCvPoll(id, function(st){
       if(!st){ custSetStatus(ctx, t('loginErrGeneric'), true); return true; }
       if(st.status === 'sent'){
