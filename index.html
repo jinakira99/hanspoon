@@ -961,7 +961,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1638</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1706</div>
   </footer>
 </main>
 
@@ -2983,6 +2983,7 @@ function setLang(l){
 var VIEWS = ['cover','menu','cart','checkout','confirm','recipes','admin','myorders'];
 function showView(v){
   if((v === 'cart' || v === 'checkout') && !isOrderOpen()) v = 'menu';
+  var __prevView = view;
   view = v;
   if(window.__hsFetchPhotos) window.__hsFetchPhotos();
   VIEWS.forEach(function(k){
@@ -3002,7 +3003,18 @@ function showView(v){
   if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); if(typeof showAdminTab === 'function'){ var __t2 = null; try{ __t2 = localStorage.getItem('hs_admin_tab'); }catch(e){} showAdminTab(['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(__t2) >= 0 ? __t2 : adminTab); } }
   window.scrollTo({top:0});
   saveViewState();
+  try{
+    if(!window.__hsHistInit){ window.__hsHistInit = true; history.replaceState({hsView:v}, ''); }
+    else if(__prevView !== v && !window.__hsPopNav){ history.pushState({hsView:v}, ''); }
+  }catch(e){}
 }
+window.addEventListener('popstate', function(e){
+  var v = e.state && e.state.hsView;
+  if(!v || VIEWS.indexOf(v) < 0 || v === view) return;
+  window.__hsPopNav = true;
+  showView(v);
+  window.__hsPopNav = false;
+});
 function goBack(){
   if(view === 'checkout') showView('cart');
   else showView('menu');
