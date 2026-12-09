@@ -2846,7 +2846,7 @@ function showView(v){
   if(v === 'cart') renderCart();
   if(v === 'checkout'){ renderSummary(); if(typeof custOnCheckout === 'function') custOnCheckout(); }
   if(v === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
-  if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); }
+  if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); if(typeof showAdminTab === 'function') showAdminTab(adminTab); }
   window.scrollTo({top:0});
   saveViewState();
 }
@@ -3262,6 +3262,7 @@ function newOrder(){
 /* ================= 관리자 ================= */
 function showAdminTab(tab){
   adminTab = tab; saveViewState();
+  try{ localStorage.setItem('hs_admin_tab', tab); }catch(e){}
   ['orders','agg','shop','menu','recipes','order','cust','carts','sms'].forEach(function(k){
     document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
     document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
@@ -4893,6 +4894,7 @@ function finishDrag(st, save){
    - 헤더 로고 = 홈: 저장 상태를 지우고 표지로 간다. */
 var LS_VIEW = 'hanspoon_view_v1';
 var adminTab = 'orders';
+try{ var __hsSavedTab = localStorage.getItem('hs_admin_tab'); if(['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(__hsSavedTab) >= 0) adminTab = __hsSavedTab; }catch(e){}
 var __viewRestored = false;
 var __scrollSaveTimer = null;
 function saveViewState(){
@@ -5599,8 +5601,10 @@ function hsCvCancelDo(no){
    여기서 손님별로 묶어 보여 주고 그 자리에서 답장한다. 답장은 기존
    sms_requests 큐({type:'sms'})로 나가 사업자 번호로 발송된다. */
 var smsSubTab = 'send';
+try{ if(localStorage.getItem('hs_admin_sms_sub') === 'inbox') smsSubTab = 'inbox'; }catch(e){}
 function smsShowSub(which){
   smsSubTab = which;
+  try{ localStorage.setItem('hs_admin_sms_sub', which); }catch(e){}
   var sEl = document.getElementById('adminSms');
   var iEl = document.getElementById('adminInbox');
   if(sEl) sEl.classList.toggle('hidden', which !== 'send');
