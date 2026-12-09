@@ -815,7 +815,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-0901</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-0904</div>
   </footer>
 </main>
 
@@ -2847,7 +2847,7 @@ function showView(v){
   if(v === 'cart') renderCart();
   if(v === 'checkout'){ renderSummary(); if(typeof custOnCheckout === 'function') custOnCheckout(); }
   if(v === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
-  if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); if(typeof showAdminTab === 'function') showAdminTab(adminTab); }
+  if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); if(typeof showAdminTab === 'function'){ var __t2 = null; try{ __t2 = localStorage.getItem('hs_admin_tab'); }catch(e){} showAdminTab(['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(__t2) >= 0 ? __t2 : adminTab); } }
   window.scrollTo({top:0});
   saveViewState();
 }
@@ -3262,8 +3262,10 @@ function newOrder(){
 
 /* ================= 관리자 ================= */
 function showAdminTab(tab){
-  adminTab = tab; saveViewState();
+  adminTab = tab;
   try{ localStorage.setItem('hs_admin_tab', tab); }catch(e){}
+  saveViewState();
+  if(typeof hsDbgRender === 'function') hsDbgRender();
   ['orders','agg','shop','menu','recipes','order','cust','carts','sms'].forEach(function(k){
     document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
     document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
@@ -4914,6 +4916,15 @@ function saveViewState(){
   };
   try{ localStorage.setItem(LS_VIEW, JSON.stringify(st)); }catch(e){}
 }
+function hsDbgRender(){
+  var el = document.getElementById('hsBuildTagFooter');
+  if(!el) return;
+  var saved = null, vs = null;
+  try{ saved = localStorage.getItem('hs_admin_tab'); }catch(e){}
+  try{ var st0 = JSON.parse(localStorage.getItem('hanspoon_view_v1') || 'null'); vs = st0 && st0.tab; }catch(e){}
+  var base = (el.textContent || '').split(' · ')[0];
+  el.textContent = base + ' · 저장탭 ' + (saved || '-') + ' · 예전저장 ' + (vs || '-') + ' · 지금 ' + (typeof adminTab !== 'undefined' ? adminTab : '-');
+}
 function loadViewState(){
   try{
     var st = JSON.parse(localStorage.getItem(LS_VIEW) || 'null');
@@ -4951,7 +4962,8 @@ function restoreViewState(){
     /* 거절하면 초안은 버리고 아래에서 화면만 복원한다 */
   }
   if(st.v === 'admin'){
-    adminTab = ['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(st.tab) >= 0 ? st.tab : 'orders';
+    var __prefTab = null; try{ __prefTab = localStorage.getItem('hs_admin_tab'); }catch(e){}
+    adminTab = ['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(__prefTab) >= 0 ? __prefTab : (['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(st.tab) >= 0 ? st.tab : 'orders');
     if(typeof st.mq === 'string') menuQuery = st.mq;
     if(typeof st.raq === 'string') recipeAdminQuery = st.raq;
     if(st.reorder && adminTab === 'menu') reorderMode = true;
@@ -4976,6 +4988,7 @@ function restoreViewState(){
   saveViewState();
 }
 restoreViewState();
+if(typeof hsDbgRender === 'function') hsDbgRender();
 /* 인증 창을 열어 둔 채 새로고침됐으면 같은 창을 다시 연다 (LG) */
 try{ if(localStorage.getItem('hs_login_open') === '1'){ var lp = localStorage.getItem('hs_login_phone'); custOpenLogin(); var li2 = document.getElementById('clPhone'); if(li2 && lp) li2.value = lp; } }catch(e){}
 /*__HS_VIEWSTATE_END__*/
