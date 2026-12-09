@@ -119,7 +119,7 @@
   .ow-check input{width:18px;height:18px}
   .ow-field{margin-bottom:10px}
   .ow-field label{display:block;font-size:13.5px;margin-bottom:4px;color:var(--brown)}
-  .ow-field textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.5;font-family:inherit}
+  .ow-field textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.5;font-family:inherit;resize:none;height:78px}
   .map-box{height:300px;border:1px solid var(--line);border-radius:12px;margin-top:10px;
     position:relative;z-index:0;background:var(--cream-soft)}
   .map-list{margin-top:10px}
@@ -2693,11 +2693,11 @@ function adminWindowFormHTML(){
     '<div class="ow-sec">' + esc(t('asTitle')) + '</div>' +
     '<label class="ow-check"><input type="checkbox" id="asOnChk"' + (settings.autoSmsOn ? ' checked' : '') + '> ' + esc(t('asOnLabel')) + '</label>' +
     '<div class="ow-field"><label for="asOpenTa">' + esc(t('asOpenLabel')) + '</label>' +
-      '<textarea id="asOpenTa" rows="3">' + esc(settings.autoSmsOpen) + '</textarea></div>' +
+      '<textarea id="asOpenTa" rows="3" onclick="openSmsNoteEditor(\'asOpenTa\',\'asOpenLabel\')">' + esc(settings.autoSmsOpen) + '</textarea></div>' +
     '<div class="ow-field"><label for="asClose2hTa">' + esc(t('asClose2hLabel')) + '</label>' +
-      '<textarea id="asClose2hTa" rows="3">' + esc(settings.autoSmsClose2h) + '</textarea></div>' +
+      '<textarea id="asClose2hTa" rows="3" onclick="openSmsNoteEditor(\'asClose2hTa\',\'asClose2hLabel\')">' + esc(settings.autoSmsClose2h) + '</textarea></div>' +
     '<div class="ow-field"><label for="asCloseTa">' + esc(t('asCloseLabel')) + '</label>' +
-      '<textarea id="asCloseTa" rows="3">' + esc(settings.autoSmsClose) + '</textarea></div>' +
+      '<textarea id="asCloseTa" rows="3" onclick="openSmsNoteEditor(\'asCloseTa\',\'asCloseLabel\')">' + esc(settings.autoSmsClose) + '</textarea></div>' +
     '<div class="hint">' + esc(t('asNote')) + '</div>' +
     '<button type="button" class="btn-primary" style="margin-top:10px" onclick="saveAdminWindowSettings()">' + esc(t('owSaveBtn')) + '</button>';
 }
@@ -4341,6 +4341,7 @@ function onPhotoFile(input){
 /* ================= 노트 팝업 편집기 ================= */
 var noteField = null;
 var recipeNoteMode = false;
+var smsNoteTaId = null;
 var NOTE_LABELS = {recipe:'fRecipe', cautions:'fCautions', notes:'fNotes'};
 function openNoteEditor(field){
   if(!editDraft) return;
@@ -4356,8 +4357,16 @@ function closeNoteEditor(){
   document.getElementById('noteModal').classList.add('hidden');
   noteField = null;
   recipeNoteMode = false;
+  smsNoteTaId = null;
 }
 function noteModalSave(){
+  if(smsNoteTaId){
+    var sv = document.getElementById('noteModalTa').value;
+    var sta = document.getElementById(smsNoteTaId);
+    if(sta) sta.value = sv;
+    closeNoteEditor();
+    return;
+  }
   if(recipeNoteMode && recipeDraft){
     var rv = document.getElementById('noteModalTa').value;
     recipeDraft.body = rv;
@@ -4385,6 +4394,17 @@ function openRecipeNoteEditor(){
   document.getElementById('noteModalCancel').textContent = t('cancelBtn');
   document.getElementById('noteModal').classList.remove('hidden');
   setTimeout(function(){ var ta = document.getElementById('noteModalTa'); if(ta) ta.focus(); }, 50);
+}
+function openSmsNoteEditor(taId, labelKey){
+  var ta = document.getElementById(taId);
+  if(!ta) return;
+  smsNoteTaId = taId;
+  document.getElementById('noteModalTitle').textContent = t(labelKey);
+  document.getElementById('noteModalTa').value = ta.value || '';
+  document.getElementById('noteModalOk').textContent = t('saveBtn');
+  document.getElementById('noteModalCancel').textContent = t('cancelBtn');
+  document.getElementById('noteModal').classList.remove('hidden');
+  setTimeout(function(){ var mta = document.getElementById('noteModalTa'); if(mta) mta.focus(); }, 50);
 }
 
 /* ================= 주소 자동완성 =================
