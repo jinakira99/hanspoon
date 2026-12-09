@@ -5434,6 +5434,17 @@ function custOpenLogin(){
     if(saved) inp.value = saved;
     else { var h = hsCustHint(); if(h && h.phone) inp.value = hsNational(h.phone); }
   }
+  var pend = null;
+  try{ pend = JSON.parse(localStorage.getItem('hs_cv_pending') || 'null'); }catch(e){}
+  if(pend && pend.id && (Date.now() - (pend.ts || 0)) < 5 * 60 * 1000){
+    hsCvPendingId = pend.id; hsCvPendingPhone = pend.phone;
+    var crow = document.getElementById('clCodeRow');
+    if(crow) crow.classList.remove('hidden');
+    if(inp && pend.phone) inp.value = hsNational(pend.phone);
+    custSetStatus('modal', t('codeSentMsg'), false);
+  } else if(pend){
+    try{ localStorage.removeItem('hs_cv_pending'); }catch(e){}
+  }
 }
 function custSendCode(ctx){
   if(ctx !== 'modal') return;
@@ -5442,12 +5453,22 @@ function custSendCode(ctx){
   var e164 = hsE164(raw);
   if(!e164){ custSetStatus(ctx, t('loginErrPhone'), true); return; }
   try{ localStorage.setItem('hs_login_phone', raw); }catch(e){}
+  var pend0 = null;
+  try{ pend0 = JSON.parse(localStorage.getItem('hs_cv_pending') || 'null'); }catch(e){}
+  if(pend0 && pend0.id && pend0.phone === e164 && (Date.now() - (pend0.ts || 0)) < 5 * 60 * 1000){
+    hsCvPendingId = pend0.id; hsCvPendingPhone = pend0.phone;
+    var row0 = document.getElementById('clCodeRow');
+    if(row0) row0.classList.remove('hidden');
+    custSetStatus(ctx, t('codeSentMsg'), false);
+    return;
+  }
   custSetStatus(ctx, t('loginSending'), false);
   hsCvCreate({type: 'code', phone: e164, status: 'requested', ts: Date.now()}).then(function(id){
     hsCvPendingId = id; hsCvPendingPhone = e164;
     hsCvPoll(id, function(st){
       if(!st){ custSetStatus(ctx, t('loginErrGeneric'), true); return true; }
       if(st.status === 'sent'){
+        try{ localStorage.setItem('hs_cv_pending', JSON.stringify({id: id, phone: e164, ts: Date.now()})); }catch(e){}
         var row = document.getElementById('clCodeRow');
         if(row) row.classList.remove('hidden');
         custSetStatus(ctx, t('codeSentMsg'), false);
@@ -5473,6 +5494,7 @@ function custConfirmCode(ctx){
     hsCvPoll(hsCvPendingId, function(st){
       if(!st){ custSetStatus(ctx, t('loginErrGeneric'), true); return true; }
       if(st.status === 'ok'){
+        try{ localStorage.removeItem('hs_cv_pending'); }catch(e){}
         hsCvSetSession({phone: hsCvPendingPhone, token: st.token});
         try{ localStorage.setItem(LS_CUST_HINT, JSON.stringify({phone: hsCvPendingPhone})); }catch(e){}
         custSetStatus(ctx, t('loginDoneMsg'), false);
@@ -5481,7 +5503,7 @@ function custConfirmCode(ctx){
         return true;
       }
       if(st.status === 'wrong'){ custSetStatus(ctx, t('loginErrCode'), true); return true; }
-      if(st.status === 'expired' || st.status === 'blocked'){ custSetStatus(ctx, t('loginErrExpired'), true); return true; }
+      if(st.status === 'expired' || st.status === 'blocked'){ try{ localStorage.removeItem('hs_cv_pending'); }catch(e){} custSetStatus(ctx, t('loginErrExpired'), true); return true; }
       if(st.status === 'error'){ custSetStatus(ctx, t('loginErrGeneric'), true); return true; }
       return false;
     }, 60000);
