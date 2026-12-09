@@ -102,6 +102,9 @@
   .cover-strip-name{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-top:6px;line-height:1.3}
   .cover-strip-price{display:block;font-size:12px;color:var(--green);font-weight:800}
   .cover-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .cover-contact{margin-top:12px;font-size:13.5px;color:var(--muted)}
+  .cover-contact a{color:var(--green);font-weight:700;text-decoration:none}
+  .cover-contact a:hover{text-decoration:underline}
   .cover-chip{background:#FFF1E3;color:#9A4A08;font-size:12px;font-weight:700;
     padding:7px 11px;border-radius:999px}
   .cover-logo{width:min(330px,84%);height:auto;display:block;margin:0 auto 6px}
@@ -498,6 +501,7 @@
   .verify-hint{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:9px}
   .verify-status{font-size:13px;margin-top:9px;line-height:1.5}
   .verify-status.err{color:#C0392B;font-weight:700}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -557,6 +561,7 @@
         <span class="cover-chip" data-i18n="chipFreeDel">$100+ 무료 배달</span>
         <span class="cover-chip" data-i18n="chipPay">Zelle · 현금</span>
       </div>
+      <div class="cover-contact"><a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> · <a href="sms:+13313335390" data-i18n="contactText">문자 보내기</a></div>
     </div>
   </section>
 
@@ -605,7 +610,7 @@
       </div>
       <div class="field">
         <label class="flabel" for="custPhone"><span data-i18n="phoneLabel">전화번호</span> <span class="req">*</span></label>
-        <input type="tel" id="custPhone" placeholder="630-555-1234" autocomplete="tel" oninput="if(window.__hsCartSyncSoon)window.__hsCartSyncSoon()">
+        <input type="tel" id="custPhone" placeholder="630-555-1234" autocomplete="tel" oninput="if(window.__hsCartSyncSoon)window.__hsCartSyncSoon(); if(typeof custRenderVerifyBox==='function')custRenderVerifyBox()">
         <div class="hint" data-i18n="phoneHint">주문 확인과 배달 안내 문자를 보내드립니다.</div>
         <div class="hint sms-consent">주문 관련 문자 수신에 동의합니다 — By entering your phone number, you agree to receive order-related text messages from HanSpoon at (331) 333-5390. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</div>
         <div id="checkoutVerify"></div>
@@ -655,7 +660,7 @@
       <div class="summary-box" id="summaryBox"></div>
       <div class="error-msg" id="formError"></div>
       <div class="btn-row">
-        <button type="button" class="btn-primary" onclick="submitOrder()" data-i18n="placeOrder">주문 확정</button>
+        <button type="button" class="btn-primary" id="placeOrderBtn" onclick="submitOrder()" data-i18n="placeOrder">주문 확정</button>
       </div>
     </div>
   </section>
@@ -761,6 +766,7 @@
   </div>
   <footer>
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
+    <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a><br>
     <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms &amp; Conditions</a>
   </footer>
 </main>
@@ -2200,7 +2206,7 @@ ko:{
   coverTagline:'Naperville 지역 한인분들을 위한 로컬 케이터링',
   heroCaps:'KOREAN FOOD CATERING · SINCE 2023', heroHeadline:'전직 영양사가 만드는 진짜 한국 음식',
   weekMenuTitle:'이번 주 메뉴', seeAllBtn:'전체 보기',
-  chipPickup:'금요일 픽업 10:00–14:00', chipFreeDel:'$100+ 무료 배달', chipPay:'Zelle · 현금',
+  chipPickup:'금요일 픽업 10:00–14:00', chipFreeDel:'$100+ 무료 배달', chipPay:'Zelle · 현금', contactLine:'문의: 전화·문자 (331) 333-5390', contactText:'문자 보내기',
   coverWeek:'이번 주 메뉴가 열렸습니다',
   orderWindowLabel:'주문 기간', orderWindow:'월요일 오전 9:00 ~ 화요일 오후 9:00',
   orderBtn:'주문하기',
@@ -2254,7 +2260,7 @@ ko:{
   deliveryText:'배달 · {win} · {addr}',
   winTextExact:'정확한 시간 {time}',
   adminTitle:'관리자 화면',
-  tabsTitle:'관리 메뉴', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건', custLogin:'로그인', custMyOrders:'내 주문', custLogout:'로그아웃', loginPhoneTitle:'휴대폰 로그인', loginPhoneSub:'비밀번호 없이, 문자로 받는 인증번호로 로그인합니다.', codeLabel:'인증번호', sendCodeBtn:'인증번호 받기', verifyBtn:'확인', codePh:'인증번호 6자리', codeSentMsg:'인증번호를 문자로 보냈습니다.', loginSending:'인증번호를 보내는 중입니다…', loginVerifying:'확인 중입니다…', loginDoneMsg:'로그인되었습니다.', loginErrPhone:'휴대폰 번호를 정확히 입력해 주세요.', loginErrCode:'인증번호가 맞지 않습니다. 다시 확인해 주세요.', loginErrExpired:'인증번호가 만료되었습니다. 새로 받아 주세요.', loginErrMany:'요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요.', loginErrGeneric:'문제가 생겼습니다. 다시 시도해 주세요.', loginNotReady:'문자 로그인은 아직 준비 중입니다.', checkoutVerifyHint:'이 번호로 인증하면 다음 주문부터 번호가 자동으로 입력되고, 지난 주문을 볼 수 있습니다. (선택 사항 — 인증 없이도 주문할 수 있습니다)', custVerified:'번호 인증 완료', myOrdersTitle:'내 주문', myOrdersSub:'로그인한 전화번호로 주문한 내역입니다.', myOrdersEmpty:'아직 주문 내역이 없습니다.', myOrdersNeedLogin:'주문 내역을 보려면 로그인해 주세요.', myOrdersLoading:'주문 내역을 불러오는 중입니다…', custStatusReceived:'접수됨', tabCarts:'장바구니 현황', cartsEmpty:'지금 장바구니를 담고 있는 손님이 없습니다.', cartsAnon:'손님', closeBtn:'닫기',
+  tabsTitle:'관리 메뉴', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건', custLogin:'로그인', custMyOrders:'내 주문', custLogout:'로그아웃', loginPhoneTitle:'휴대폰 로그인', loginPhoneSub:'비밀번호 없이, 문자로 받는 인증번호로 로그인합니다.', codeLabel:'인증번호', sendCodeBtn:'인증번호 받기', verifyBtn:'확인', codePh:'인증번호 6자리', codeSentMsg:'인증번호를 문자로 보냈습니다.', loginSending:'인증번호를 보내는 중입니다…', loginVerifying:'확인 중입니다…', loginDoneMsg:'로그인되었습니다.', loginErrPhone:'휴대폰 번호를 정확히 입력해 주세요.', loginErrCode:'인증번호가 맞지 않습니다. 다시 확인해 주세요.', loginErrExpired:'인증번호가 만료되었습니다. 새로 받아 주세요.', loginErrMany:'요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요.', loginErrGeneric:'문제가 생겼습니다. 다시 시도해 주세요.', loginNotReady:'문자 로그인은 아직 준비 중입니다.', checkoutVerifyHint:'주문 확인 문자를 받으려면 코드 인증이 필요합니다. 인증을 완료해야 주문이 접수되고 주문 확인 문자가 발송됩니다.', errVerifyRequired:'주문이 접수되려면 먼저 휴대폰 코드 인증을 완료해 주세요.', placeOrderLocked:'휴대폰 인증 후 주문하기', custVerified:'번호 인증 완료', myOrdersTitle:'내 주문', myOrdersSub:'로그인한 전화번호로 주문한 내역입니다.', myOrdersEmpty:'아직 주문 내역이 없습니다.', myOrdersNeedLogin:'주문 내역을 보려면 로그인해 주세요.', myOrdersLoading:'주문 내역을 불러오는 중입니다…', custStatusReceived:'접수됨', tabCarts:'장바구니 현황', cartsEmpty:'지금 장바구니를 담고 있는 손님이 없습니다.', cartsAnon:'손님', closeBtn:'닫기',
   deleteBtn:'삭제',
   emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
@@ -2304,7 +2310,7 @@ en:{
   coverTagline:'Local Korean catering for the Naperville community',
   heroCaps:'KOREAN FOOD CATERING · SINCE 2023', heroHeadline:'Real Korean food, made by a former nutritionist',
   weekMenuTitle:"This week's menu", seeAllBtn:'See all',
-  chipPickup:'Friday pickup 10 AM – 2 PM', chipFreeDel:'Free delivery on $100+', chipPay:'Zelle · Cash',
+  chipPickup:'Friday pickup 10 AM – 2 PM', chipFreeDel:'Free delivery on $100+', chipPay:'Zelle · Cash', contactLine:'Questions? Call or text (331) 333-5390', contactText:'Text us',
   coverWeek:"This week's menu is open",
   orderWindowLabel:'Ordering window', orderWindow:'Monday 9:00 AM – Tuesday 9:00 PM',
   orderBtn:'Order Now',
@@ -2358,7 +2364,7 @@ en:{
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
   adminTitle:'Admin',
-  tabsTitle:'Manage', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', loginPhoneTitle:'Phone sign-in', loginPhoneSub:'Sign in with a text-message code — no password needed.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'You are signed in.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Too many requests. Please wait a bit and try again.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Text sign-in is not available yet.', checkoutVerifyHint:'Verify this number to have it filled in automatically next time and to see your past orders. (Optional — you can order without verifying.)', custVerified:'Number verified', myOrdersTitle:'My Orders', myOrdersSub:'Orders placed with your signed-in phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please sign in to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', tabCarts:'Live Carts', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', closeBtn:'Close',
+  tabsTitle:'Manage', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', loginPhoneTitle:'Phone sign-in', loginPhoneSub:'Sign in with a text-message code — no password needed.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'You are signed in.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Too many requests. Please wait a bit and try again.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Text sign-in is not available yet.', checkoutVerifyHint:'Phone verification is required: your order is placed, and the order confirmation text is sent, only after you complete the code verification.', errVerifyRequired:'Please complete the phone code verification first — your order can be placed only after verification.', placeOrderLocked:'Verify your phone to order', custVerified:'Number verified', myOrdersTitle:'My Orders', myOrdersSub:'Orders placed with your signed-in phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please sign in to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', tabCarts:'Live Carts', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', closeBtn:'Close',
   deleteBtn:'Delete',
   emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
@@ -2991,6 +2997,12 @@ function submitOrder(){
   if(!entries.length) return showError(t('errItems'));
   if(!name) return showError(t('errName'));
   if(!phone || phone.replace(/\D/g,'').length < 7) return showError(t('errPhone'));
+  if(!hsCheckoutVerified()){
+    showError(t('errVerifyRequired'));
+    var vb = document.getElementById('checkoutVerify');
+    if(vb) vb.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
   var order = {
     no: nextOrderNo(),
     createdAt: new Date().toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR'),
@@ -4660,11 +4672,12 @@ function custOnCheckout(){
 function custRenderVerifyBox(){
   var box = document.getElementById('checkoutVerify');
   if(!box) return;
-  var state = hsFbUser ? 'in' : 'out';
+  setTimeout(function(){ if(typeof custRefreshOrderGate === 'function') custRefreshOrderGate(); }, 0);
+  var state = hsFbUser ? (hsPhoneMismatch() ? 'diff' : 'in') : 'out';
   if(hsVerifyBoxState === state) return;
   hsVerifyBoxState = state;
   hsResetVerifier('checkout');
-  if(hsFbUser){
+  if(state === 'in'){
     box.innerHTML = '<div class="verify-box done">✓ ' + esc(t('custVerified')) + ' · ' + esc(hsFbUser.phoneNumber || '') + '</div>';
   } else {
     box.innerHTML = '<div class="verify-box">' +
@@ -4678,6 +4691,32 @@ function custRenderVerifyBox(){
       '<div id="cvRecaptcha"></div>' +
     '</div>';
   }
+}
+/* ---------- 인증 필수 게이트 ---------- */
+function hsEnteredPhone(){
+  var p = document.getElementById('custPhone');
+  return p ? p.value.replace(/\D/g, '') : '';
+}
+function hsPhoneMismatch(){
+  if(!hsFbUser || !hsFbUser.phoneNumber) return false;
+  var entered = hsEnteredPhone();
+  if(entered.length < 10) return false;
+  return hsFbUser.phoneNumber.replace(/\D/g, '').slice(-10) !== entered.slice(-10);
+}
+function hsCheckoutVerified(){
+  if(!hsFbUser || !hsFbUser.phoneNumber) return false;
+  var entered = hsEnteredPhone();
+  if(!entered) return true;
+  if(entered.length < 10) return false;
+  return hsFbUser.phoneNumber.replace(/\D/g, '').slice(-10) === entered.slice(-10);
+}
+function custRefreshOrderGate(){
+  var b = document.getElementById('placeOrderBtn');
+  if(!b) return;
+  var ok = hsCheckoutVerified();
+  b.disabled = !ok;
+  var want = t(ok ? 'placeOrder' : 'placeOrderLocked');
+  if(b.textContent !== want) b.textContent = want;
 }
 /* ---------- 내 주문 ---------- */
 function custFetchMyOrders(){
