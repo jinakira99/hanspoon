@@ -356,7 +356,13 @@
   .co-side>div.card:nth-of-type(2){order:6}
   .co-side>h3.card-title:nth-of-type(1){order:7}
   .co-side>div.card:nth-of-type(1){order:8}
-  .co-side>.btn-row{order:9}
+  .co-side>section.co-note{order:9}
+  .co-side>.btn-row{order:10}
+  .co-note-title{font-size:16.5px;font-weight:800;margin:12px 0 8px}
+  .co-note-title .opt{color:var(--muted);font-weight:600;font-size:13px}
+  .co-note-ta{width:100%;min-height:58px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:14.5px;resize:vertical;background:#fff;box-sizing:border-box}
+  .order-note{margin-top:10px;background:#FFF4E5;border:1.5px solid var(--green);border-radius:10px;padding:9px 12px;font-size:14.5px}
+  .order-note .k{font-weight:800;color:var(--green-dark);margin-right:6px}
   .ccancel{margin-top:10px}
   .ccancel-btn{width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--green);background:var(--green);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
   .ccancel-q{font-size:14px;margin-bottom:8px}
@@ -794,6 +800,11 @@
       <div class="error-msg" id="formError"></div>
     </div>
 
+    <section class="co-note">
+      <div class="co-note-title"><span data-i18n="noteTitle">주문 시 요청사항</span> <span class="opt" data-i18n="noteOpt">(선택)</span></div>
+      <textarea id="custNote" class="co-note-ta" rows="2" data-i18n-ph="notePh" placeholder="예: 맵지 않게 해주세요, 알레르기 등"></textarea>
+    </section>
+
     <h3 class="card-title" data-i18n="payTitle">결제 방법</h3>
     <div class="card">
       <div class="segmented" id="payRow">
@@ -944,7 +955,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1230</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1251</div>
   </footer>
 </main>
 
@@ -2428,7 +2439,7 @@ ko:{
   win1:'오전 10시–12시', win2:'오후 12시–2시', winExact:'정확한 시간 지정',
   exactTimeLabel:'원하시는 시간',
   delivWarn:'배달은 $100 이상 주문 시 가능합니다. 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.',
-  payTitle:'결제 방법', cash:'현금',
+  payTitle:'결제 방법', cash:'현금', noteTitle:'주문 시 요청사항', noteOpt:'(선택)', notePh:'예: 맵지 않게 해주세요, 알레르기 등', ordNote:'요청사항',
   zelleHint:'Zelle: 314-809-7666 (Yeonjoo Lee) — 화요일 오후 9시까지 보내 주세요.',
   cashHint:'현금: 수령하실 때 준비해 주세요.',
   summaryTitle:'주문 확인', placeOrder:'주문 확정',
@@ -2537,7 +2548,7 @@ en:{
   win1:'10 AM – 12 PM', win2:'12 PM – 2 PM', winExact:'Exact time',
   exactTimeLabel:'Preferred time',
   delivWarn:'Delivery is available for orders of $100 or more. Please add more items or choose pickup.',
-  payTitle:'Payment', cash:'Cash',
+  payTitle:'Payment', cash:'Cash', noteTitle:'Requests for this order', noteOpt:'(optional)', notePh:'e.g. less spicy, allergies, leave at the door…', ordNote:'Request',
   zelleHint:'Zelle: 314-809-7666 (Yeonjoo Lee) — please send by Tuesday 9:00 PM.',
   cashHint:'Cash: please have it ready when you receive your order.',
   summaryTitle:'Order Summary', placeOrder:'Place Order',
@@ -3343,6 +3354,7 @@ function submitOrder(){
     fulfill: fulfill, slot:'', addr:'', win:'', exactTime:'', lat:null, lng:null, timeRequest:'',
     pay: payMethod
   };
+  order.note = (document.getElementById('custNote') ? document.getElementById('custNote').value.trim() : '');
   if(fulfill === 'pickup'){
     if(!pickupSlot) return showError(t('errSlot'));
     order.slot = pickupSlot;
@@ -3580,6 +3592,7 @@ function renderAdmin(){
           var nm = lang === 'en' ? it.nameEn : it.nameKo;
           return '<div class="row"><span>' + esc(nm) + ' × ' + it.qty + '</span><span>' + money(it.price * it.qty) + '</span></div>';
         }).join('') + '</div>' +
+        (o.note ? '<div class="order-note"><span class="k">' + esc(t('ordNote')) + '</span>' + esc(o.note) + '</div>' : '') +
         '<div class="order-total">' + esc(t('total')) + ' ' + money(o.total) + '</div>' +
         '<button type="button" class="prep-btn' + (o.prepDone ? ' undo' : '') + '" onclick="togglePrepDone(' + idx + ')">' + esc(t(o.prepDone ? 'prepUndo' : 'prepDone')) + '</button>' +
       '</div>';
