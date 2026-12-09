@@ -4391,12 +4391,28 @@ function openRecipeNoteEditor(){
    제공자 교체 지점은 addressSuggest() 하나뿐이다: 실서비스에서 Google
    Places로 바꿀 때 이 함수만 교체하면 된다 (geocodeLookup과 같은 방식).
    지금은 키 없는 Nominatim을 쓴다. */
+function shortAddrLabel(row){
+  /* display_name은 타운십/카운티/나라까지 붙어 너무 길다 — 구조화된
+     주소 부품으로 '번지+길, 도시, 주 약자 우편번호' 짧은 주소를 만든다. */
+  var a = row.address || {};
+  var street = ((a.house_number || '') + ' ' + (a.road || '')).trim();
+  var city = a.city || a.town || a.village || a.hamlet || '';
+  var st = '';
+  if(a['ISO3166-2-lvl4']) st = String(a['ISO3166-2-lvl4']).split('-').pop();
+  if(!st) st = a.state || '';
+  var sz = (st + ' ' + (a.postcode || '')).trim();
+  var parts = [];
+  if(street) parts.push(street);
+  if(city) parts.push(city);
+  if(sz) parts.push(sz);
+  return parts.length >= 2 ? parts.join(', ') : (row.display_name || '');
+}
 function addressSuggest(q){
   return fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=us&q=' + encodeURIComponent(q))
     .then(function(r){ return r.json(); })
     .then(function(rows){
       return (rows || []).map(function(row){
-        return {label: row.display_name, lat: parseFloat(row.lat), lng: parseFloat(row.lon)};
+        return {label: shortAddrLabel(row), lat: parseFloat(row.lat), lng: parseFloat(row.lon)};
       });
     });
 }
