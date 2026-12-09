@@ -5369,6 +5369,136 @@ window.__hsCartAutoStart = function(){
 window.__hsCartAutoStop = function(){
   if(hsCartAutoTimer){ clearInterval(hsCartAutoTimer); hsCartAutoTimer = null; }
 };
+/* ================= 지난 주문 확인 — Twilio 코드 인증 (2026-12-09) ================= */
+var FS_VERIFY_BASE = 'https://firestore.googleapis.com/v1/projects/my-trading-journal-f6539/databases/(default)/documents/hanspoon_verify';
+var hsCvOrdersCache = null;
+var hsCvPendingId = null, hsCvPendingPhone = null;
+function hsCvSession(){ try{ var s = JSON.parse(localStorage.getItem('hs_cv_session') || 'null'); return (s && s.phone && s.token) ? s : null; }catch(e){ return null; } }
+function hsCvApplySession(){ var s = hsCvSession(); hsFbUser = s ? {phoneNumber: s.phone} : null; return s; }
+function hsCvSetSession(s){ try{ if(s) localStorage.setItem('hs_cv_session', JSON.stringify(s)); else localStorage.removeItem('hs_cv_session'); }catch(e){} hsCvOrdersCache = null; hsCvApplySession(); }
+function hsCvUuid(){ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){ var r = (Math.random() * 16) | 0; var v = (c === 'x') ? r : ((r & 0x3) | 0x8); return v.toString(16); }); }
+function hsCvCreate(obj){
+  var id = hsCvUuid();
+  var body = {fields: {data: {stringValue: JSON.stringify(obj)}}};
+  return fetch(FS_VERIFY_BASE + '?documentId=' + encodeURIComponent(id) + '&key=' + hsApiKey(), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error('cv create ' + r.status); return id; });
+}
+function hsCvPatch(id, obj){
+  var body = {fields: {data: {stringValue: JSON.stringify(obj)}}};
+  return fetch(FS_VERIFY_BASE + '/' + encodeURIComponent(id) + '?updateMask.fieldPaths=data&key=' + hsApiKey(), {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error('cv patch ' + r.status); });
+}
+function hsCvGet(id){
+  return fetch(FS_VERIFY_BASE + '/' + encodeURIComponent(id) + '?key=' + hsApiKey())
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ var s = d && d.fields && d.fields.data && d.fields.data.stringValue; return s ? parseField(s) : null; })
+    .catch(function(){ return null; });
+}
+function hsCvPoll(id, onStatus, timeoutMs){
+  var started = Date.now();
+  (function tick(){
+    hsCvGet(id).then(function(p){
+      if(p && onStatus(p) === true) return;
+      if(Date.now() - started < timeoutMs) setTimeout(tick, 1500);
+      else onStatus(null);
+    });
+  })();
+}
+function custBoot(){
+  hsCvApplySession();
+  custRenderAuthUI();
+}
+function custOpenLogin(){
+  if(hsCvSession()){ try{ localStorage.removeItem('hs_login_open'); }catch(e){} showView('myorders'); return; }
+  var m = document.getElementById('custLoginModal');
+  if(!m) return;
+  m.classList.remove('hidden');
+  try{ localStorage.setItem('hs_login_open', '1'); }catch(e){}
+  var inp = document.getElementById('clPhone');
+  if(inp && !inp.__hsBound){ inp.__hsBound = true; inp.addEventListener('input', function(){ try{ localStorage.setItem('hs_login_phone', inp.value); }catch(e){} }); }
+  if(inp && !inp.value){
+    var saved = null;
+    try{ saved = localStorage.getItem('hs_login_phone'); }catch(e){}
+    if(saved) inp.value = saved;
+    else { var h = hsCustHint(); if(h && h.phone) inp.value = hsNational(h.phone); }
+  }
+}
+function custSendCode(ctx){
+  if(ctx !== 'modal') return;
+  var p = document.getElementById('clPhone');
+  var raw = p ? p.value : '';
+  var e164 = hsE164(raw);
+  if(!e164){ custSetStatus(ctx, t('loginErrPhone'), true); return; }
+  try{ localStorage.setItem('hs_login_phone', raw); }catch(e){}
+  custSetStatus(ctx, t('loginSending'), false);
+  hsCvCreate({type: 'code', phone: e164, status: 'requested', ts: Date.now()}).then(function(id){
+    hsCvPendingId = id; hsCvPendingPhone = e164;
+    hsCvPoll(id, function(st){
+      if(!st){ custSetStatus(ctx, t('loginErrGeneric'), true); return true; }
+      if(st.status === 'sent'){
+        var row = document.getElementById('clCodeRow');
+        if(row) row.classList.remove('hidden');
+        custSetStatus(ctx, t('codeSentMsg'), false);
+        return true;
+      }
+      if(st.status === 'ratelimit'){ custSetStatus(ctx, t('loginErrMany'), true); return true; }
+      if(st.status === 'error'){ custSetStatus(ctx, t('loginErrGeneric'), true); return true; }
+      return false;
+    }, 60000);
+  }).catch(function(){ custSetStatus(ctx, t('loginErrGeneric'), true); });
+}
+function custConfirmCode(ctx){
+  if(ctx !== 'modal') return;
+  var inp = document.getElementById('clCode');
+  var code = inp ? inp.value.replace(/\D/g, '') : '';
+  if(!hsCvPendingId || code.length < 6){ custSetStatus(ctx, t('loginErrCode'), true); return; }
+  custSetStatus(ctx, t('loginVerifying'), false);
+  hsCvGet(hsCvPendingId).then(function(cur){
+    var obj = cur || {};
+    obj.status = 'check'; obj.tryCode = code;
+    return hsCvPatch(hsCvPendingId, obj);
+  }).then(function(){
+    hsCvPoll(hsCvPendingId, function(st){
+      if(!st){ custSetStatus(ctx, t('loginErrGeneric'), true); return true; }
+      if(st.status === 'ok'){
+        hsCvSetSession({phone: hsCvPendingPhone, token: st.token});
+        try{ localStorage.setItem(LS_CUST_HINT, JSON.stringify({phone: hsCvPendingPhone})); }catch(e){}
+        custSetStatus(ctx, t('loginDoneMsg'), false);
+        custCloseLogin();
+        showView('myorders');
+        return true;
+      }
+      if(st.status === 'wrong'){ custSetStatus(ctx, t('loginErrCode'), true); return true; }
+      if(st.status === 'expired' || st.status === 'blocked'){ custSetStatus(ctx, t('loginErrExpired'), true); return true; }
+      if(st.status === 'error'){ custSetStatus(ctx, t('loginErrGeneric'), true); return true; }
+      return false;
+    }, 60000);
+  }).catch(function(){ custSetStatus(ctx, t('loginErrGeneric'), true); });
+}
+function custFetchMyOrders(){
+  var s = hsCvSession();
+  if(!s) return Promise.resolve([]);
+  if(hsCvOrdersCache) return Promise.resolve(hsCvOrdersCache);
+  return hsCvCreate({type: 'fetch', phone: s.phone, token: s.token, status: 'requested', ts: Date.now()}).then(function(id){
+    return new Promise(function(resolve){
+      hsCvPoll(id, function(st){
+        if(!st){ resolve([]); return true; }
+        if(st.status === 'ok'){ hsCvOrdersCache = st.orders || []; resolve(hsCvOrdersCache); return true; }
+        if(st.status === 'needcode'){ hsCvSetSession(null); resolve([]); return true; }
+        if(st.status === 'error'){ resolve([]); return true; }
+        return false;
+      }, 45000);
+    });
+  }).catch(function(){ return []; });
+}
+function custLogout(){
+  hsCvSetSession(null);
+  hsFbUser = null;
+  try{ localStorage.removeItem(LS_CUST_HINT); }catch(e){}
+  custRenderAuthUI();
+  custRenderVerifyBox();
+  if(view === 'myorders') renderMyOrders();
+}
 /*__HS_ADMINLOCK_START__*/
 /* ================= 관리자 로그인 잠금 (2026-12-07) =================
    - 인증: Identity Toolkit REST (SDK 없음). 로그인 토큰은 이 기기 전용
