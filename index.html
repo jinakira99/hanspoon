@@ -815,7 +815,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-0904</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-0911</div>
   </footer>
 </main>
 
@@ -4923,7 +4923,8 @@ function hsDbgRender(){
   try{ saved = localStorage.getItem('hs_admin_tab'); }catch(e){}
   try{ var st0 = JSON.parse(localStorage.getItem('hanspoon_view_v1') || 'null'); vs = st0 && st0.tab; }catch(e){}
   var base = (el.textContent || '').split(' · ')[0];
-  el.textContent = base + ' · 저장탭 ' + (saved || '-') + ' · 예전저장 ' + (vs || '-') + ' · 지금 ' + (typeof adminTab !== 'undefined' ? adminTab : '-');
+  var bn = 0; try{ bn = parseInt(localStorage.getItem('hs_boot_n') || '0', 10) || 0; }catch(e){}
+  el.textContent = base + ' · 저장탭 ' + (saved || '-') + ' · 예전저장 ' + (vs || '-') + ' · 지금 ' + (typeof adminTab !== 'undefined' ? adminTab : '-') + ' · 부팅 ' + bn + (window.__hsBootErr ? ' · 오류 ' + window.__hsBootErr : '');
 }
 function loadViewState(){
   try{
@@ -4987,8 +4988,19 @@ function restoreViewState(){
   }
   saveViewState();
 }
-restoreViewState();
+try{ var __bn0 = parseInt(localStorage.getItem('hs_boot_n') || '0', 10) || 0; localStorage.setItem('hs_boot_n', String(__bn0 + 1)); }catch(e){}
+try{ restoreViewState(); }catch(e){ window.__hsBootErr = (e && e.name ? e.name : 'Error') + ': ' + (e && e.message ? e.message : e); }
 if(typeof hsDbgRender === 'function') hsDbgRender();
+window.addEventListener('load', function(){ setTimeout(function(){
+  try{
+    if(typeof view !== 'undefined' && view === 'admin'){
+      var __lt = null; try{ __lt = localStorage.getItem('hs_admin_tab'); }catch(e){}
+      if(['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(__lt) >= 0 && __lt !== adminTab) showAdminTab(__lt);
+      else if(adminTab === 'carts' && typeof loadCartsCollection === 'function') loadCartsCollection();
+    }
+    if(typeof hsDbgRender === 'function') hsDbgRender();
+  }catch(e){}
+}, 900); });
 /* 인증 창을 열어 둔 채 새로고침됐으면 같은 창을 다시 연다 (LG) */
 try{ if(localStorage.getItem('hs_login_open') === '1'){ var lp = localStorage.getItem('hs_login_phone'); custOpenLogin(); var li2 = document.getElementById('clPhone'); if(li2 && lp) li2.value = lp; } }catch(e){}
 /*__HS_VIEWSTATE_END__*/
