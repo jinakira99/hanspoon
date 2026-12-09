@@ -543,6 +543,13 @@
 .ibubble.in{align-self:flex-start;background:#f1f3f5;border-bottom-left-radius:4px}
 .ibubble.out{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
 .ibubble .ibtime{font-size:11px;opacity:.65;margin-top:3px;text-align:right}
+.inbox-head{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.inbox-head .who{flex:1;text-align:center;min-width:0}
+.inbox-head .wn{font-size:16px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inbox-head .wp{font-size:12.5px;color:var(--brown);opacity:.75;margin-top:1px}
+.ibtn{flex:0 0 auto;padding:8px 14px;border-radius:999px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer}
+.ibtn.ghost{background:#fff;border:1px solid var(--line);color:var(--brown)}
+.ibtn.call{background:var(--green);border:1px solid var(--green);color:#fff}
 </style>
 </head>
 <body>
@@ -815,7 +822,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1033</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1058</div>
   </footer>
 </main>
 
@@ -5724,11 +5731,15 @@ function inboxBackToList(){ smsInboxOpenPhone = null; var box = document.getElem
 function inboxThreadHTML(phone){
   var ths = inboxThreads(); var th = null;
   ths.forEach(function(x){ if(smsDigits(x.phone) === smsDigits(phone)) th = x; });
-  var nm = inboxNameFor(phone) || hsNational(phone);
+  var nm = inboxNameFor(phone);
+  var np = hsNational(phone);
+  var whoHtml = nm
+    ? '<div class="wn">' + esc(nm) + '</div><div class="wp">' + esc(np) + '</div>'
+    : '<div class="wn">' + esc(np) + '</div>';
   var h = '<div class="card" style="margin-top:14px;padding:14px">' +
-    '<div class="sms-row" style="justify-content:space-between"><button type="button" class="sms-btn call" onclick="inboxBackToList()">' + esc(t('inboxBack')) + '</button>' +
-    '<strong>' + esc(nm) + '</strong>' +
-    '<button type="button" class="sms-btn call" onclick="inboxCall()">' + esc(t('smsCallBtn')) + '</button></div>' +
+    '<div class="inbox-head"><button type="button" class="ibtn ghost" onclick="inboxBackToList()">← ' + esc(t('inboxBack')) + '</button>' +
+    '<div class="who">' + whoHtml + '</div>' +
+    '<button type="button" class="ibtn call" onclick="inboxCall()">' + esc(t('smsCallBtn')) + '</button></div>' +
     '<div class="inbox-thread">';
   if(th){
     h += th.msgs.map(function(m){
