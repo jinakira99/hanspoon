@@ -2233,10 +2233,10 @@ ko:{
   orderWindowLabel:'주문 기간', orderWindow:'월요일 오전 9:00 ~ 화요일 오후 9:00',
   orderBtn:'주문하기',
   browseBtn:'이번 주 메뉴 보기',
-  closedLine:'지금은 주문 기간이 아닙니다 · 다음 주문은 월요일 오전 9시에 열립니다',
+  closedLine:'지금은 주문 기간이 아닙니다 · 다음 주문은 {when}에 열립니다',
   nextOpenDetail:'다음 주문 시작: {when}',
   menuSubClosed:'지금은 주문 기간이 아닙니다. 이번 주 메뉴를 구경해 보세요.',
-  closedBanner:'지금은 주문 기간이 아닙니다. 이번 주 메뉴는 볼 수 있지만, 주문은 월요일 오전 9시에 다시 열립니다.',
+  closedBanner:'지금은 주문 기간이 아닙니다. 이번 주 메뉴는 볼 수 있지만, 주문은 {when}에 다시 열립니다.',
   closedBlockMsg:'지금은 주문 기간이 아니라 주문할 수 없습니다.',
   owTitle:'주문창 설정', owStatusLabel:'현재 상태', owOpen:'열림', owClosed:'닫힘',
   owSourceAuto:'일정에 따라 자동', owSourceOpen:'관리자가 강제로 엶', owSourceClosed:'관리자가 강제로 닫음',
@@ -2342,10 +2342,10 @@ en:{
   orderWindowLabel:'Ordering window', orderWindow:'Monday 9:00 AM – Tuesday 9:00 PM',
   orderBtn:'Order Now',
   browseBtn:"View this week's menu",
-  closedLine:'Ordering is closed · Next opening: Monday 9:00 AM',
+  closedLine:'Ordering is closed · Next opening: {when}',
   nextOpenDetail:'Next opening: {when}',
   menuSubClosed:'Ordering is closed — feel free to browse this week’s menu.',
-  closedBanner:'Ordering is closed. You can browse this week’s menu, but ordering opens again Monday 9:00 AM.',
+  closedBanner:'Ordering is closed. You can browse this week’s menu, but ordering opens again on {when}.',
   closedBlockMsg:'Ordering is closed right now.',
   owTitle:'Order Window', owStatusLabel:'Current status', owOpen:'Open', owClosed:'Closed',
   owSourceAuto:'automatic by schedule', owSourceOpen:'forced open by admin', owSourceClosed:'forced closed by admin',
@@ -2601,10 +2601,14 @@ function fmtNextOpen(){
     {timeZone:'America/Chicago', month:'numeric', day:'numeric', weekday:'short'}).format(nextOpenDate());
   return s + ' ' + (lang === 'en' ? fmtTime(settings.winOpenTime) : hsFmtKoTime(settings.winOpenTime));
 }
+function hsNextOpenText(){
+  var names = t('owDays').split(',');
+  return (names[settings.winOpenDay] || '') + ' ' + (lang === 'en' ? fmtTime(settings.winOpenTime) : hsFmtKoTime(settings.winOpenTime));
+}
 function renderCover(){
   var open = isOrderOpen();
   var weekEl = document.getElementById('coverWeekLine');
-  if(weekEl) weekEl.textContent = open ? t('coverWeek') : t('closedLine');
+  if(weekEl) weekEl.textContent = open ? t('coverWeek') : t('closedLine').replace('{when}', hsNextOpenText());
   var st = document.getElementById('coverStatus');
   if(st){
     st.textContent = open ? '' : t('nextOpenDetail').replace('{when}', fmtNextOpen());
@@ -2792,6 +2796,7 @@ function setLang(l){
   if(view === 'admin') renderAdmin();
   if(view === 'confirm' && lastOrder) renderConfirm(lastOrder);
   if(view === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
+  if(view === 'cover') renderCover();
 }
 
 /* ================= 화면 전환 ================= */
@@ -3047,7 +3052,7 @@ function qtyHTML(id, small){
 function renderMenu(){
   var wrap = document.getElementById('menuList');
   var openNow = isOrderOpen();
-  var banner = openNow ? '' : '<div class="closed-banner">' + esc(t('closedBanner')) + '</div>';
+  var banner = openNow ? '' : '<div class="closed-banner">' + esc(t('closedBanner').replace('{when}', hsNextOpenText())) + '</div>';
   var subEl = document.querySelector('#viewMenu .page-sub');
   if(subEl) subEl.textContent = openNow ? t('menuSub') : t('menuSubClosed');
   var visible = customerOrderedMenus(menu.filter(function(m){ return m.visible; }));
@@ -5031,6 +5036,7 @@ function custOpenLogin(){
   m.classList.remove('hidden');
   try{ localStorage.setItem('hs_login_open', '1'); }catch(e){}
   var inp = document.getElementById('clPhone');
+  if(inp && !inp.__hsBound){ inp.__hsBound = true; inp.addEventListener('input', function(){ try{ localStorage.setItem('hs_login_phone', inp.value); }catch(e){} }); }
   if(inp && !inp.value){
     var h = hsCustHint();
     if(h && h.phone) inp.value = hsNational(h.phone);
