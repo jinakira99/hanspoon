@@ -825,7 +825,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1106</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1107</div>
   </footer>
 </main>
 
@@ -3414,9 +3414,23 @@ function custKeyOf(o){
   var d = (o.phone || '').replace(/\D/g, '');
   return d || (o.phone || '') || '(없음)';
 }
-function customerGroups(){
+var custPeriod = 'this';
+function custPeriodOrders(){
+  if(custPeriod === 'all') return orders.slice();
+  var thisStart = hsMondayStart(new Date());
+  var from = custPeriod === 'this' ? thisStart : thisStart - 7 * 864e5;
+  var to = from + 7 * 864e5;
+  return orders.filter(function(o){ var ts = orderTs(o); return ts !== null && ts >= from && ts < to; });
+}
+function custSetPeriod(p){
+  custPeriod = p;
+  ['this', 'last', 'all'].forEach(function(k){ var b = document.getElementById('cbar-' + k); if(b) b.classList.toggle('active', custPeriod === k); });
+  var box = document.getElementById('custListBox');
+  if(box) box.innerHTML = custListHTML();
+}
+function customerGroups(list){
   var byKey = {}, seq = [];
-  orders.forEach(function(o){
+  (list || []).forEach(function(o){
     var k = custKeyOf(o);
     if(!byKey[k]){
       byKey[k] = {name:o.name || '', phone:o.phone || '', orders:[], total:0};
@@ -3434,10 +3448,12 @@ function custMatches(g, q){
 }
 function custListHTML(){
   var q = custQuery.trim();
-  var groups = customerGroups().filter(function(g){ return !q || custMatches(g, q); });
+  var pList = custPeriodOrders();
+  var groups = customerGroups(pList).filter(function(g){ return !q || custMatches(g, q); });
   var html = '';
   if(q) html += '<div class="page-sub" style="margin:12px 0 2px">' + esc(t('custCount').replace('{n}', groups.length)) + '</div>';
   if(!orders.length) html += '<div class="empty-note">' + esc(t('custEmpty')) + '</div>';
+  else if(!pList.length) html += '<div class="empty-note">' + esc(t('periodEmpty')) + '</div>';
   else if(!groups.length) html += '<div class="empty-note">' + esc(t('custNoMatch')) + '</div>';
   html += groups.map(function(g){
     var rows = g.orders.map(function(o){
@@ -3463,7 +3479,11 @@ function custListHTML(){
   return html;
 }
 function renderAdminCustomers(){
-  return '<div class="field" style="margin-top:14px"><input type="text" id="custSearch" placeholder="' + esc(t('custSearchPh')) + '" value="' + esc(custQuery) + '" oninput="custSearchInput(this.value)"></div>' +
+  return '<div class="pbar" style="margin-top:14px">' +
+    '<button type="button" id="cbar-this"' + (custPeriod === 'this' ? ' class="active"' : '') + ' onclick="custSetPeriod(\'this\')">' + esc(t('periodThis')) + '</button>' +
+    '<button type="button" id="cbar-last"' + (custPeriod === 'last' ? ' class="active"' : '') + ' onclick="custSetPeriod(\'last\')">' + esc(t('periodLast')) + '</button>' +
+    '<button type="button" id="cbar-all"' + (custPeriod === 'all' ? ' class="active"' : '') + ' onclick="custSetPeriod(\'all\')">' + esc(t('periodAll')) + '</button></div>' +
+    '<div class="field" style="margin-top:10px"><input type="text" id="custSearch" placeholder="' + esc(t('custSearchPh')) + '" value="' + esc(custQuery) + '" oninput="custSearchInput(this.value)"></div>' +
     '<div id="custListBox">' + custListHTML() + '</div>';
 }
 /*__HS_PREPCUST_END__*/
