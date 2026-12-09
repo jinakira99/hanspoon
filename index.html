@@ -111,6 +111,15 @@
   .ow-closed{color:var(--red)}
   .ow-src{color:var(--muted);font-size:13px}
   .ow-modes{flex-wrap:wrap}
+  .ow-sec{font-weight:700;margin:16px 0 8px;color:var(--brown)}
+  .ow-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .ow-row label{min-width:64px;font-size:14px}
+  .ow-row select,.ow-row input[type="time"]{padding:8px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+  .ow-check{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0 10px}
+  .ow-check input{width:18px;height:18px}
+  .ow-field{margin-bottom:10px}
+  .ow-field label{display:block;font-size:13.5px;margin-bottom:4px;color:var(--brown)}
+  .ow-field textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.5;font-family:inherit}
   .map-box{height:300px;border:1px solid var(--line);border-radius:12px;margin-top:10px;
     position:relative;z-index:0;background:var(--cream-soft)}
   .map-list{margin-top:10px}
@@ -548,7 +557,7 @@
         <span class="cover-dot"></span>
         <div class="cover-status-text">
           <span class="week" id="coverWeekLine" data-i18n="coverWeek">이번 주 메뉴가 열렸습니다</span>
-          <span class="cover-period"><strong data-i18n="orderWindowLabel">주문 기간</strong>: <span data-i18n="orderWindow">월요일 오전 9:00 ~ 화요일 오후 9:00</span></span>
+          <span class="cover-period"><strong data-i18n="orderWindowLabel">주문 기간</strong>: <span data-i18n="orderWindow" id="coverPeriod">월요일 오전 9:00 ~ 화요일 오후 9:00</span></span>
           <span class="note hidden" id="coverStatus"></span>
         </div>
       </div>
@@ -2222,7 +2231,12 @@ ko:{
   owTitle:'주문창 설정', owStatusLabel:'현재 상태', owOpen:'열림', owClosed:'닫힘',
   owSourceAuto:'일정에 따라 자동', owSourceOpen:'관리자가 강제로 엶', owSourceClosed:'관리자가 강제로 닫음',
   owModeAuto:'자동', owModeOpen:'강제 열기', owModeClosed:'강제 닫기', owNextOpen:'다음 주문 시작',
-  owHint:'자동 모드에서는 매주 월요일 오전 9시에 열리고 화요일 오후 9시에 닫힙니다. (시카고 시간 기준)',
+  owHint:'자동 모드에서는 아래에서 설정한 주문 기간에 따라 열리고 닫힙니다. (시카고 시간 기준)',
+  owPeriodTitle:'주문 기간 설정', owOpenLabel:'주문 시작', owCloseLabel:'주문 마감',
+  owDays:'월요일,화요일,수요일,목요일,금요일,토요일,일요일', owSaveBtn:'설정 저장',
+  asTitle:'자동 문자 알림 설정', asOnLabel:'자동 문자 켜기', asOpenLabel:'주문 열릴 때',
+  asClose2hLabel:'마감 2시간 전', asCloseLabel:'마감될 때', asSaved:'저장되었습니다.',
+  asNote:'설정한 시각에 지난 손님 전체에게 자동으로 발송됩니다. (STOP 수신거부 제외)',
   menuTitle:'이번 주 메뉴', menuSub:'수량을 골라 담아 주세요. (조리전) 표시는 밀키트입니다.',
   kitBadge:'밀키트', emptyMenu:'이번 주 메뉴가 아직 준비 중입니다.',
   viewCart:'장바구니 보기', itemsCount:'총 {n}개',
@@ -2326,7 +2340,12 @@ en:{
   owTitle:'Order Window', owStatusLabel:'Current status', owOpen:'Open', owClosed:'Closed',
   owSourceAuto:'automatic by schedule', owSourceOpen:'forced open by admin', owSourceClosed:'forced closed by admin',
   owModeAuto:'Auto', owModeOpen:'Force open', owModeClosed:'Force closed', owNextOpen:'Next opening',
-  owHint:'Auto mode opens every Monday 9:00 AM and closes Tuesday 9:00 PM (Chicago time).',
+  owHint:'In auto mode, the window opens and closes according to the order period set below (Chicago time).',
+  owPeriodTitle:'Order period', owOpenLabel:'Opens', owCloseLabel:'Closes',
+  owDays:'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday', owSaveBtn:'Save settings',
+  asTitle:'Automatic text alerts', asOnLabel:'Enable automatic texts', asOpenLabel:'When ordering opens',
+  asClose2hLabel:'2 hours before close', asCloseLabel:'When ordering closes', asSaved:'Saved.',
+  asNote:'Automatically sent to all past customers at the set times. (STOP opt-outs excluded)',
   menuTitle:"This Week's Menu", menuSub:'Choose quantities to add. Items marked "Meal kit" need cooking at home.',
   kitBadge:'Meal kit', emptyMenu:"This week's menu is not ready yet.",
   viewCart:'View Cart', itemsCount:'{n} items',
@@ -2486,7 +2505,32 @@ var lastOrder = null;
 var LS_SETTINGS = 'hanspoon_settings_v1';
 var settings = loadJSON(LS_SETTINGS, {orderMode:'auto'});
 if(!settings || ['auto','open','closed'].indexOf(settings.orderMode) < 0) settings = {orderMode:'auto'};
-function saveSettings(){ saveJSON(LS_SETTINGS, settings); }
+/* 주문 기간 + 자동 문자 설정의 기본값 (요일: 월요일=0 .. 일요일=6) */
+var HS_SETTINGS_DEFAULTS = {
+  winOpenDay:0, winOpenTime:'09:00', winCloseDay:1, winCloseTime:'21:00',
+  autoSmsOn:true,
+  autoSmsOpen:'[한스푼] 이번 주 주문이 시작되었습니다. 화요일 오후 9시까지 주문하실 수 있습니다. 주문: hanspoonkitchen.com',
+  autoSmsClose2h:'[한스푼] 오늘 오후 9시에 주문이 마감됩니다. 주문을 서둘러 주세요. 주문: hanspoonkitchen.com',
+  autoSmsClose:'[한스푼] 이번 주 주문이 마감되었습니다. 주문해 주신 분들 감사합니다. 픽업은 금요일입니다.'
+};
+function hsSettingsDefaults(s){
+  if(!s || typeof s !== 'object') s = {};
+  var d = HS_SETTINGS_DEFAULTS;
+  Object.keys(d).forEach(function(k){ if(s[k] === undefined || s[k] === null) s[k] = d[k]; });
+  s.winOpenDay = parseInt(s.winOpenDay, 10);
+  if(isNaN(s.winOpenDay) || s.winOpenDay < 0 || s.winOpenDay > 6) s.winOpenDay = d.winOpenDay;
+  s.winCloseDay = parseInt(s.winCloseDay, 10);
+  if(isNaN(s.winCloseDay) || s.winCloseDay < 0 || s.winCloseDay > 6) s.winCloseDay = d.winCloseDay;
+  if(!/^\d{2}:\d{2}$/.test(s.winOpenTime)) s.winOpenTime = d.winOpenTime;
+  if(!/^\d{2}:\d{2}$/.test(s.winCloseTime)) s.winCloseTime = d.winCloseTime;
+  s.autoSmsOn = !!s.autoSmsOn;
+  ['autoSmsOpen','autoSmsClose2h','autoSmsClose'].forEach(function(k){
+    if(typeof s[k] !== 'string') s[k] = d[k];
+  });
+  return s;
+}
+settings = hsSettingsDefaults(settings);
+function saveSettings(){ settings = hsSettingsDefaults(settings); saveJSON(LS_SETTINGS, settings); }
 function chicagoParts(now){
   var parts = new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now || new Date());
   var o = {};
@@ -2494,11 +2538,32 @@ function chicagoParts(now){
   var dayMap = {Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6};
   return {day: dayMap[o.weekday], minutes: parseInt(o.hour, 10) * 60 + parseInt(o.minute, 10)};
 }
+/* 'HH:MM' → 자정부터의 분 */
+function hsTimeToMin(hhmm){
+  var p = String(hhmm || '').split(':');
+  var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+  if(isNaN(h) || isNaN(m)) return 0;
+  return h * 60 + m;
+}
+/* 주간 창 판정: daySun0는 일요일=0..토요일=6 (chicagoParts 기준),
+   oDay/cDay는 월요일=0..일요일=6 (설정 기준). 이번 주의 열림
+   시각을 [open, close) 구간으로 만들고, 닫힘이 열림보다 이르면
+   다음 주로 넘긴다. nowMin+1주도 함께 검사해 주를 걸치는 창
+   (예: 금요일 열림 → 월요일 닫힘)도 올바르게 판정한다. */
+function hsWindowOpen(daySun0, minutes, oDay, oMin, cDay, cMin){
+  var WEEK = 7 * 1440;
+  var nowMin = ((daySun0 + 6) % 7) * 1440 + minutes;
+  var openMin = oDay * 1440 + oMin;
+  var closeMin = cDay * 1440 + cMin;
+  if(closeMin <= openMin) closeMin += WEEK;
+  return (nowMin >= openMin && nowMin < closeMin) ||
+         (nowMin + WEEK >= openMin && nowMin + WEEK < closeMin);
+}
 function isAutoOpen(now){
   var c = chicagoParts(now);
-  if(c.day === 1) return c.minutes >= 540;   /* 월요일 09:00부터 */
-  if(c.day === 2) return c.minutes < 1260;  /* 화요일 21:00 전까지 */
-  return false;
+  return hsWindowOpen(c.day, c.minutes,
+    settings.winOpenDay, hsTimeToMin(settings.winOpenTime),
+    settings.winCloseDay, hsTimeToMin(settings.winCloseTime));
 }
 function isOrderOpen(now){
   if(settings.orderMode === 'open') return true;
@@ -2507,17 +2572,24 @@ function isOrderOpen(now){
 }
 function nextOpenDate(now){
   now = now || new Date();
+  var oMin = hsTimeToMin(settings.winOpenTime);
   for(var add = 0; add < 8; add++){
     var cand = new Date(now.getTime() + add * 86400000);
     var c = chicagoParts(cand);
-    if(c.day === 1 && (add > 0 || c.minutes < 540)) return cand;
+    if(((c.day + 6) % 7) === settings.winOpenDay && (add > 0 || c.minutes < oMin)) return cand;
   }
   return now;
+}
+function hsFmtKoTime(hhmm){
+  var p = String(hhmm || '00:00').split(':');
+  var h = parseInt(p[0], 10);
+  var h12 = h % 12; if(h12 === 0) h12 = 12;
+  return (h < 12 ? '오전 ' : '오후 ') + h12 + ':' + p[1];
 }
 function fmtNextOpen(){
   var s = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'ko-KR',
     {timeZone:'America/Chicago', month:'numeric', day:'numeric', weekday:'short'}).format(nextOpenDate());
-  return s + (lang === 'en' ? ' 9:00 AM' : ' 오전 9:00');
+  return s + ' ' + (lang === 'en' ? fmtTime(settings.winOpenTime) : hsFmtKoTime(settings.winOpenTime));
 }
 function renderCover(){
   var open = isOrderOpen();
@@ -2530,6 +2602,8 @@ function renderCover(){
   }
   var btn = document.getElementById('coverOrderBtn');
   if(btn) btn.textContent = open ? t('orderBtn') : t('browseBtn');
+  var per = document.getElementById('coverPeriod');
+  if(per) per.textContent = hsWindowText();
   var card = document.getElementById('coverStatusCard');
   if(card) card.classList.toggle('closed', !open);
   renderCoverHeroStrip();
@@ -2588,9 +2662,75 @@ function renderAdminWindow(){
       '</div>' +
       '<div class="hint" style="margin-top:10px">' + esc(t('owHint')) + '</div>' +
       (open ? '' : '<div class="hint">' + esc(t('owNextOpen')) + ': ' + esc(fmtNextOpen()) + '</div>') +
+      adminWindowFormHTML() +
     '</div>';
 }
 
+/* ================= 주문 기간 + 자동 문자 설정 폼 =================
+   주문창 설정 카드 안에서 기간(요일+시각)과 자동 문자(켜기/끄기 +
+   문구 3종)를 편집한다. 저장은 saveSettings() → 클라우드 settings
+   필드로 올라가고, 상태 표시는 renderAdmin 재렌더로 갱신된다. */
+function hsDayOptions(sel){
+  var names = t('owDays').split(',');
+  var out = '';
+  for(var i = 0; i < 7; i++){
+    out += '<option value="' + i + '"' + (sel === i ? ' selected' : '') + '>' + esc(names[i] || '') + '</option>';
+  }
+  return out;
+}
+function adminWindowFormHTML(){
+  function daySel(id, val){
+    return '<select id="' + id + '">' + hsDayOptions(val) + '</select>';
+  }
+  return '' +
+    '<div class="ow-sec">' + esc(t('owPeriodTitle')) + '</div>' +
+    '<div class="ow-row"><label for="owOpenDaySel">' + esc(t('owOpenLabel')) + '</label>' +
+      daySel('owOpenDaySel', settings.winOpenDay) +
+      '<input type="time" id="owOpenTimeInp" value="' + esc(settings.winOpenTime) + '"></div>' +
+    '<div class="ow-row"><label for="owCloseDaySel">' + esc(t('owCloseLabel')) + '</label>' +
+      daySel('owCloseDaySel', settings.winCloseDay) +
+      '<input type="time" id="owCloseTimeInp" value="' + esc(settings.winCloseTime) + '"></div>' +
+    '<div class="ow-sec">' + esc(t('asTitle')) + '</div>' +
+    '<label class="ow-check"><input type="checkbox" id="asOnChk"' + (settings.autoSmsOn ? ' checked' : '') + '> ' + esc(t('asOnLabel')) + '</label>' +
+    '<div class="ow-field"><label for="asOpenTa">' + esc(t('asOpenLabel')) + '</label>' +
+      '<textarea id="asOpenTa" rows="3">' + esc(settings.autoSmsOpen) + '</textarea></div>' +
+    '<div class="ow-field"><label for="asClose2hTa">' + esc(t('asClose2hLabel')) + '</label>' +
+      '<textarea id="asClose2hTa" rows="3">' + esc(settings.autoSmsClose2h) + '</textarea></div>' +
+    '<div class="ow-field"><label for="asCloseTa">' + esc(t('asCloseLabel')) + '</label>' +
+      '<textarea id="asCloseTa" rows="3">' + esc(settings.autoSmsClose) + '</textarea></div>' +
+    '<div class="hint">' + esc(t('asNote')) + '</div>' +
+    '<button type="button" class="btn-primary" style="margin-top:10px" onclick="saveAdminWindowSettings()">' + esc(t('owSaveBtn')) + '</button>';
+}
+function saveAdminWindowSettings(){
+  function gv(id){ var el = document.getElementById(id); return el ? el.value : null; }
+  var od = parseInt(gv('owOpenDaySel'), 10), cd = parseInt(gv('owCloseDaySel'), 10);
+  if(!isNaN(od) && od >= 0 && od <= 6) settings.winOpenDay = od;
+  if(!isNaN(cd) && cd >= 0 && cd <= 6) settings.winCloseDay = cd;
+  var ot = gv('owOpenTimeInp'), ct = gv('owCloseTimeInp');
+  if(/^\d{2}:\d{2}$/.test(ot || '')) settings.winOpenTime = ot;
+  if(/^\d{2}:\d{2}$/.test(ct || '')) settings.winCloseTime = ct;
+  var chk = document.getElementById('asOnChk');
+  settings.autoSmsOn = !!(chk && chk.checked);
+  var v;
+  v = gv('asOpenTa'); if(v !== null) settings.autoSmsOpen = v;
+  v = gv('asClose2hTa'); if(v !== null) settings.autoSmsClose2h = v;
+  v = gv('asCloseTa'); if(v !== null) settings.autoSmsClose = v;
+  settings._ts = Date.now();
+  saveSettings();
+  renderCover();
+  renderMenu();
+  renderAdmin();
+  alert(t('asSaved'));
+}
+/* 표지의 주문 기간 표기 — 설정값으로 만든다 (기본값이면 기존 문구와 동일) */
+function hsWindowText(){
+  var names = t('owDays').split(',');
+  function f(d, tm){
+    return (names[d] || '') + ' ' + (lang === 'en' ? fmtTime(tm) : hsFmtKoTime(tm));
+  }
+  return f(settings.winOpenDay, settings.winOpenTime) + (lang === 'en' ? ' – ' : ' ~ ') +
+         f(settings.winCloseDay, settings.winCloseTime);
+}
 
 function t(key){ return (STR[lang] && STR[lang][key]) || STR.ko[key] || key; }
 function money(n){ return '$' + n.toLocaleString('en-US'); }
@@ -3839,7 +3979,7 @@ window.__hsCloudRefreshOrders = function(){
       if(ps && ['auto','open','closed'].indexOf(ps.orderMode) >= 0){
         if((ps._ts || 0) >= (settings._ts || 0)){
           if(ps.orderMode !== settings.orderMode || (ps._ts || 0) !== (settings._ts || 0)){
-            settings = ps; cacheJSON(LS_SETTINGS, settings);
+            settings = hsSettingsDefaults(ps); cacheJSON(LS_SETTINGS, settings);
             renderCover(); renderAdminWindow(); renderMenu();
           }
         } else {
@@ -3907,7 +4047,7 @@ function cloudInit(){
       seed.menus = {__ts: hsMenuTsGet(), items: menu};
     }
     var ps = parseField(f.settings);
-    if(ps && ['auto','open','closed'].indexOf(ps.orderMode) >= 0 && (ps._ts || 0) >= (settings._ts || 0)){ settings = ps; cacheJSON(LS_SETTINGS, settings); }
+    if(ps && ['auto','open','closed'].indexOf(ps.orderMode) >= 0 && (ps._ts || 0) >= (settings._ts || 0)){ settings = hsSettingsDefaults(ps); cacheJSON(LS_SETTINGS, settings); }
     else seed.settings = settings;
     /* 조리법: 메뉴와 같은 개정 스탬프 방식. 필드가 없으면 시드를
        올리고, 서버가 최신이면 받아들이고, 이 기기가 최신이면
