@@ -955,7 +955,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1251</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1636</div>
   </footer>
 </main>
 
@@ -2411,7 +2411,7 @@ ko:{
   owPeriodTitle:'주문 기간 설정', owOpenLabel:'주문 시작', owCloseLabel:'주문 마감',
   owDays:'월요일,화요일,수요일,목요일,금요일,토요일,일요일', owSaveBtn:'설정 저장',
   asTitle:'자동 문자 알림 설정', asOnLabel:'자동 문자 켜기', asOpenLabel:'주문 열릴 때',
-  asClose2hLabel:'마감 2시간 전', asCloseLabel:'마감될 때', asSaved:'저장되었습니다.',
+  asClose2hLabel:'마감 전 알림', asHoursLabel:'마감 전 알림 시간', asHoursUnit:'시간 전', asCloseLabel:'마감될 때', asSaved:'저장되었습니다.',
   asNote:'설정한 시각에 지난 손님 전체에게 자동으로 발송됩니다. (STOP 수신거부 제외)',
   menuTitle:'이번 주 메뉴', menuSub:'수량을 골라 담아 주세요. (조리전) 표시는 밀키트입니다.',
   kitBadge:'밀키트', emptyMenu:'이번 주 메뉴가 아직 준비 중입니다.',
@@ -2520,7 +2520,7 @@ en:{
   owPeriodTitle:'Order period', owOpenLabel:'Opens', owCloseLabel:'Closes',
   owDays:'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday', owSaveBtn:'Save settings',
   asTitle:'Automatic text alerts', asOnLabel:'Enable automatic texts', asOpenLabel:'When ordering opens',
-  asClose2hLabel:'2 hours before close', asCloseLabel:'When ordering closes', asSaved:'Saved.',
+  asClose2hLabel:'Before-close reminder', asHoursLabel:'Reminder time', asHoursUnit:'hours before close', asCloseLabel:'When ordering closes', asSaved:'Saved.',
   asNote:'Automatically sent to all past customers at the set times. (STOP opt-outs excluded)',
   menuTitle:"This Week's Menu", menuSub:'Choose quantities to add. Items marked "Meal kit" need cooking at home.',
   kitBadge:'Meal kit', emptyMenu:"This week's menu is not ready yet.",
@@ -2687,6 +2687,7 @@ var HS_SETTINGS_DEFAULTS = {
   autoSmsOn:true,
   autoSmsOpen:'[한스푼] 이번 주 주문이 시작되었습니다. 화요일 오후 9시까지 주문하실 수 있습니다. 주문: hanspoonkitchen.com',
   autoSmsClose2h:'[한스푼] 오늘 오후 9시에 주문이 마감됩니다. 주문을 서둘러 주세요. 주문: hanspoonkitchen.com',
+  autoSmsCloseHours:2,
   autoSmsClose:'[한스푼] 이번 주 주문이 마감되었습니다. 주문해 주신 분들 감사합니다. 픽업은 금요일입니다.'
 };
 function hsSettingsDefaults(s){
@@ -2844,7 +2845,7 @@ function renderAdminWindow(){
       (open ? '' : '<div class="hint">' + esc(t('owNextOpen')) + ': ' + esc(fmtNextOpen()) + '</div>') +
       adminWindowFormHTML() +
     '</div>';
-  var owF = ['owOpenDaySel','owOpenTimeInp','owCloseDaySel','owCloseTimeInp','asOnChk','asOpenTa','asClose2hTa','asCloseTa'];
+  var owF = ['owOpenDaySel','owOpenTimeInp','owCloseDaySel','owCloseTimeInp','asOnChk','asOpenTa','asClose2hTa','asCloseTa','asCloseHoursInp'];
   for(var oi = 0; oi < owF.length; oi++){ var of = document.getElementById(owF[oi]); if(of){ of.addEventListener('input', hsMarkWinDirty); of.addEventListener('change', hsMarkWinDirty); } }
 }
 
@@ -2876,6 +2877,8 @@ function adminWindowFormHTML(){
     '<label class="ow-check"><input type="checkbox" id="asOnChk"' + (settings.autoSmsOn ? ' checked' : '') + '> ' + esc(t('asOnLabel')) + '</label>' +
     '<div class="ow-field"><label for="asOpenTa">' + esc(t('asOpenLabel')) + '</label>' +
       '<textarea id="asOpenTa" rows="3" onclick="openSmsNoteEditor(\'asOpenTa\',\'asOpenLabel\')">' + esc(settings.autoSmsOpen) + '</textarea></div>' +
+    '<div class="ow-row"><label for="asCloseHoursInp">' + esc(t('asHoursLabel')) + '</label>' +
+      '<input type="number" id="asCloseHoursInp" min="0" max="24" step="0.5" style="width:92px" value="' + esc(settings.autoSmsCloseHours == null ? 2 : settings.autoSmsCloseHours) + '"> <span>' + esc(t('asHoursUnit')) + '</span></div>' +
     '<div class="ow-field"><label for="asClose2hTa">' + esc(t('asClose2hLabel')) + '</label>' +
       '<textarea id="asClose2hTa" rows="3" onclick="openSmsNoteEditor(\'asClose2hTa\',\'asClose2hLabel\')">' + esc(settings.autoSmsClose2h) + '</textarea></div>' +
     '<div class="ow-field"><label for="asCloseTa">' + esc(t('asCloseLabel')) + '</label>' +
@@ -2896,6 +2899,7 @@ function saveAdminWindowSettings(){
   var v;
   v = gv('asOpenTa'); if(v !== null) settings.autoSmsOpen = v;
   v = gv('asClose2hTa'); if(v !== null) settings.autoSmsClose2h = v;
+  v = gv('asCloseHoursInp'); if(v !== null && v !== ''){ var hv = parseFloat(v); if(!isNaN(hv) && hv >= 0 && hv <= 24) settings.autoSmsCloseHours = hv; }
   v = gv('asCloseTa'); if(v !== null) settings.autoSmsClose = v;
   settings._ts = Date.now();
   saveSettings();
