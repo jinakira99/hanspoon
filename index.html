@@ -41,11 +41,11 @@
     border-bottom:1px solid var(--line);
   }
   .header-in{
-    max-width:640px;margin:0 auto;padding:10px 20px 12px;
-    display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;
+    max-width:640px;margin:0 auto;padding:8px 10px;
+    display:flex;align-items:center;gap:5px;flex-wrap:nowrap;
   }
   .logo{line-height:1.15;margin-right:auto;cursor:pointer}
-  .header-logo{height:56px;width:auto;display:block;cursor:pointer}
+  .header-logo{height:44px;width:auto;display:block;cursor:pointer}
   .logo .ko{font-size:20px;font-weight:800;color:var(--brown);letter-spacing:.01em}
   .logo .en{font-size:9.5px;letter-spacing:.42em;color:var(--green);font-weight:700}
   .lang-toggle{
@@ -53,19 +53,14 @@
   }
   .lang-toggle button{
     border:none;background:#fff;color:var(--muted);
-    font-size:13px;font-weight:700;padding:6px 12px;min-height:34px;
+    font-size:12px;font-weight:700;padding:4px 7px;min-height:30px;
     white-space:nowrap;word-break:keep-all;
   }
   .lang-toggle button.active{background:var(--green);color:#fff}
   .admin-link{
     border:1px solid var(--line);background:#fff;color:var(--brown);
-    font-size:13px;font-weight:600;height:34px;padding:0 14px;border-radius:999px;
-    display:inline-flex;align-items:center;white-space:nowrap;word-break:keep-all;
-  }
-  .header-util{display:flex;gap:8px;flex:0 0 100%;justify-content:flex-end;align-items:center}
-  @media (min-width:600px){
-    .header-in{flex-wrap:nowrap}
-    .header-util{flex:0 0 auto}
+    font-size:12px;font-weight:600;height:30px;padding:0 8px;border-radius:999px;letter-spacing:-0.2px;
+    display:inline-flex;align-items:center;white-space:nowrap;word-break:keep-all;flex:none;
   }
   .back-row{max-width:640px;margin:0 auto;padding:14px 20px 0}
   .back-btn{
@@ -517,14 +512,12 @@
     <div class="logo" onclick="goHome()" role="button" tabindex="0" aria-label="HanSpoon Home">
       <img class="header-logo" src="img/logo_t.png" alt="HanSpoon 한스푼">
     </div>
+    <button type="button" class="admin-link" id="custLoginBtn" onclick="custLoginBtnTap()">내 지난 주문 확인하기</button>
     <div class="lang-toggle" role="group" aria-label="Language">
-      <button type="button" id="langKo" onclick="setLang('ko')">한국어</button>
+      <button type="button" id="langKo" onclick="setLang('ko')">한글</button>
       <button type="button" id="langEn" onclick="setLang('en')">EN</button>
     </div>
-    <div class="header-util">
-      <button type="button" class="admin-link" id="custLoginBtn" onclick="custLoginBtnTap()">내 지난 주문 확인하기</button>
-      <button type="button" class="admin-link" id="adminLink" onclick="toggleAdmin()" data-i18n="admin">관리자</button>
-    </div>
+    <button type="button" class="admin-link" id="adminLink" onclick="toggleAdmin()" data-i18n="admin">관리자</button>
   </div>
 </header>
 
