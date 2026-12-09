@@ -550,6 +550,9 @@
 .ibtn{flex:0 0 auto;padding:8px 14px;border-radius:999px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer}
 .ibtn.ghost{background:#fff;border:1px solid var(--line);color:var(--brown)}
 .ibtn.call{background:var(--green);border:1px solid var(--green);color:#fff}
+.ord-pill{display:inline-block;margin-left:6px;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;vertical-align:2px}
+.ord-pill.call{background:#fff;border:1px solid var(--line);color:var(--brown)}
+.ord-pill.text{background:var(--green);border:1px solid var(--green);color:#fff}
 </style>
 </head>
 <body>
@@ -822,7 +825,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1058</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1106</div>
   </footer>
 </main>
 
@@ -3350,7 +3353,9 @@ function renderAdmin(){
         '<div class="otime">' + esc(o.createdAt) + '</div></div>' +
         '<button type="button" class="del-btn" onclick="deleteOrder(' + idx + ')">' + esc(t('deleteBtn')) + '</button></div>' +
         '<div class="order-meta">' +
-          '<div><span class="k">' + esc(t('customerLbl')) + '</span>' + esc(o.name) + ' · ' + esc(o.phone) + '</div>' +
+          '<div><span class="k">' + esc(t('customerLbl')) + '</span>' + esc(o.name) + ' · ' + esc(o.phone) +
+          '<button type="button" class="ord-pill call" onclick="orderCallBtn(' + idx + ')">' + esc(t('smsCallBtn')) + '</button>' +
+          '<button type="button" class="ord-pill text" onclick="orderTextBtn(' + idx + ')">' + esc(t('smsBtn')) + '</button></div>' +
           '<div><span class="k">' + esc(t('fulfillLbl')) + '</span>' + esc(fulfillTextOf(o)) + '</div>' +
           (o.timeRequest ? '<div><span class="k">' + esc(t('timeReqAdmin')) + '</span>: ' + esc(o.timeRequest) + '</div>' : '') +
           '<div><span class="k">' + esc(t('payLbl')) + '</span>' + esc(payTextOf(o.pay)) + '</div>' +
@@ -3653,6 +3658,20 @@ function smsCallDirect(){
   smsQueueRequest({type:'call', to: phone}).then(function(st){
     alert(st === 'ok' ? t('smsCallQueued') : t('cloudOffline'));
   });
+}
+function orderCallBtn(idx){
+  var o = orders[idx]; if(!o || !o.phone) return;
+  if(!confirm(t('smsCallConfirm').replace('{name}', o.name || o.phone))) return;
+  smsQueueRequest({type:'call', to: o.phone}).then(function(st){
+    alert(st === 'ok' ? t('smsCallQueued') : t('cloudOffline'));
+  });
+}
+function orderTextBtn(idx){
+  var o = orders[idx]; if(!o || !o.phone) return;
+  smsDirectPhone = o.phone;
+  showAdminTab('sms');
+  if(typeof smsShowSub === 'function') smsShowSub('send');
+  window.scrollTo(0, 0);
 }
 function smsCallRcpt(key){
   var found = null;
