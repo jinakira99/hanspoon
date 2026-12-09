@@ -520,6 +520,7 @@
   .recipe-body{white-space:pre-line;font-size:15px;line-height:1.65}
   footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:36px;padding:0 20px;line-height:1.6}
   footer a{color:var(--green);font-weight:700;text-decoration:none}
+  footer a.footer-tel{text-decoration:underline;text-underline-offset:3px}
   footer a.footer-text-btn{display:inline-block;background:var(--green);color:#fff;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:999px;margin-left:8px;vertical-align:middle}
   footer a.footer-text-btn:hover{text-decoration:none;background:var(--green-dark)}
   footer a:hover{text-decoration:underline}
@@ -553,6 +554,9 @@
 .ord-pill{display:inline-block;margin-left:6px;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;vertical-align:2px}
 .ord-pill.call{background:#fff;border:1px solid var(--line);color:var(--brown)}
 .ord-pill.text{background:var(--green);border:1px solid var(--green);color:#fff}
+.admin-tabs button{touch-action:none;-webkit-user-select:none;user-select:none}
+.admin-tabs button.tab-dragging{position:relative;z-index:30;opacity:.94;box-shadow:0 8px 20px rgba(0,0,0,.28);cursor:grabbing}
+.admin-tabs button.tab-drophint{outline:2px dashed var(--green);outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -744,16 +748,16 @@
 
     <h3 class="card-title" data-i18n="tabsTitle">관리 메뉴</h3>
     <div class="card admin-tabs-card">
-    <div class="admin-tabs">
-      <button type="button" id="atabOrders" class="active" onclick="showAdminTab('orders')" data-i18n="tabOrders">주문 목록</button>
-      <button type="button" id="atabAgg" onclick="showAdminTab('agg')" data-i18n="tabAgg">주문 집계</button>
-      <button type="button" id="atabShop" onclick="showAdminTab('shop')" data-i18n="tabShop">장보기 리스트</button>
-      <button type="button" id="atabMenu" onclick="showAdminTab('menu')" data-i18n="tabMenu">메뉴 관리</button>
-      <button type="button" id="atabRecipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">밀키트 조리법 관리</button>
-      <button type="button" id="atabOrder" onclick="showAdminTab('order')" data-i18n="tabOrder">손님 화면 순서</button>
-      <button type="button" id="atabCust" onclick="showAdminTab('cust')" data-i18n="tabCust">고객별 주문</button>
-      <button type="button" id="atabCarts" onclick="showAdminTab('carts')" data-i18n="tabCarts">장바구니 현황</button>
-      <button type="button" id="atabSms" onclick="showAdminTab('sms')" data-i18n="tabSms">문자 보내기</button>
+    <div class="admin-tabs" id="adminTabGrid">
+      <button type="button" id="atabOrders" class="active" data-tabkey="orders" onclick="showAdminTab('orders')" data-i18n="tabOrders">주문 목록</button>
+      <button type="button" id="atabAgg" data-tabkey="agg" onclick="showAdminTab('agg')" data-i18n="tabAgg">주문 집계</button>
+      <button type="button" id="atabShop" data-tabkey="shop" onclick="showAdminTab('shop')" data-i18n="tabShop">장보기 리스트</button>
+      <button type="button" id="atabMenu" data-tabkey="menu" onclick="showAdminTab('menu')" data-i18n="tabMenu">메뉴 관리</button>
+      <button type="button" id="atabRecipes" data-tabkey="recipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">밀키트 조리법 관리</button>
+      <button type="button" id="atabOrder" data-tabkey="order" onclick="showAdminTab('order')" data-i18n="tabOrder">손님 화면 순서</button>
+      <button type="button" id="atabCust" data-tabkey="cust" onclick="showAdminTab('cust')" data-i18n="tabCust">고객별 주문</button>
+      <button type="button" id="atabCarts" data-tabkey="carts" onclick="showAdminTab('carts')" data-i18n="tabCarts">장바구니 현황</button>
+      <button type="button" id="atabSms" data-tabkey="sms" onclick="showAdminTab('sms')" data-i18n="tabSms">문자 보내기</button>
     </div>
     </div>
 
@@ -823,9 +827,9 @@
   </div>
   <footer>
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
-    <a href="tel:+13313335390" data-i18n="contactLine">문의: 전화·문자 (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
+    <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1107</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1109</div>
   </footer>
 </main>
 
@@ -2264,7 +2268,7 @@ ko:{
   coverTagline:'Naperville 지역 한인분들을 위한 로컬 케이터링',
   heroCaps:'KOREAN FOOD CATERING · SINCE 2023', heroHeadline:'전직 영양사가 만드는 진짜 한국 음식',
   weekMenuTitle:'이번 주 메뉴', seeAllBtn:'전체 보기',
-  contactLine:'문의: 전화·문자 (331) 333-5390', contactText:'문자 보내기',
+  contactLine:'문의: (331) 333-5390', contactText:'문자 보내기',
   coverWeek:'이번 주 메뉴가 열렸습니다',
   orderWindowLabel:'주문 기간', orderWindow:'월요일 오전 9:00 ~ 화요일 오후 9:00',
   orderBtn:'주문하기',
@@ -2373,7 +2377,7 @@ en:{
   coverTagline:'Local Korean catering for the Naperville community',
   heroCaps:'KOREAN FOOD CATERING · SINCE 2023', heroHeadline:'Real Korean food, made by a former nutritionist',
   weekMenuTitle:"This week's menu", seeAllBtn:'See all',
-  contactLine:'Questions? Call or text (331) 333-5390', contactText:'Text us',
+  contactLine:'Questions? (331) 333-5390', contactText:'Text us',
   coverWeek:"This week's menu is open",
   orderWindowLabel:'Ordering window', orderWindow:'Monday 9:00 AM – Tuesday 9:00 PM',
   orderBtn:'Order Now',
@@ -3271,8 +3275,89 @@ function newOrder(){
 }
 
 /* ================= 관리자 ================= */
+var HS_TAB_KEYS = ['orders', 'agg', 'shop', 'menu', 'recipes', 'order', 'cust', 'carts', 'sms'];
+function hsTabKeyOf(btn){ return btn.getAttribute('data-tabkey'); }
+function applyTabOrder(){
+  var grid = document.getElementById('adminTabGrid'); if(!grid) return;
+  var order = null;
+  try { var raw = localStorage.getItem('hs_admin_tab_order'); if(raw) order = JSON.parse(raw); } catch(e){}
+  if((!order || !order.length) && typeof settings !== 'undefined' && settings && Array.isArray(settings.tabOrder)) order = settings.tabOrder;
+  if(!order || !order.length) return;
+  var btns = {};
+  Array.prototype.forEach.call(grid.children, function(b){ var k = hsTabKeyOf(b); if(k) btns[k] = b; });
+  order.forEach(function(k){ if(btns[k]) grid.appendChild(btns[k]); });
+  HS_TAB_KEYS.forEach(function(k){ if(btns[k] && order.indexOf(k) < 0) grid.appendChild(btns[k]); });
+}
+function saveTabOrder(){
+  var grid = document.getElementById('adminTabGrid'); if(!grid) return;
+  var keys = Array.prototype.map.call(grid.children, function(b){ return hsTabKeyOf(b); });
+  try { localStorage.setItem('hs_admin_tab_order', JSON.stringify(keys)); } catch(e){}
+  if(typeof settings !== 'undefined' && settings){ settings.tabOrder = keys; saveSettings(); }
+}
+var tabDrag = null;
+var tabDragClickBlock = false;
+function initTabDrag(){
+  var grid = document.getElementById('adminTabGrid');
+  if(!grid || grid.__hsTabDragBound) return;
+  grid.__hsTabDragBound = true;
+  grid.addEventListener('pointerdown', onTabDragDown);
+  document.addEventListener('pointermove', onTabDragMove, {passive: false});
+  document.addEventListener('pointerup', onTabDragEnd);
+  document.addEventListener('pointercancel', onTabDragEnd);
+  document.addEventListener('click', function(e){
+    if(tabDragClickBlock){ tabDragClickBlock = false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+}
+function onTabDragDown(e){
+  var el = e.target;
+  while(el && el.tagName !== 'BUTTON') el = el.parentNode;
+  if(!el || !hsTabKeyOf(el)) return;
+  tabDrag = {btn: el, x0: e.clientX, y0: e.clientY, active: false, target: null};
+  try { el.setPointerCapture(e.pointerId); } catch(err){}
+}
+function onTabDragMove(e){
+  if(!tabDrag) return;
+  var dx = e.clientX - tabDrag.x0, dy = e.clientY - tabDrag.y0;
+  if(!tabDrag.active && Math.abs(dx) + Math.abs(dy) > 10){
+    tabDrag.active = true;
+    tabDrag.btn.classList.add('tab-dragging');
+  }
+  if(!tabDrag.active) return;
+  e.preventDefault();
+  tabDrag.btn.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  var grid = document.getElementById('adminTabGrid'); if(!grid) return;
+  var kids = Array.prototype.slice.call(grid.children);
+  tabDrag.target = null;
+  kids.forEach(function(b){
+    b.classList.remove('tab-drophint');
+    if(b === tabDrag.btn) return;
+    var r = b.getBoundingClientRect();
+    if(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) tabDrag.target = b;
+  });
+  if(tabDrag.target) tabDrag.target.classList.add('tab-drophint');
+}
+function onTabDragEnd(e){
+  if(!tabDrag) return;
+  var st = tabDrag; tabDrag = null;
+  if(!st.active) return;
+  tabDragClickBlock = true;
+  st.btn.classList.remove('tab-dragging');
+  st.btn.style.transform = '';
+  var grid = document.getElementById('adminTabGrid');
+  if(grid && st.target){
+    var kids = Array.prototype.slice.call(grid.children);
+    var ti = kids.indexOf(st.target), bi = kids.indexOf(st.btn);
+    st.target.classList.remove('tab-drophint');
+    if(ti >= 0 && bi >= 0 && ti !== bi){
+      if(ti < bi) grid.insertBefore(st.btn, st.target);
+      else grid.insertBefore(st.btn, st.target.nextSibling);
+      saveTabOrder();
+    }
+  }
+}
 function showAdminTab(tab){
   adminTab = tab;
+  if(typeof applyTabOrder === 'function') applyTabOrder();
   try{ localStorage.setItem('hs_admin_tab', tab); }catch(e){}
   saveViewState();
   if(typeof hsDbgRender === 'function') hsDbgRender();
@@ -5041,6 +5126,8 @@ if(window.__hsBootErr && !window.__hsBootRetried){
   document.addEventListener('DOMContentLoaded', function(){
     try{ restoreViewState(); window.__hsBootErr = null; }catch(e){}
     if(typeof hsDbgRender === 'function') hsDbgRender();
+    if(typeof initTabDrag === 'function') initTabDrag();
+    if(typeof applyTabOrder === 'function') applyTabOrder();
   });
 }
 window.addEventListener('load', function(){ setTimeout(function(){
