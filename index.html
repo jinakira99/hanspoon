@@ -5185,12 +5185,12 @@ function renderMyOrders(){
     b2.innerHTML = list.map(function(o){
       var items = (o.items || []).map(function(it){
         var nm = lang === 'en' ? it.nameEn : it.nameKo;
-        return esc(nm) + ' × ' + it.qty;
-      }).join(', ');
+        return '<div class="citem"><span>' + esc(nm) + '</span><span>× ' + it.qty + '</span></div>';
+      }).join('');
       return '<div class="cust-block">' +
         '<div class="cust-head">' + esc(o.createdAt || '') + '<span class="ctotal">' + money(o.total) + '</span></div>' +
         '<div class="cdate">' + esc(o.no) + ' · ' + esc(fulfillTextOf(o)) + ' · ' + (o.prepDone ? esc(t('prepDone')) : esc(t('custStatusReceived'))) + '</div>' +
-        '<div class="cust-order"><div class="cdate">' + items + '</div></div>' +
+        '<div class="cust-order"><div class="citems">' + items + '</div></div>' +
       '</div>';
     }).join('');
   });
@@ -5344,15 +5344,15 @@ function renderAdminCarts(){
   return list.map(function(c){
     var items = c.items.map(function(it){
       var nm = lang === 'en' ? it.nameEn : it.nameKo;
-      return esc(nm) + ' × ' + it.qty;
-    }).join(', ');
+      return '<div class="citem"><span>' + esc(nm) + '</span><span>× ' + it.qty + '</span></div>';
+    }).join('');
     var who = c.name ? esc(c.name) + (c.phone ? '<span class="cphone">' + esc(c.phone) + '</span>' : '')
                      : (c.phone ? esc(c.phone) : esc(t('cartsAnon')));
     var when = c.updatedAt ? new Date(c.updatedAt).toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR') : '';
     return '<div class="cust-block">' +
       '<div class="cust-head">' + who + '<span class="ctotal">' + money(c.total) + '</span></div>' +
       '<div class="cdate">' + esc(when) + '</div>' +
-      '<div class="cust-order"><div class="cdate">' + items + '</div></div>' +
+      '<div class="cust-order"><div class="citems">' + items + '</div></div>' +
     '</div>';
   }).join('');
 }
