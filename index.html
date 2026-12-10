@@ -733,7 +733,6 @@
   <section id="viewStory" class="hidden">
     <h2 class="page-title" data-i18n="storyTitle">한스푼 이야기</h2>
     <p class="page-sub" data-i18n="storySub">한스푼의 소소한 이야기를 모아 두었습니다.</p>
-    <button type="button" class="btn-primary hidden" id="storyComposeBtn" style="width:100%;margin-bottom:14px" onclick="showView('admin');showAdminTab('story')" data-i18n="storyWriteBtn">이야기 올리기</button>
     <div id="storyList"></div>
     <div class="btn-row">
       <button type="button" class="btn-secondary" onclick="showView('cover')" data-i18n="backToStart">처음으로</button>
@@ -996,7 +995,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1910</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1915</div>
   </footer>
 </main>
 
@@ -4854,8 +4853,6 @@ function storyShareRow(){
     '<button type="button" style="' + st + '" onclick="storyCopyLink(this)">' + esc(t('shareCopy')) + '</button></div>';
 }
 function renderStory(){
-  var cb = document.getElementById('storyComposeBtn');
-  if(cb) cb.classList.toggle('hidden', !(typeof hsHasSession === 'function' && hsHasSession()));
   var box = document.getElementById('storyList'); if(!box) return;
   if(!storyPosts.length){ box.innerHTML = '<p class="page-sub">' + esc(t('storyEmpty')) + '</p>'; return; }
   var list = storyPosts.slice().sort(function(a,b){ var pa = a.pinned ? 1 : 0, pb = b.pinned ? 1 : 0; if(pa !== pb) return pb - pa; return (b.ts || 0) - (a.ts || 0); });
