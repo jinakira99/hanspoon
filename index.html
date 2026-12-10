@@ -1029,7 +1029,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-1024</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-1033</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -3146,6 +3146,19 @@ function hsStoryTsSet(v){ try{ localStorage.setItem('hanspoon_story_ts', '' + v)
 function saveStory(){ saveJSON(LS_STORY, storyPosts); }
 
 /* ---------- 손님 조리법 화면 ---------- */
+function recipePhotoSrc(r){
+  if(!r || !r.menuId) return '';
+  var m = (typeof menuById === 'function') ? menuById(r.menuId) : null;
+  return m ? photoSrc(m) : '';
+}
+function recipeThumbHtml(r){
+  var s = recipePhotoSrc(r);
+  return s ? '<img src="' + s + '" alt="" style="width:46px;height:46px;object-fit:cover;border-radius:10px;margin-right:10px;flex:none">' : '';
+}
+function recipePhotoTag(r){
+  var s = recipePhotoSrc(r);
+  return s ? '<img src="' + s + '" alt="" style="width:100%;border-radius:12px;margin:0 0 12px;display:block">' : '';
+}
 function renderRecipes(){
   var box = document.getElementById('recipesBody');
   if(!box) return;
@@ -3154,7 +3167,7 @@ function renderRecipes(){
   if(open){
     box.innerHTML =
       '<button type="button" class="btn-secondary" style="min-height:44px;padding:10px 18px" onclick="closeRecipe()">← ' + esc(t('recipesBackList')) + '</button>' +
-      '<h3 class="card-title" style="margin-top:16px">' + esc(hsTrText(open.title, '')) + '</h3>' +
+      '<h3 class="card-title" style="margin-top:16px">' + esc(hsTrText(open.title, '')) + '</h3>' + recipePhotoTag(open) +
       '<div class="card"><div class="recipe-body">' + esc(hsTrBlock(open.body)) + '</div></div>';
     return;
   }
@@ -3178,7 +3191,7 @@ function renderRecipeList(){
   }
   box.innerHTML = list.map(function(r){
     return '<button type="button" class="recipe-row" onclick="openRecipe(\'' + r.id + '\')">' +
-      '<span class="rt">' + esc(hsTrText(r.title, '')) + '</span><span class="chev">›</span></button>';
+      recipeThumbHtml(r) + '<span class="rt">' + esc(hsTrText(r.title, '')) + '</span><span class="chev">›</span></button>';
   }).join('');
 }
 function recipeSearchInput(v){
