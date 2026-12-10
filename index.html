@@ -1030,7 +1030,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1048</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1058</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4192,7 +4192,7 @@ function menuListHTML(){
   if(q && !list.length) html += '<div class="empty-note">' + esc(t('menuNoMatch')) + '</div>';
   html += list.map(function(m){
     var hasIng = Array.isArray(m.ingredients) && m.ingredients.length > 0;
-    return '<div class="menu-admin-row' + (m.visible ? ' wk' : ' off') + '">' +
+    return '<div class="menu-admin-row' + (m.visible ? ' wk' : ' off') + '" data-mid="' + m.id + '">' +
       '<div class="mrow-top">' +
       adminThumbHTML(m) +
       '<div class="mrow-info"><div class="mn">' + esc(itemName(m)) + '</div>' +
@@ -4315,8 +4315,10 @@ function openEditor(id){
   if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function cancelEditor(){
+  var focusId = editingId;
   editingId = null; editDraft = null; photoLocalPreview = null; window.__edSaving = false;
   renderAdmin(); showAdminTab('menu');
+  if(focusId && focusId !== 'new'){ var row = document.querySelector('.menu-admin-row[data-mid="' + focusId + '"]'); if(row) row.scrollIntoView({block:'start'}); }
 }
 function saveEditor(){
   var d = editDraft; if(!d) return;
@@ -4357,10 +4359,12 @@ function saveEditorCommit(data){
     var m = menuById(editingId); if(!m) return;
     Object.keys(data).forEach(function(k){ m[k] = data[k]; });
   }
+  var focusId = (editingId === 'new') ? data.id : editingId;
   editingId = null; editDraft = null; photoLocalPreview = null; window.__edSaving = false;
   saveJSON(LS_MENU, menu);
   renderAdmin(); showAdminTab('menu');
   renderMenu(); renderCart(); renderSummary();
+  if(focusId){ var row = document.querySelector('.menu-admin-row[data-mid="' + focusId + '"]'); if(row) row.scrollIntoView({block:'start'}); }
 }
 function deleteMenu(id){
   if(!confirm(t('deleteMenuConfirm'))) return;
