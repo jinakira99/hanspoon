@@ -1029,7 +1029,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0828</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0935</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -5092,7 +5092,7 @@ function storyDetailHtml(p){
     '<div style="white-space:pre-wrap;line-height:1.65;font-size:15px">' + storyTextHtml(p) + '</div>' + extras +
     storyShareRow() + storyActionsHtml(p) + storyAdminRowHtml(p) +
     '<div class="sf-cmts" id="storyComments"><div style="font-weight:800;margin-bottom:10px">' + esc(t('storyComments')) + ' ' + ((storyCommentMap[p.id] || []).length) + '</div>' +
-    storyCommentsHtml(p) + storyCommentFormHtml(p) + '</div></div>';
+    storyCommentsHtml(p) + storyCommentFormHtml(p) + '</div></div>' + '<button type="button" class="sf-back" style="margin-top:14px" onclick="storyClosePost()">‹ ' + esc(t('storyBack')) + '</button>';
 }
 function renderStory(){
   var wrap = document.getElementById('storyComposeWrap');
@@ -5137,9 +5137,11 @@ function storyOpenPost(id, toComments){
   }
 }
 function storyClosePost(){
-  if(window.__hsStoryPushed){ history.back(); return; }
   storyOpenId = null;
+  window.__hsStoryPushed = false;
+  try{ history.replaceState({hsView:'story'}, '', '#story'); }catch(e){}
   renderStory();
+  try{ window.scrollTo({top:0}); }catch(e){}
 }
 function storyFetchPhoto(p){
   if(!p || !p.photo || storyPhotoCache[p.id]) return;
