@@ -1029,8 +1029,8 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-1033</div>
-    <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-1038</div>
+    <div style="margin-top:10px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="display:inline-block;padding:9px 20px;border:1.5px solid #d8d2c4;border-radius:999px;color:#8a8378;font-size:13px;font-weight:700;text-decoration:none;background:#fff" data-i18n="admin">관리자 모드</a></div>
   </footer>
 </main>
 
@@ -2465,7 +2465,7 @@ var PICKUP_SLOTS = ['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:
 /* ================= 다국어 문자열 ================= */
 var STR = {
 ko:{
-  admin:'관리자', back:'뒤로',
+  admin:'관리자 모드', back:'뒤로',
   coverTagline:'Naperville 지역 한인분들을 위한 로컬 케이터링',
   heroCaps:'KOREAN FOOD CATERING · SINCE 2023', heroHeadline:'전직 영양사가 만드는 진짜 한국 음식', heroTitleLabel:'대문 제목 글씨', heroTitleHint:'눌러서 팝업에서 편집하세요. 비워 두면 기본 제목이 표시됩니다.', heroPopHint:'엔터로 줄을 나눌 수 있습니다. 대문에도 나눈 대로 표시됩니다.', heroPopCancel:'취소', heroTitleSave:'제목 저장',
   weekMenuTitle:'이번 주 메뉴', seeAllBtn:'전체 보기',
@@ -2574,7 +2574,7 @@ ko:{
   shopNoIng:'주문은 있지만 재료가 등록된 메뉴가 없습니다. 메뉴 관리에서 메뉴별 재료를 입력해 주세요.'
 },
 en:{
-  admin:'Admin', back:'Back',
+  admin:'Admin mode', back:'Back',
   coverTagline:'Local Korean catering for the Naperville community',
   heroCaps:'KOREAN FOOD CATERING · SINCE 2023', heroHeadline:'Real Korean food, made by a former nutritionist', heroTitleLabel:'Cover headline', heroTitleHint:'Tap to edit in a popup. Leave empty to show the default headline.', heroPopHint:'Press Enter to start a new line. The cover shows it the same way.', heroPopCancel:'Cancel', heroTitleSave:'Save headline',
   weekMenuTitle:"This week's menu", seeAllBtn:'See all',
@@ -3117,7 +3117,9 @@ function normalizeRecipes(list){
     if(!r || typeof r !== 'object' || !r.id) return;
     out.push({id:String(r.id),
       title:(typeof r.title === 'string' ? r.title : ''),
-      body:(typeof r.body === 'string' ? r.body : '')});
+      body:(typeof r.body === 'string' ? r.body : ''),
+      menuId:(typeof r.menuId === 'string' ? r.menuId : ''),
+      photo:(typeof r.photo === 'string' ? r.photo : '')});
   });
   return out;
 }
@@ -3146,10 +3148,29 @@ function hsStoryTsSet(v){ try{ localStorage.setItem('hanspoon_story_ts', '' + v)
 function saveStory(){ saveJSON(LS_STORY, storyPosts); }
 
 /* ---------- 손님 조리법 화면 ---------- */
+var __recipePhotoLoading = {};
+function recipeFetchPhoto(did){
+  if(__recipePhotoLoading[did]) return;
+  __recipePhotoLoading[did] = true;
+  fetch(fsPhotoDocUrl(did)).then(function(res){ return res.ok ? res.json() : null; })
+    .then(function(doc){
+      var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
+      if(v){ fsPhotoCache[did] = v; if(typeof view !== 'undefined' && view === 'recipes') renderRecipes(); }
+    }).catch(function(){});
+}
 function recipePhotoSrc(r){
-  if(!r || !r.menuId) return '';
-  var m = (typeof menuById === 'function') ? menuById(r.menuId) : null;
-  return m ? photoSrc(m) : '';
+  if(!r) return '';
+  if(r.menuId){
+    var m = (typeof menuById === 'function') ? menuById(r.menuId) : null;
+    var ms = m ? photoSrc(m) : '';
+    if(ms) return ms;
+  }
+  if(r.photo && typeof r.photo === 'string' && r.photo.indexOf('fs:') === 0){
+    var did = r.photo.slice(3);
+    if(fsPhotoCache[did]) return fsPhotoCache[did];
+    recipeFetchPhoto(did);
+  }
+  return '';
 }
 function recipeThumbHtml(r){
   var s = recipePhotoSrc(r);
@@ -7953,15 +7974,14 @@ function deleteMenu(id){
 function hsAdminLinkSync(){
   var l = document.getElementById('adminLink'); if(!l) return;
   var on = false; try{ on = hsHasSession(); }catch(e){}
-  l.textContent = on ? t('adminLogout') : t('adminLogin');
+  l.textContent = (typeof view !== 'undefined' && view === 'admin') ? t('backToShop') : t('admin');
 }
 (function(){
   var link = document.getElementById('adminLink');
   if(link){
     link.onclick = function(){
       var on = false; try{ on = hsHasSession(); }catch(e){}
-      if(on){ adminLogout(); hsAdminLinkSync(); }
-      else { toggleAdmin(); }
+      toggleAdmin(); hsAdminLinkSync();
       return false;
     };
   }
