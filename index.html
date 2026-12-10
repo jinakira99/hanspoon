@@ -1015,7 +1015,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0625</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0628</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -2535,7 +2535,7 @@ ko:{
   deleteRecipeConfirm:'이 밀키트 조리법을 삭제할까요?', errRecipeTitle:'메뉴 이름을 입력해 주세요.',
   editorTitleNew:'새 메뉴 추가', editorTitleEdit:'메뉴 편집',
   fNameKo:'이름 (한국어)', fNameEn:'이름 (영문 로마자)', fPrice:'최종 판매가 ($)', finalPriceHint:'손님 화면에 표시되는 가격입니다. 아래 자동 계산 판매가는 참고용입니다.',
-  fDescKo:'설명 (한국어)', fDescEn:'설명 (영문)', fPhoto:'사진 URL',
+  fDescKo:'설명 (한국어)', fDescEn:'설명 (영문)', fAutoTr:'영어 이름·설명은 저장할 때 자동으로 번역됩니다', fPhoto:'사진 URL',
   fKit:'밀키트 (조리전)', fVisible:'주문 화면에 보이기', fServings:'1개당 인분 수',
   fRecipe:'조리법', fCautions:'주의할 점', fNotes:'메모', fCostTotal:'총원가 ($)', fCostRatio:'원가율',
   badgeUnused:'사용 안 함', badgeBase:'베이스',
@@ -2644,7 +2644,7 @@ en:{
   deleteRecipeConfirm:'Delete this meal-kit recipe?', errRecipeTitle:'Please enter a dish name.',
   editorTitleNew:'Add Menu', editorTitleEdit:'Edit Menu',
   fNameKo:'Name (Korean)', fNameEn:'Name (English)', fPrice:'Final price ($)', finalPriceHint:'This is the price customers see. The auto-calculated price below is a reference only.',
-  fDescKo:'Description (Korean)', fDescEn:'Description (English)', fPhoto:'Photo URL',
+  fDescKo:'Description (Korean)', fDescEn:'Description (English)', fAutoTr:'The English name and description are translated automatically when you save', fPhoto:'Photo URL',
   fKit:'Meal kit', fVisible:'Visible on order screen', fServings:'Servings per item',
   fRecipe:'Recipe', fCautions:'Cautions', fNotes:'Notes', fCostTotal:'Total cost ($)', fCostRatio:'Cost ratio',
   badgeUnused:'Not used', badgeBase:'Base',
@@ -4200,10 +4200,9 @@ function editorHTML(){
   return '<div class="editor-card">' +
     '<div class="editor-title">' + esc(editingId === 'new' ? t('editorTitleNew') : t('editorTitleEdit')) + '</div>' +
     edField(t('fNameKo'), '<input type="text" value="' + esc(d.nameKo) + '" oninput="draftSet(\'nameKo\',this.value)">') +
-    edField(t('fNameEn'), '<input type="text" value="' + esc(d.nameEn) + '" oninput="draftSet(\'nameEn\',this.value)">') +
+    '<p class="hint" style="margin:2px 0 8px">' + esc(t('fAutoTr')) + '</p>' +
     costLineHTML(d) +
     edField(t('fDescKo'), '<input type="text" value="' + esc(d.descKo) + '" oninput="draftSet(\'descKo\',this.value)">') +
-    edField(t('fDescEn'), '<input type="text" value="' + esc(d.descEn) + '" oninput="draftSet(\'descEn\',this.value)">') +
     edField(t('fPhoto'), '<input type="text" id="edPhotoInput" value="' + esc(d.photo) + '" oninput="draftSet(\'photo\',this.value); refreshPhotoPreview()">' +
       '<img id="edPhotoPreview" class="ed-photo-preview' + (photoSrc(d) ? '' : ' hidden') + '" data-hsphoto="' + esc(d.id || '') + '" src="' + esc(photoSrc(d)) + '" alt="">' +
       '<input type="file" class="photo-file" accept="image/*" onchange="onPhotoFile(this)">' +
@@ -4266,11 +4265,12 @@ function openEditor(id){
   if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function cancelEditor(){
-  editingId = null; editDraft = null; photoLocalPreview = null;
+  editingId = null; editDraft = null; photoLocalPreview = null; window.__edSaving = false;
   renderAdmin(); showAdminTab('menu');
 }
 function saveEditor(){
   var d = editDraft; if(!d) return;
+  if(window.__edSaving) return; window.__edSaving = true;
   var nameKo = (d.nameKo || '').trim(), nameEn = (d.nameEn || '').trim();
   if(!nameKo && !nameEn){ alert(t('errMenuName')); return; }
   if(!nameKo) nameKo = nameEn;
@@ -4296,15 +4296,29 @@ function saveEditor(){
     variant_group:(d.variant_group === undefined ? null : d.variant_group),
     kind:d.kind || 'menu'
   };
+  var oldItem = editingId === 'new' ? null : menuById(editingId);
+  var needNameTr = !oldItem || oldItem.nameKo !== nameKo || !(oldItem.nameEn || '').trim();
+  var needDescTr = !oldItem || (oldItem.descKo || '') !== data.descKo || !(oldItem.descEn || '').trim();
+  if(needNameTr || needDescTr){
+    var jobs = [];
+    if(needNameTr) jobs.push(hsTranslateKoEn(nameKo).then(function(v){ if(v) data.nameEn = v; }));
+    if(needDescTr && data.descKo) jobs.push(hsTranslateKoEn(data.descKo).then(function(v){ if(v) data.descEn = v; }));
+    if(needDescTr && !data.descKo) data.descEn = '';
+    Promise.all(jobs).then(function(){ saveEditorCommit(data); });
+    return;
+  }
+  saveEditorCommit(data);
+}
+function saveEditorCommit(data){
   if(editingId === 'new'){
-    data.id = d.id || ('u' + Date.now().toString(36) + Math.floor(Math.random() * 1000));
+    data.id = (editDraft && editDraft.id) || ('u' + Date.now().toString(36) + Math.floor(Math.random() * 1000));
     data.visible = true; /* 새 메뉴 기본값 — 이후 표시는 목록 체크박스로만 바꾼다 */
     menu.push(data);
   } else {
     var m = menuById(editingId); if(!m) return;
     Object.keys(data).forEach(function(k){ m[k] = data[k]; });
   }
-  editingId = null; editDraft = null; photoLocalPreview = null;
+  editingId = null; editDraft = null; photoLocalPreview = null; window.__edSaving = false;
   saveJSON(LS_MENU, menu);
   renderAdmin(); showAdminTab('menu');
   renderMenu(); renderCart(); renderSummary();
