@@ -1029,7 +1029,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0653</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0703</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -7791,26 +7791,14 @@ function saveHeroTitlePop(){
 </script>
 <script>
 
-// ===== HEROFIT: shrink the cover headline until it fits inside the photo =====
+// ===== HEROFIT: headline keeps its CSS size; the block is bottom-anchored
+// inside the photo and simply grows upward as lines are added. =====
 function fitHeroHead(){
   var el = document.getElementById('coverHeroHead'); if(!el) return;
-  var hero = el.closest ? el.closest('.cover-hero') : null;
-  var block = el.parentElement;
-  if(!hero || !block) return;
   el.style.fontSize = '';
-  var size = parseFloat(window.getComputedStyle(el).fontSize) || 23;
-  var min = 12, guard = 0;
-  var maxH = hero.clientHeight - 24;
-  while(block.offsetHeight > maxH && size > min && guard < 40){
-    size -= 1;
-    el.style.fontSize = size + 'px';
-    guard++;
-  }
 }
 var _hsPrevApplyHeroTitle = applyHeroTitle;
 applyHeroTitle = function(){ _hsPrevApplyHeroTitle(); fitHeroHead(); };
-window.addEventListener('resize', function(){ clearTimeout(window.__heroFitT); window.__heroFitT = setTimeout(fitHeroHead, 120); });
-window.addEventListener('load', function(){ setTimeout(fitHeroHead, 60); });
 
 </script>
 </body>
