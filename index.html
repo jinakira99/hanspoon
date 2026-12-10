@@ -1029,7 +1029,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0809</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0828</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -8116,6 +8116,22 @@ function storyDelete(id){
     if(typeof renderAdminStory === 'function') renderAdminStory();
   });
 }
+
+</script>
+<script>
+
+/* ===== FIX1210E: 확인바 실행 후 주소 동기화 + 로그아웃 시 이야기 재렌더 ===== */
+(function(){
+  var __hsca = hsConfirmAsk;
+  hsConfirmAsk = function(msg, fn){
+    __hsca(msg, function(){ fn(); setTimeout(function(){ try{ hsSyncUrl(); }catch(e){} }, 80); });
+  };
+  var __lo = adminLogout;
+  adminLogout = function(){
+    __lo();
+    try{ if(view === 'story' && typeof renderStory === 'function') renderStory(); }catch(e){}
+  };
+})();
 
 </script>
 </body>
