@@ -995,7 +995,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1805</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1812</div>
   </footer>
 </main>
 
@@ -4357,7 +4357,7 @@ function cloudFetchDoc(){
     return r.json().then(function(doc){
       var f = (doc && doc.fields) || {};
       var out = {};
-      ['menus','orders','settings','recipes','sms_requests','sms_contacts','sms_inbox'].forEach(function(k){
+      ['menus','orders','settings','recipes','sms_requests','sms_contacts','sms_inbox','story'].forEach(function(k){
         if(f[k] && typeof f[k].stringValue === 'string') out[k] = f[k].stringValue;
       });
       return {ok:true, authError:false, fields:out};
