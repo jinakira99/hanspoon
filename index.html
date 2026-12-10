@@ -1042,7 +1042,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1154</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1221</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3270,7 +3270,7 @@ var recipeDraft = null;
 function renderAdminRecipes(){
   var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('recipeAdminSub')) + '</p>' +
     '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="openRecipeEditor(\'new\')">' + esc(t('addRecipeBtn')) + '</button>';
-  if(recipeEditingId !== null && recipeDraft) html += recipeEditorHTML();
+  if(recipeEditingId === 'new' && recipeDraft) html += recipeEditorHTML();
   html += '<div class="field" style="margin-top:14px"><input type="text" id="recipeAdminSearch" placeholder="' + esc(t('recipeSearchPh')) + '" value="' + esc(recipeAdminQuery) + '" oninput="recipeAdminSearchInput(this.value)"></div>' +
     '<div id="recipeAdminListBox">' + recipeAdminListHTML() + '</div>';
   return html;
@@ -3297,13 +3297,15 @@ function recipeAdminListHTML(){
   if(q) html += '<div class="page-sub" style="margin:12px 0 2px">' + esc(t('menuSearchCount').replace('{n}', list.length)) + '</div>';
   if(q && !list.length) html += '<div class="empty-note">' + esc(t('recipesNoMatch')) + '</div>';
   html += list.map(function(r){
-    return '<div class="menu-admin-row">' +
+    var row = '<div class="menu-admin-row" data-rid="' + r.id + '">' +
       recipeThumbHtml(r) + '<div class="mrow-info"><div class="mn">' + esc(r.title) + '</div></div>' +
       '<div class="mrow-btns">' +
         '<button type="button" class="mini-btn" onclick="openRecipeEditor(\'' + r.id + '\')">' + esc(t('editBtn')) + '</button>' +
         '<button type="button" class="mini-btn danger" onclick="deleteRecipe(\'' + r.id + '\')">' + esc(t('deleteBtn')) + '</button>' +
       '</div>' +
     '</div>';
+    if(recipeEditingId === r.id && recipeDraft) row += recipeEditorHTML();
+    return row;
   }).join('');
   return html;
 }
@@ -3330,12 +3332,18 @@ function openRecipeEditor(id){
     recipeDraft = JSON.parse(JSON.stringify(r));
   }
   renderAdmin(); showAdminTab('recipes');
-  var el = document.querySelector('.editor-card');
-  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+
+}
+function recipeScrollToRow(id){
+  if(!id || id === 'new') return;
+  var el = document.querySelector('[data-rid="' + id + '"]');
+  if(el) el.scrollIntoView({block:'nearest'});
 }
 function cancelRecipeEditor(){
+  var id = recipeEditingId;
   recipeEditingId = null; recipeDraft = null;
   renderAdmin(); showAdminTab('recipes');
+  recipeScrollToRow(id);
 }
 function saveRecipeEditor(){
   var d = recipeDraft; if(!d) return;
@@ -3347,9 +3355,11 @@ function saveRecipeEditor(){
     var r = recipeById(recipeEditingId); if(!r) return;
     r.title = title; r.body = (d.body || '');
   }
+  var savedId = (recipeEditingId === 'new' && recipes.length) ? recipes[recipes.length - 1].id : recipeEditingId;
   recipeEditingId = null; recipeDraft = null;
   saveRecipes();
   renderAdmin(); showAdminTab('recipes');
+  recipeScrollToRow(savedId);
   renderRecipes();
 }
 function deleteRecipe(id){
