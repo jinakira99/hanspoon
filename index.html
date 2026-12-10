@@ -623,7 +623,7 @@
     .co-side .btn-primary{font-size:18px;min-height:60px}
     #cartFooter .subtotal-row{font-size:19px}
     #cartFooter .btn-primary{font-size:17px}
-    #viewAdmin{display:grid;grid-template-columns:600px 1fr;gap:6px 28px;align-items:start}
+    #viewAdmin{position:relative;display:grid;grid-template-columns:var(--hs-admin-split,600px) 1fr;gap:6px 28px;align-items:start}#adminSplitBar{position:absolute;top:0;bottom:0;width:16px;margin-left:-8px;cursor:ew-resize;z-index:40;touch-action:none;background:linear-gradient(to right,transparent 7px,#d9cfbe 7px,#d9cfbe 9px,transparent 9px)}#adminSplitBar:hover,#adminSplitBar:active{background:linear-gradient(to right,transparent 7px,#E8590C 7px,#E8590C 9px,transparent 9px)}#viewAdmin .menu-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
     #viewAdmin>*{grid-column:2}
     #viewAdmin>h2{grid-column:1/-1}
     #viewAdmin>#adminLogin{grid-column:1/-1}
@@ -920,6 +920,7 @@
     <div id="adminLogin" class="hidden"></div>
 
     <div id="adminWindow"></div>
+    <div id="adminSplitBar" title="드래그해서 너비 조절"></div>
 
     <h3 class="card-title" data-i18n="tabsTitle">관리 메뉴</h3>
     <div class="card admin-tabs-card">
@@ -1042,7 +1043,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1221</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1232</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3204,6 +3205,10 @@ function recipeCardThumbHtml(r){
   var s = recipePhotoSrc(r);
   return s ? '<img src="' + s + '" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none">' : '<div style="width:96px;height:96px;border-radius:12px;background:var(--cream-soft);flex:none"></div>';
 }
+function recipeTileThumbHtml(r){
+  var s = recipePhotoSrc(r);
+  return s ? '<img class="mrow-thumb" src="' + s + '" alt="">' : '<div class="mrow-nophoto">사진 없음</div>';
+}
 function recipeThumbHtml(r){
   var s = recipePhotoSrc(r);
   return s ? '<img src="' + s + '" alt="" style="width:46px;height:46px;object-fit:cover;border-radius:10px;margin-right:10px;flex:none">' : '';
@@ -3296,45 +3301,53 @@ function recipeAdminListHTML(){
   var list = sortedRecipes().filter(function(r){ return recipeMatchesQuery(r, q); });
   if(q) html += '<div class="page-sub" style="margin:12px 0 2px">' + esc(t('menuSearchCount').replace('{n}', list.length)) + '</div>';
   if(q && !list.length) html += '<div class="empty-note">' + esc(t('recipesNoMatch')) + '</div>';
-  html += list.map(function(r){
-    var row = '<div class="menu-admin-row" data-rid="' + r.id + '">' +
-      recipeThumbHtml(r) + '<div class="mrow-info"><div class="mn">' + esc(r.title) + '</div></div>' +
-      '<div class="mrow-btns">' +
-        '<button type="button" class="mini-btn" onclick="openRecipeEditor(\'' + r.id + '\')">' + esc(t('editBtn')) + '</button>' +
-        '<button type="button" class="mini-btn danger" onclick="deleteRecipe(\'' + r.id + '\')">' + esc(t('deleteBtn')) + '</button>' +
-      '</div>' +
-    '</div>';
-    if(recipeEditingId === r.id && recipeDraft) row += recipeEditorHTML();
-    return row;
-  }).join('');
+  html += '<div class="menu-grid">' + list.map(function(r){
+    var tile = '<div class="menu-tile" data-rid="' + r.id + '" onclick="openRecipeEditor(\'' + r.id + '\')">' +
+      recipeTileThumbHtml(r) + '<div class="mtile-name">' + esc(r.title) + '</div></div>';
+    if(recipeEditingId === r.id && recipeDraft) tile += '<div class="mtile-editor">' + recipeEditorHTML() + '</div>';
+    return tile;
+  }).join('') + '</div>';
   return html;
 }
-function recipeMenuOptions(){
-  var cur = recipeDraft ? (recipeDraft.menuId || '') : '';
-  var opts = '<option value="">— 연동할 메뉴를 선택하세요 —</option>';
-  opts += adminSortedMenus().map(function(m){
-    return '<option value="' + m.id + '"' + (m.id === cur ? ' selected' : '') + '>' + esc(m.nameKo) + '</option>';
+function recipeMenuPickedHtml(){
+  if(recipeDraft && recipeDraft.menuId){
+    var m = menuById(recipeDraft.menuId);
+    if(m) return '<div class="page-sub" style="margin-top:6px">연동된 메뉴: <b>' + esc(m.nameKo) + '</b></div>';
+  }
+  return '<div class="page-sub" style="margin-top:6px">아직 연동된 메뉴가 없습니다. 위 칸에 메뉴 이름을 쳐서 골라 주세요.</div>';
+}
+function recipeMenuSearch(q){
+  var box = document.getElementById('rcMenuResults'); if(!box) return;
+  q = (q || '').replace(/\s/g, '');
+  if(!q){ box.innerHTML = ''; return; }
+  var hits = adminSortedMenus().filter(function(m){ return (m.nameKo || '').replace(/\s/g, '').indexOf(q) >= 0; }).slice(0, 12);
+  if(!hits.length){ box.innerHTML = '<div class="page-sub" style="margin-top:6px">찾는 메뉴가 없습니다.</div>'; return; }
+  box.innerHTML = hits.map(function(m){
+    return '<button type="button" class="recipe-row" style="margin-top:6px" onclick="recipeMenuPick(\'' + m.id + '\')">' + adminThumbHTML(m) + '<span class="rt">' + esc(m.nameKo) + '</span></button>';
   }).join('');
-  return opts;
 }
 function recipeMenuPick(mid){
   if(!recipeDraft) return;
   recipeDraft.menuId = mid || '';
   if(mid){
     var m = menuById(mid);
-    if(m){ recipeDraft.title = m.nameKo; var inp = document.querySelector('.editor-card input'); if(inp) inp.value = m.nameKo; }
+    if(m){ recipeDraft.title = m.nameKo; var inp = document.querySelector('.editor-card input:not(#rcMenuSearch)'); if(inp) inp.value = m.nameKo; }
   }
+  var pk = document.getElementById('rcMenuPicked'); if(pk) pk.innerHTML = recipeMenuPickedHtml();
+  var rs = document.getElementById('rcMenuResults'); if(rs) rs.innerHTML = '';
+  var si = document.getElementById('rcMenuSearch'); if(si) si.value = '';
 }
 function recipeEditorHTML(){
   var d = recipeDraft;
   return '<div class="editor-card">' +
     '<div class="editor-title">' + esc(recipeEditingId === 'new' ? t('recipeEditorNew') : t('recipeEditorEdit')) + '</div>' +
-    edField('연동할 메뉴', '<select onchange="recipeMenuPick(this.value)">' + recipeMenuOptions() + '</select>') +
+    edField('연동할 메뉴', '<input type="text" id="rcMenuSearch" placeholder="메뉴 이름으로 찾기" autocomplete="off" oninput="recipeMenuSearch(this.value)"><div id="rcMenuResults"></div><div id="rcMenuPicked">' + recipeMenuPickedHtml() + '</div>') +
     edField(t('rcTitle'), '<input type="text" value="' + esc(d.title) + '" oninput="recipeDraftSet(\'title\',this.value)">') +
     edField(t('rcBody'), '<textarea class="ed-ta ta-big" id="rc-body" onclick="openRecipeNoteEditor()" oninput="recipeDraftSet(\'body\',this.value)">' + esc(d.body || '') + '</textarea>') +
     '<div class="editor-btns">' +
       '<button type="button" class="save" onclick="saveRecipeEditor()">' + esc(t('saveBtn')) + '</button>' +
       '<button type="button" class="cancel" onclick="cancelRecipeEditor()">' + esc(t('cancelBtn')) + '</button>' +
+      (recipeEditingId !== 'new' ? '<button type="button" class="cancel" style="color:#c0392b" onclick="deleteRecipe(\'' + recipeEditingId + '\')">' + esc(t('deleteBtn')) + '</button>' : '') +
     '</div>' +
   '</div>';
 }
@@ -3771,7 +3784,41 @@ function aggregate(){
   return rows;
 }
 function aggName(r){ return lang === 'en' ? r.nameEn : r.nameKo; }
+function hsAdminSplitApply(px){
+  var v = document.getElementById('viewAdmin'); if(!v) return;
+  window.__hsAdminSplitPx = px;
+  v.style.setProperty('--hs-admin-split', px + 'px');
+  var bar = document.getElementById('adminSplitBar');
+  if(bar) bar.style.left = (px + 14) + 'px';
+}
+function hsAdminSplitInit(){
+  var v = document.getElementById('viewAdmin'); if(!v) return;
+  var saved = parseInt(localStorage.getItem('hs_admin_split') || '', 10);
+  hsAdminSplitApply((saved >= 320 && saved <= 1400) ? saved : 600);
+  if(v.dataset.splitInit) return; v.dataset.splitInit = '1';
+  var bar = document.getElementById('adminSplitBar'); if(!bar) return;
+  bar.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    try{ bar.setPointerCapture(e.pointerId); }catch(err){}
+    var move = function(ev){
+      var r = v.getBoundingClientRect();
+      var px = Math.round(ev.clientX - r.left - 14);
+      px = Math.max(320, Math.min(px, Math.min(1400, Math.round(r.width * 0.75))));
+      hsAdminSplitApply(px);
+    };
+    var up = function(){
+      bar.removeEventListener('pointermove', move);
+      bar.removeEventListener('pointerup', up);
+      bar.removeEventListener('pointercancel', up);
+      if(window.__hsAdminSplitPx) localStorage.setItem('hs_admin_split', String(window.__hsAdminSplitPx));
+    };
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('pointerup', up);
+    bar.addEventListener('pointercancel', up);
+  });
+}
 function renderAdmin(){
+  try{ hsAdminSplitInit(); }catch(e){}
   if(!hsHasSession()){ renderAdminLogin(); return; }
   var hsSec = document.getElementById('viewAdmin');
   if(hsSec) hsSec.classList.remove('hs-locked');
