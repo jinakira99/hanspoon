@@ -551,7 +551,7 @@
   .recipe-row:active{background:var(--cream-soft)}
   .recipe-row .rt{font-weight:700;font-size:16px;color:var(--ink)}
   .recipe-row .chev{margin-left:auto;color:var(--muted);font-size:19px;flex-shrink:0}
-  .recipe-body{white-space:pre-line;font-size:15px;line-height:1.65}.recipe-expand{margin:6px 0 12px;padding:14px}@media (min-width:900px){#recipeListBox{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}#recipeListBox .recipe-expand{grid-column:1/-1}#recipeListBox .empty-note{grid-column:1/-1}}
+  .recipe-body{white-space:pre-line;font-size:15px;line-height:1.65}.recipe-expand{margin:6px 0 12px;padding:14px}@media (min-width:900px){#recipeListBox{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}#recipeListBox .recipe-expand{grid-column:1/-1}#recipeListBox .empty-note{grid-column:1/-1}#recipeListBox{grid-template-columns:repeat(2,1fr)}@media (min-width:900px){#recipeListBox{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}.recipe-tile.open{border-color:#E8590C;box-shadow:0 0 0 1.5px #E8590C inset}}
   footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:36px;padding:0 20px;line-height:1.6}
   footer a{color:var(--green);font-weight:700;text-decoration:none}
   footer a.footer-tel{text-decoration:underline;text-underline-offset:3px}
@@ -603,7 +603,7 @@
     #myOrdersBody>.cust-block{margin:0}
     #myOrdersBody>.empty-note,#myOrdersBody>.btn-row,#myOrdersBody>.hs-load{grid-column:1/-1}
     #recipesBody>button,#recipesBody>h3.card-title,#recipesBody>.card{max-width:880px;width:100%;justify-self:center}
-    #storyList{max-width:880px;margin-left:auto;margin-right:auto}
+    #storyList{max-width:880px;margin-left:auto;margin-right:auto}#viewStory .sf-brand,#storyComposeWrap{max-width:880px;margin-left:auto;margin-right:auto}
     #viewCheckout{display:grid;grid-template-columns:1fr 470px;gap:6px 28px;align-items:start}
     #viewCheckout>*{grid-column:1}
     #viewCheckout>h2,#viewCheckout>p{grid-column:1/-1}
@@ -623,7 +623,7 @@
     .co-side .btn-primary{font-size:18px;min-height:60px}
     #cartFooter .subtotal-row{font-size:19px}
     #cartFooter .btn-primary{font-size:17px}
-    #viewAdmin{position:relative;display:grid;grid-template-columns:var(--hs-admin-split,600px) 1fr;gap:6px 28px;align-items:start}#adminSplitBar{position:absolute;top:0;bottom:0;width:16px;margin-left:-8px;cursor:ew-resize;z-index:40;touch-action:none;background:linear-gradient(to right,transparent 7px,#d9cfbe 7px,#d9cfbe 9px,transparent 9px)}#adminSplitBar:hover,#adminSplitBar:active{background:linear-gradient(to right,transparent 7px,#E8590C 7px,#E8590C 9px,transparent 9px)}#viewAdmin .menu-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+    #viewAdmin{position:relative;display:grid;grid-template-columns:var(--hs-admin-split,600px) 1fr;gap:6px 28px;align-items:start}#adminSplitBar{position:absolute;top:0;bottom:0;width:20px;margin-left:-10px;cursor:ew-resize;z-index:40;touch-action:none;background:linear-gradient(to right,transparent 9px,#e8b98a 9px,#e8b98a 11px,transparent 11px)}#adminSplitBar::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:64px;border-radius:4px;background:#E8590C;opacity:.65;box-shadow:0 1px 4px rgba(0,0,0,.25)}#adminSplitBar:hover::after,#adminSplitBar:active::after{opacity:1}#viewAdmin .menu-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
     #viewAdmin>*{grid-column:2}
     #viewAdmin>h2{grid-column:1/-1}
     #viewAdmin>#adminLogin{grid-column:1/-1}
@@ -1043,7 +1043,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1232</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1248</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3132,6 +3132,8 @@ function normalizeRecipes(list){
       title:(typeof r.title === 'string' ? r.title : ''),
       body:(typeof r.body === 'string' ? r.body : ''),
       menuId:(typeof r.menuId === 'string' ? r.menuId : ''),
+      titleEn:(typeof r.titleEn === 'string' ? r.titleEn : ''),
+      bodyEn:(typeof r.bodyEn === 'string' ? r.bodyEn : ''),
       photo:(typeof r.photo === 'string' ? r.photo : '')});
   });
   return out;
@@ -3170,6 +3172,14 @@ function recipeFetchPhoto(did){
       var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
       if(v){ fsPhotoCache[did] = v; if(typeof view !== 'undefined' && view === 'recipes') renderRecipes(); else if(typeof view !== 'undefined' && view === 'admin'){ var rab = document.getElementById('recipeAdminListBox'); if(rab) rab.innerHTML = recipeAdminListHTML(); } }
     }).catch(function(){});
+}
+function recipeTitleShow(r){
+  if(typeof lang !== 'undefined' && lang === 'en' && r && r.titleEn) return r.titleEn;
+  return hsTrText(recipeDisplayTitle(r), '');
+}
+function recipeBodyShow(r){
+  if(typeof lang !== 'undefined' && lang === 'en' && r && r.bodyEn) return r.bodyEn;
+  return hsTrBlock(recipeBodyDisplay(r));
 }
 function recipeDisplayTitle(r){
   if(r && r.menuId && typeof menuById === 'function'){ var m = menuById(r.menuId); if(m && m.nameKo) return m.nameKo; }
@@ -3241,10 +3251,10 @@ function renderRecipeList(){
     return;
   }
   box.innerHTML = list.map(function(r){
-    var row = '<button type="button" class="recipe-row" onclick="openRecipe(\'' + r.id + '\')">' +
-      recipeCardThumbHtml(r) + '<span class="rt">' + esc(hsTrText(recipeDisplayTitle(r), '')) + '</span><span class="chev">' + (recipeOpenId === r.id ? '⌃' : '›') + '</span></button>';
+    var row = '<div class="menu-tile recipe-tile' + (recipeOpenId === r.id ? ' open' : '') + '" onclick="openRecipe(\'' + r.id + '\')">' +
+      recipeTileThumbHtml(r) + '<div class="mtile-name">' + esc(recipeTitleShow(r)) + '</div></div>';
     if(recipeOpenId === r.id){
-      row += '<div class="card recipe-expand"><div style="display:flex;gap:14px;align-items:flex-start"><div class="recipe-body" style="flex:1;min-width:0">' + esc(hsTrBlock(recipeBodyDisplay(r))) + '</div>' + recipePhotoTag(r) + '</div></div>';
+      row += '<div class="card recipe-expand"><div style="display:flex;gap:14px;align-items:flex-start"><div class="recipe-body" style="flex:1;min-width:0">' + esc(recipeBodyShow(r)) + '</div>' + recipePhotoTag(r) + '</div></div>';
     }
     return row;
   }).join('');
@@ -3384,6 +3394,7 @@ function saveRecipeEditor(){
     recipes.push({id:'r' + Date.now().toString(36) + Math.floor(Math.random() * 1000), title:title, body:(d.body || ''), menuId:(d.menuId || '')});
   } else {
     var r = recipeById(recipeEditingId); if(!r) return;
+    if(r.title !== title || r.body !== (d.body || '')){ delete r.titleEn; delete r.bodyEn; }
     r.title = title; r.body = (d.body || ''); r.menuId = d.menuId || '';
   }
   var savedId = (recipeEditingId === 'new' && recipes.length) ? recipes[recipes.length - 1].id : recipeEditingId;
@@ -3786,10 +3797,12 @@ function aggregate(){
 function aggName(r){ return lang === 'en' ? r.nameEn : r.nameKo; }
 function hsAdminSplitApply(px){
   var v = document.getElementById('viewAdmin'); if(!v) return;
+  var _w = v.getBoundingClientRect().width;
+  if(_w > 0){ var _mx = Math.floor(_w * 0.62); if(px > _mx) px = _mx; if(px < 320) px = 320; }
   window.__hsAdminSplitPx = px;
   v.style.setProperty('--hs-admin-split', px + 'px');
   var bar = document.getElementById('adminSplitBar');
-  if(bar) bar.style.left = (px + 14) + 'px';
+  if(bar){ var _aw = document.getElementById('adminWindow'); var _vr = v.getBoundingClientRect(); if(_aw && _vr.width > 0){ var _ar = _aw.getBoundingClientRect(); bar.style.left = (_ar.right - _vr.left + 14) + 'px'; } else { bar.style.left = (px + 14) + 'px'; } }
 }
 function hsAdminSplitInit(){
   var v = document.getElementById('viewAdmin'); if(!v) return;
@@ -3797,25 +3810,39 @@ function hsAdminSplitInit(){
   hsAdminSplitApply((saved >= 320 && saved <= 1400) ? saved : 600);
   if(v.dataset.splitInit) return; v.dataset.splitInit = '1';
   var bar = document.getElementById('adminSplitBar'); if(!bar) return;
-  bar.addEventListener('pointerdown', function(e){
-    e.preventDefault();
-    try{ bar.setPointerCapture(e.pointerId); }catch(err){}
+  var startDrag = function(e){
+    if(window.__hsSplitDrag) return; window.__hsSplitDrag = 1;
+    if(e && e.preventDefault) e.preventDefault();
     var move = function(ev){
+      var cx = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
+      if(cx == null) return;
       var r = v.getBoundingClientRect();
-      var px = Math.round(ev.clientX - r.left - 14);
+      var px = Math.round(cx - r.left - 14);
       px = Math.max(320, Math.min(px, Math.min(1400, Math.round(r.width * 0.75))));
       hsAdminSplitApply(px);
     };
     var up = function(){
-      bar.removeEventListener('pointermove', move);
-      bar.removeEventListener('pointerup', up);
-      bar.removeEventListener('pointercancel', up);
+      window.__hsSplitDrag = 0;
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+      document.removeEventListener('touchmove', move);
+      document.removeEventListener('touchend', up);
       if(window.__hsAdminSplitPx) localStorage.setItem('hs_admin_split', String(window.__hsAdminSplitPx));
     };
-    bar.addEventListener('pointermove', move);
-    bar.addEventListener('pointerup', up);
-    bar.addEventListener('pointercancel', up);
-  });
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+    document.addEventListener('touchmove', move, {passive:false});
+    document.addEventListener('touchend', up);
+  };
+  bar.addEventListener('pointerdown', startDrag);
+  bar.addEventListener('mousedown', startDrag);
+  bar.addEventListener('touchstart', startDrag, {passive:false});
 }
 function renderAdmin(){
   try{ hsAdminSplitInit(); }catch(e){}
