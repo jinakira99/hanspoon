@@ -3309,10 +3309,27 @@ function recipeAdminListHTML(){
   }).join('');
   return html;
 }
+function recipeMenuOptions(){
+  var cur = recipeDraft ? (recipeDraft.menuId || '') : '';
+  var opts = '<option value="">— 연동할 메뉴를 선택하세요 —</option>';
+  opts += adminSortedMenus().map(function(m){
+    return '<option value="' + m.id + '"' + (m.id === cur ? ' selected' : '') + '>' + esc(m.nameKo) + '</option>';
+  }).join('');
+  return opts;
+}
+function recipeMenuPick(mid){
+  if(!recipeDraft) return;
+  recipeDraft.menuId = mid || '';
+  if(mid){
+    var m = menuById(mid);
+    if(m){ recipeDraft.title = m.nameKo; var inp = document.querySelector('.editor-card input'); if(inp) inp.value = m.nameKo; }
+  }
+}
 function recipeEditorHTML(){
   var d = recipeDraft;
   return '<div class="editor-card">' +
     '<div class="editor-title">' + esc(recipeEditingId === 'new' ? t('recipeEditorNew') : t('recipeEditorEdit')) + '</div>' +
+    edField('연동할 메뉴', '<select onchange="recipeMenuPick(this.value)">' + recipeMenuOptions() + '</select>') +
     edField(t('rcTitle'), '<input type="text" value="' + esc(d.title) + '" oninput="recipeDraftSet(\'title\',this.value)">') +
     edField(t('rcBody'), '<textarea class="ed-ta ta-big" id="rc-body" onclick="openRecipeNoteEditor()" oninput="recipeDraftSet(\'body\',this.value)">' + esc(d.body || '') + '</textarea>') +
     '<div class="editor-btns">' +
@@ -3325,7 +3342,7 @@ function recipeDraftSet(field, val){ if(recipeDraft) recipeDraft[field] = val; }
 function openRecipeEditor(id){
   if(id === 'new'){
     recipeEditingId = 'new';
-    recipeDraft = {title:'', body:''};
+    recipeDraft = {title:'', body:'', menuId:''};
   } else {
     var r = recipeById(id); if(!r) return;
     recipeEditingId = id;
@@ -3349,11 +3366,12 @@ function saveRecipeEditor(){
   var d = recipeDraft; if(!d) return;
   var title = (d.title || '').trim();
   if(!title){ alert(t('errRecipeTitle')); return; }
+  if(recipeEditingId === 'new' && !d.menuId){ alert('연동할 메뉴를 먼저 선택해 주세요.'); return; }
   if(recipeEditingId === 'new'){
-    recipes.push({id:'r' + Date.now().toString(36) + Math.floor(Math.random() * 1000), title:title, body:(d.body || '')});
+    recipes.push({id:'r' + Date.now().toString(36) + Math.floor(Math.random() * 1000), title:title, body:(d.body || ''), menuId:(d.menuId || '')});
   } else {
     var r = recipeById(recipeEditingId); if(!r) return;
-    r.title = title; r.body = (d.body || '');
+    r.title = title; r.body = (d.body || ''); r.menuId = d.menuId || '';
   }
   var savedId = (recipeEditingId === 'new' && recipes.length) ? recipes[recipes.length - 1].id : recipeEditingId;
   recipeEditingId = null; recipeDraft = null;
