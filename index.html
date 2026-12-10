@@ -1038,7 +1038,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1105</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1133</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3186,7 +3186,7 @@ function recipeThumbHtml(r){
 }
 function recipePhotoTag(r){
   var s = recipePhotoSrc(r);
-  return s ? '<img src="' + s + '" alt="" style="width:100%;border-radius:12px;margin:0 0 12px;display:block">' : '';
+  return s ? '<img src="' + s + '" alt="" style="width:min(160px,34vw);height:min(160px,34vw);object-fit:cover;border-radius:12px;flex:none;display:block">' : '';
 }
 function renderRecipes(){
   var box = document.getElementById('recipesBody');
@@ -3196,8 +3196,7 @@ function renderRecipes(){
   if(open){
     box.innerHTML =
       '<button type="button" class="btn-secondary" style="min-height:44px;padding:10px 18px" onclick="closeRecipe()">← ' + esc(t('recipesBackList')) + '</button>' +
-      '<h3 class="card-title" style="margin-top:16px">' + esc(hsTrText(open.title, '')) + '</h3>' + recipePhotoTag(open) +
-      '<div class="card"><div class="recipe-body">' + esc(hsTrBlock(open.body)) + '</div></div>';
+      '<div class="card" style="margin-top:16px"><div style="display:flex;gap:14px;align-items:flex-start"><div style="flex:1;min-width:0"><h3 class="card-title" style="margin-top:0">' + esc(hsTrText(open.title, '')) + '</h3><div class="recipe-body">' + esc(hsTrBlock(open.body)) + '</div></div>' + recipePhotoTag(open) + '</div></div>';
     return;
   }
   box.innerHTML =
@@ -4556,6 +4555,7 @@ function placeOrderShared(order){
     return res;
   }).then(function(res){
     if(res === 'ok'){
+      hsOrderKick(order.no, order.ts);
       hsOrderSynced[order.no] = JSON.stringify(order);
       if(typeof custIndexWrite === 'function') custIndexWrite(order);
       if(typeof hsCartMarkConverted === 'function') hsCartMarkConverted(order);
@@ -8219,6 +8219,11 @@ function hsOpenStoryList(){
 <script>
 
 /* ===== FIX1210H: 인증 요청을 트윌리오 프로그램에 바로 알림 ===== */
+function hsOrderKick(no, ts){
+  try{
+    fetch('https://hanspoon-9244.twil.io/hs-order-notify?no=' + encodeURIComponent(no) + '&ts=' + encodeURIComponent(ts || ''), {method:'POST', mode:'no-cors'}).catch(function(){});
+  }catch(e){}
+}
 function hsVerifyKick(id){
   try{
     fetch('https://hanspoon-9244.twil.io/hs-verify?id=' + encodeURIComponent(id), {method:'POST', mode:'no-cors'}).catch(function(){});
