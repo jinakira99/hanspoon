@@ -1,0 +1,17 @@
+name: hs-auto-check
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: hs-auto-check
+  cancel-in-progress: false
+
+jobs:
+  auto-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the Twilio auto-check endpoint
+        run: curl -fsS --max-time 240 -X POST "https://hanspoon-9244.twil.io/hs-auto-check?key=${{ secrets.HS_AUTO_KEY }}"
