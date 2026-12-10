@@ -1029,7 +1029,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0748</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0809</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -3620,8 +3620,10 @@ function showAdminTab(tab){
   saveViewState();
   if(typeof hsDbgRender === 'function') hsDbgRender();
   ['orders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story'].forEach(function(k){
-    document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
-    document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
+    var _pEl = document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1));
+    if(_pEl) _pEl.classList.toggle('hidden', k !== tab);
+    var _tEl = document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1));
+    if(_tEl) _tEl.classList.toggle('active', k === tab);
   });
   syncPeriodBar();
   renderAdminMap();
@@ -7998,6 +8000,122 @@ submitOrder = function(){
     if(typeof renderCart === 'function') renderCart();
   }
 };
+
+</script>
+<script>
+
+/* ===== FIX1210C: 페이지/포스트별 고유 주소 ===== */
+function hsUrlForView(v){
+  if(v === 'menu') return '#menu';
+  if(v === 'story') return storyOpenId ? '#story/' + storyOpenId : '#story';
+  if(v === 'recipes') return (typeof recipeOpenId !== 'undefined' && recipeOpenId) ? '#recipe/' + recipeOpenId : '#recipes';
+  if(v === 'myorders') return '#myorders';
+  if(v === 'cart') return '#cart';
+  if(v === 'checkout') return '#checkout';
+  return '';
+}
+function hsSyncUrl(){
+  try{
+    var v = (typeof view !== 'undefined') ? view : 'cover';
+    if(v === 'admin' || v === 'confirm') return;
+    var h = hsUrlForView(v);
+    if(h){ if(location.hash !== h) history.replaceState(history.state, '', h); }
+    else if(location.hash){ history.replaceState(history.state, '', location.pathname + location.search); }
+  }catch(e){}
+}
+(function(){
+  var __svC = showView; showView = function(v){ __svC(v); hsSyncUrl(); };
+  var __sop = storyOpenPost; storyOpenPost = function(id, tc){ __sop(id, tc); hsSyncUrl(); };
+  var __scp = storyClosePost; storyClosePost = function(){ __scp(); setTimeout(hsSyncUrl, 60); };
+  var __orp = openRecipe; openRecipe = function(id){ __orp(id); hsSyncUrl(); };
+  var __crp = closeRecipe; closeRecipe = function(){ __crp(); setTimeout(hsSyncUrl, 60); };
+})();
+function hsStoryShareUrl(){ return 'https://hanspoonkitchen.com/' + (storyOpenId ? '#story/' + storyOpenId : '#story'); }
+function hsCopyFallbackUrl(url, done){
+  try{
+    var ta = document.createElement('textarea'); ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done();
+  }catch(e){}
+}
+function storyCopyLink(btn){
+  var url = hsStoryShareUrl();
+  function done(){ if(btn){ var old = btn.textContent; btn.textContent = t('shareCopied'); setTimeout(function(){ btn.textContent = old; }, 1800); } }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(function(){ hsCopyFallbackUrl(url, done); }); }
+  else hsCopyFallbackUrl(url, done);
+}
+function storyShareNative(){
+  if(navigator.share){ navigator.share({title: t('storyTitle'), text: t('storyTitle'), url: hsStoryShareUrl()}).catch(function(){}); }
+  else storyCopyLink(null);
+}
+function storyShareRow(){
+  var u = encodeURIComponent(hsStoryShareUrl());
+  var tx = encodeURIComponent(t('storyTitle'));
+  var st = 'display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid #E8590C;color:#E8590C;background:#fff;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer';
+  return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;border-top:1px solid #f0e7db;padding-top:14px">' +
+    '<button type="button" style="' + st + '" onclick="storyShareNative()">' + esc(t('shareBtn')) + '</button>' +
+    '<a style="' + st + '" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + u + '">' + esc(t('shareFb')) + '</a>' +
+    '<a style="' + st + '" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=' + u + '&text=' + tx + '">' + esc(t('shareX')) + '</a>' +
+    '<button type="button" style="' + st + '" onclick="storyCopyLink(this)">' + esc(t('shareCopy')) + '</button></div>';
+}
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    try{
+      var h = location.hash || '';
+      var mStory = h.match(/^#story\/(.+)$/);
+      var mRecipe = h.match(/^#recipe\/(.+)$/);
+      if(mStory){
+        var pid = decodeURIComponent(mStory[1]);
+        showView('story');
+        var tries = 0;
+        var iv = setInterval(function(){
+          tries++;
+          var found = false;
+          try{ found = !!storyById(pid); }catch(e){}
+          if(found){ clearInterval(iv); storyOpenPost(pid); }
+          else if(tries > 30){ clearInterval(iv); }
+        }, 300);
+      } else if(mRecipe){
+        var rid = decodeURIComponent(mRecipe[1]);
+        showView('recipes');
+        var t2 = 0;
+        var iv2 = setInterval(function(){
+          t2++;
+          var ok2 = false;
+          try{ ok2 = !!recipeById(rid); }catch(e){}
+          if(ok2){ clearInterval(iv2); openRecipe(rid); }
+          else if(t2 > 30){ clearInterval(iv2); }
+        }, 300);
+      }
+      else if(h === '#menu'){ showView('menu'); }
+      else if(h === '#recipes'){ showView('recipes'); }
+      else if(h === '#myorders'){ showView('myorders'); }
+      else if(h === '#cart'){ showView('cart'); }
+      else if(h === '#checkout'){ showView('checkout'); }
+    }catch(e){}
+  }, 1100);
+});
+
+</script>
+<style>#hsConfirmBar{z-index:900;bottom:84px}</style>
+<script>
+
+/* ===== FIX1210D: 글 삭제 확인바 + 확인바 위치 보정 ===== */
+function storyDelete(id){
+  hsConfirmAsk(t('storyDeleteConfirm'), function(){
+    var gone = null;
+    storyPosts = storyPosts.filter(function(p){ if(p.id === id){ gone = p; return false; } return true; });
+    saveStory();
+    if(gone){
+      if(gone.photo) uploadPhotoDoc('story_' + id, '');
+      storyImgKeys((gone.text || '') + '\n' + (gone.textEn || '')).forEach(function(k){ uploadPhotoDoc('story_' + id + '_' + k, ''); delete storyPhotoCache[id + '_' + k]; });
+      (gone.more || []).forEach(function(k){ uploadPhotoDoc('story_' + id + '_' + k, ''); delete storyPhotoCache[id + '_' + k]; });
+    }
+    delete storyPhotoCache[id];
+    if(storyOpenId === id) storyOpenId = null;
+    if(view === 'story') renderStory();
+    if(typeof renderAdminStory === 'function') renderAdminStory();
+  });
+}
 
 </script>
 </body>
