@@ -1002,7 +1002,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0606</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0610</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -4974,9 +4974,14 @@ function storyPlainText(p){
 function storyPhotos(p){
   var out = [];
   if(p.photo && storyPhotoCache[p.id]) out.push(storyPhotoCache[p.id]);
-  storyImgKeys((p.text || '') + '\n' + (p.textEn || '')).forEach(function(k){
-    var v = storyPhotoCache[p.id + '_' + k]; if(v && out.indexOf(v) < 0) out.push(v);
-  });
+  var __seen = {};
+  var __re = /\[\[img:([a-z0-9_-]+)\]\]/gi, __m;
+  var __src = (p.text || '') + '\n' + (p.textEn || '');
+  while((__m = __re.exec(__src)) !== null){
+    var __k = __m[1].toLowerCase(); if(__seen[__k]) continue; __seen[__k] = 1;
+    var __v = (__k === 'logo') ? 'img/logo_t.png' : storyPhotoCache[p.id + '_' + __k];
+    if(__v && out.indexOf(__v) < 0) out.push(__v);
+  }
   (p.more || []).forEach(function(k){
     var v = storyPhotoCache[p.id + '_' + k]; if(v && out.indexOf(v) < 0) out.push(v);
   });
