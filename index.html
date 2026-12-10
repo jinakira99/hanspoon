@@ -1043,7 +1043,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1340</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1357</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3313,7 +3313,7 @@ function recipeAdminListHTML(){
   if(q && !list.length) html += '<div class="empty-note">' + esc(t('recipesNoMatch')) + '</div>';
   html += '<div class="menu-grid">' + list.map(function(r){
     var tile = '<div class="menu-tile" data-rid="' + r.id + '" onclick="openRecipeEditor(\'' + r.id + '\')">' +
-      recipeTileThumbHtml(r) + '<div class="mtile-name">' + esc(r.title) + '</div></div>';
+      recipeTileThumbHtml(r) + '<div class="mtile-name">' + esc((typeof lang !== 'undefined' && lang === 'en') ? recipeTitleShow(r) : r.title) + '</div></div>';
     if(recipeEditingId === r.id && recipeDraft) tile += '<div class="mtile-editor">' + recipeEditorHTML() + '</div>';
     return tile;
   }).join('') + '</div>';
@@ -3322,7 +3322,7 @@ function recipeAdminListHTML(){
 function recipeMenuPickedHtml(){
   if(recipeDraft && recipeDraft.menuId){
     var m = menuById(recipeDraft.menuId);
-    if(m) return '<div class="page-sub" style="margin-top:6px">연동된 메뉴: <b>' + esc(m.nameKo) + '</b></div>';
+    if(m) return '<div class="page-sub" style="margin-top:6px">연동된 메뉴: <b>' + esc(itemName(m)) + '</b></div>';
   }
   return '<div class="page-sub" style="margin-top:6px">아직 연동된 메뉴가 없습니다. 위 칸에 메뉴 이름을 쳐서 골라 주세요.</div>';
 }
@@ -3333,7 +3333,7 @@ function recipeMenuSearch(q){
   var hits = adminSortedMenus().filter(function(m){ return (m.nameKo || '').replace(/\s/g, '').indexOf(q) >= 0; }).slice(0, 12);
   if(!hits.length){ box.innerHTML = '<div class="page-sub" style="margin-top:6px">찾는 메뉴가 없습니다.</div>'; return; }
   box.innerHTML = hits.map(function(m){
-    return '<button type="button" class="recipe-row" style="margin-top:6px" onclick="recipeMenuPick(\'' + m.id + '\')">' + adminThumbHTML(m) + '<span class="rt">' + esc(m.nameKo) + '</span></button>';
+    return '<button type="button" class="recipe-row" style="margin-top:6px" onclick="recipeMenuPick(\'' + m.id + '\')">' + adminThumbHTML(m) + '<span class="rt">' + esc(itemName(m)) + '</span></button>';
   }).join('');
 }
 function recipeMenuPick(mid){
@@ -5018,7 +5018,7 @@ function storyFetchExtra(p){
     storyPhotoFetching[ck] = 1;
     fetch(fsPhotoDocUrl('story_' + p.id + '_' + k)).then(function(r){ return r.ok ? r.json() : null; }).then(function(doc){
       var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
-      if(v){ storyPhotoCache[ck] = v; if(view === 'story') renderStory(); }
+      if(v){ storyPhotoCache[ck] = v; if(view === 'story') renderStory(); if(view === 'recipes' && typeof renderRecipes === 'function') renderRecipes(); }
     }).catch(function(){}).then(function(){ delete storyPhotoFetching[ck]; });
   });
 }
