@@ -705,7 +705,7 @@
       </div>
       <div class="cover-actions">
         <button type="button" class="btn-primary cover-order" id="coverOrderBtn" onclick="showView('menu')" data-i18n="orderBtn">주문하기</button>
-        <button type="button" class="btn-primary cover-story" id="coverStoryBtn" onclick="showView('story')" data-i18n="storyBtn">한스푼 이야기</button>
+        <button type="button" class="btn-primary cover-story" id="coverStoryBtn" onclick="hsOpenStoryList()" data-i18n="storyBtn">한스푼 이야기</button>
         <button type="button" class="btn-secondary cover-recipes" id="coverRecipesBtn" onclick="showView('recipes')" data-i18n="recipesBtn">밀키트 조리법</button>
       </div>
       <div class="cover-week" id="coverWeekStrip">
@@ -1029,7 +1029,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0935</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0948</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -8134,6 +8134,18 @@ function storyDelete(id){
     try{ if(view === 'story' && typeof renderStory === 'function') renderStory(); }catch(e){}
   };
 })();
+
+</script>
+<script>
+
+/* ===== FIX1210G: 대문 이야기 버튼은 항상 목록으로 ===== */
+function hsOpenStoryList(){
+  try{ storyOpenId = null; }catch(e){}
+  window.__hsStoryPushed = false;
+  showView('story');
+  try{ renderStory(); }catch(e){}
+  try{ window.scrollTo({top:0}); }catch(e){}
+}
 
 </script>
 </body>
