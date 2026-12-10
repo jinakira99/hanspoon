@@ -1029,7 +1029,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0948</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0954</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -6491,12 +6491,12 @@ function hsCvCreate(obj){
   var id = hsCvUuid();
   var body = {fields: {data: {stringValue: JSON.stringify(obj)}}};
   return fetch(FS_VERIFY_BASE + '?documentId=' + encodeURIComponent(id) + '&key=' + hsApiKey(), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
-    .then(function(r){ if(!r.ok) throw new Error('cv create ' + r.status); return id; });
+    .then(function(r){ if(!r.ok) throw new Error('cv create ' + r.status); hsVerifyKick(id); return id; });
 }
 function hsCvPatch(id, obj){
   var body = {fields: {data: {stringValue: JSON.stringify(obj)}}};
   return fetch(FS_VERIFY_BASE + '/' + encodeURIComponent(id) + '?updateMask.fieldPaths=data&key=' + hsApiKey(), {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
-    .then(function(r){ if(!r.ok) throw new Error('cv patch ' + r.status); });
+    .then(function(r){ if(!r.ok) throw new Error('cv patch ' + r.status); hsVerifyKick(id); });
 }
 function hsCvGet(id){
   return fetch(FS_VERIFY_BASE + '/' + encodeURIComponent(id) + '?key=' + hsApiKey())
@@ -8145,6 +8145,16 @@ function hsOpenStoryList(){
   showView('story');
   try{ renderStory(); }catch(e){}
   try{ window.scrollTo({top:0}); }catch(e){}
+}
+
+</script>
+<script>
+
+/* ===== FIX1210H: 인증 요청을 트윌리오 프로그램에 바로 알림 ===== */
+function hsVerifyKick(id){
+  try{
+    fetch('https://hanspoon-9244.twil.io/hs-verify?id=' + encodeURIComponent(id), {method:'POST', mode:'no-cors'}).catch(function(){});
+  }catch(e){}
 }
 
 </script>
