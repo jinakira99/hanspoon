@@ -1029,7 +1029,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-1008</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-1024</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -4904,7 +4904,7 @@ function renderStory(){
     var img = (p.photo && storyPhotoCache[p.id]) ? '<img src="' + storyPhotoCache[p.id] + '" alt="" style="width:100%;border-radius:12px;margin-bottom:10px">' : '';
     return '<div class="card" style="margin-bottom:14px">' + img +
       '<div style="font-size:12px;color:#8a8378;margin-bottom:6px">' + (p.pinned ? '<span style="background:#E8590C;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;margin-right:6px">' + esc(t('storyPinned')) + '</span>' : '') + esc(storyDateStr(p.ts)) + '</div>' +
-      '<div style="white-space:pre-wrap;line-height:1.65;font-size:15px">' + storyTextHtml(p) + '</div>' + storyShareRow() + '</div>';
+      '<div style="white-space:pre-wrap;line-height:1.65;font-size:15px">' + storyTextHtml(p) + '</div>' + storyActionsHtml(p) + '</div>';
   }).join('');
   storyPosts.forEach(function(p){ storyFetchPhoto(p); storyFetchExtra(p); });
 }
@@ -5040,7 +5040,7 @@ function storyActionsHtml(p){
   return '<div class="sf-actions">' +
     '<button type="button" class="sf-act' + (liked ? ' on' : '') + '" onclick="storyToggleLike(\'' + p.id + '\')">♥ ' + esc(t('storyLike')) + (rc ? ' ' + rc : '') + '</button>' +
     '<button type="button" class="sf-act" onclick="storyOpenPost(\'' + p.id + '\', true)">' + esc(t('storyComment')) + (cc ? ' ' + cc : '') + '</button>' +
-    '<button type="button" class="sf-act" onclick="storyShareNative()">' + esc(t('shareBtn')) + '</button></div>';
+    '<button type="button" class="sf-act" onclick="storyShareMenu(event,\'' + p.id + '\')">' + esc(t('shareBtn')) + '</button></div>';
 }
 function storyCardHtml(p){
   var plain = storyPlainText(p);
@@ -5090,7 +5090,7 @@ function storyDetailHtml(p){
   return '<button type="button" class="sf-back" onclick="storyClosePost()">‹ ' + esc(t('storyBack')) + '</button>' +
     '<div class="sf-card">' + storyHeadHtml(p) + main +
     '<div style="white-space:pre-wrap;line-height:1.65;font-size:15px">' + storyTextHtml(p) + '</div>' + extras +
-    storyShareRow() + storyActionsHtml(p) + storyAdminRowHtml(p) +
+    storyActionsHtml(p) + storyAdminRowHtml(p) +
     '<div class="sf-cmts" id="storyComments"><div style="font-weight:800;margin-bottom:10px">' + esc(t('storyComments')) + ' ' + ((storyCommentMap[p.id] || []).length) + '</div>' +
     storyCommentsHtml(p) + storyCommentFormHtml(p) + '</div></div>' + '<button type="button" class="sf-back" style="margin-top:14px" onclick="storyClosePost()">‹ ' + esc(t('storyBack')) + '</button>';
 }
@@ -8033,6 +8033,39 @@ function hsSyncUrl(){
   var __crp = closeRecipe; closeRecipe = function(){ __crp(); setTimeout(hsSyncUrl, 60); };
 })();
 function hsStoryShareUrl(){ return storyOpenId ? 'https://hanspoon-9244.twil.io/hs-share?id=' + encodeURIComponent(storyOpenId) : 'https://hanspoonkitchen.com/#story'; }
+
+function hsPostShareUrl(id){ return 'https://hanspoon-9244.twil.io/hs-share?id=' + encodeURIComponent(id); }
+function storyCloseShareMenu(){ var m = document.getElementById('storyShareMenu'); if(m) m.style.display = 'none'; }
+function storyCopyPostLink(id, el){
+  var url = hsPostShareUrl(id);
+  var done = function(){ if(el){ var old = el.textContent; el.textContent = '복사됐어요 ✓'; setTimeout(function(){ el.textContent = old; storyCloseShareMenu(); }, 900); } };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(function(){ hsCopyFallbackUrl(url, done); }); }
+  else hsCopyFallbackUrl(url, done);
+}
+function storyShareMenu(ev, id){
+  if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+  var m = document.getElementById('storyShareMenu');
+  if(!m){
+    m = document.createElement('div'); m.id = 'storyShareMenu';
+    m.style.cssText = 'position:fixed;z-index:3000;background:#fff;border:1px solid #eee;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;min-width:180px;display:none';
+    document.body.appendChild(m);
+    document.addEventListener('click', function(e){ if(m.style.display !== 'none' && !m.contains(e.target)) storyCloseShareMenu(); });
+  }
+  var u = encodeURIComponent(hsPostShareUrl(id));
+  var item = 'display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:#fff;font-size:14px;font-weight:700;color:#333;cursor:pointer;border-radius:8px;text-decoration:none;box-sizing:border-box';
+  m.innerHTML =
+    '<a style="' + item + '" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + u + '">페이스북으로 공유</a>' +
+    '<a style="' + item + '" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=' + u + '">X로 공유</a>' +
+    '<button type="button" style="' + item + '" onclick="storyCopyPostLink(\'' + id + '\', this)">링크 복사</button>';
+  m.style.display = 'block';
+  var r = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : null;
+  if(r){
+    var mw = 200, left = Math.min(r.right - mw, window.innerWidth - mw - 8);
+    m.style.left = Math.max(8, left) + 'px';
+    m.style.top = Math.min(r.bottom + 6, window.innerHeight - 170) + 'px';
+  } else { m.style.right = '12px'; m.style.top = '60px'; }
+}
+
 function hsCopyFallbackUrl(url, done){
   try{
     var ta = document.createElement('textarea'); ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
