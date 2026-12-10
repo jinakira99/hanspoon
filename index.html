@@ -163,6 +163,7 @@
     font-size:16px;font-weight:700;
   }
   .btn-row{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.btn-row{max-width:880px;margin-left:auto;margin-right:auto;width:100%}
   /* ---------- sections ---------- */
   h2.page-title{margin:22px 0 2px;font-size:23px;color:var(--brown);font-weight:800}
   .page-sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
@@ -390,6 +391,7 @@
     display:flex;align-items:center;gap:12px;background:var(--surface);
     border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-top:8px;
   }
+  .menu-admin-row.wk{background:#FFE0B8;border-color:#E8590C}
   .menu-admin-row input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);flex-shrink:0}
   .menu-admin-row .mn{font-weight:700;font-size:15.5px}
   .menu-admin-row .mp{color:var(--muted);font-size:13.5px}
@@ -976,7 +978,6 @@
     </div>
 
     <div class="admin-actions">
-      <button type="button" onclick="resetAll()" data-i18n="resetBtn">데이터 초기화</button>
       <button type="button" onclick="adminLogout()" data-i18n="logoutBtn">로그아웃</button>
     </div>
     <div class="btn-row">
@@ -1029,8 +1030,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-1038</div>
-    <div style="margin-top:10px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="display:inline-block;padding:9px 20px;border:1.5px solid #d8d2c4;border-radius:999px;color:#8a8378;font-size:13px;font-weight:700;text-decoration:none;background:#fff" data-i18n="admin">관리자 모드</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1048</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2465,7 +2465,7 @@ var PICKUP_SLOTS = ['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:
 /* ================= 다국어 문자열 ================= */
 var STR = {
 ko:{
-  admin:'관리자 모드', back:'뒤로',
+  admin:'관리자', back:'뒤로',
   coverTagline:'Naperville 지역 한인분들을 위한 로컬 케이터링',
   heroCaps:'KOREAN FOOD CATERING · SINCE 2023', heroHeadline:'전직 영양사가 만드는 진짜 한국 음식', heroTitleLabel:'대문 제목 글씨', heroTitleHint:'눌러서 팝업에서 편집하세요. 비워 두면 기본 제목이 표시됩니다.', heroPopHint:'엔터로 줄을 나눌 수 있습니다. 대문에도 나눈 대로 표시됩니다.', heroPopCancel:'취소', heroTitleSave:'제목 저장',
   weekMenuTitle:'이번 주 메뉴', seeAllBtn:'전체 보기',
@@ -2574,7 +2574,7 @@ ko:{
   shopNoIng:'주문은 있지만 재료가 등록된 메뉴가 없습니다. 메뉴 관리에서 메뉴별 재료를 입력해 주세요.'
 },
 en:{
-  admin:'Admin mode', back:'Back',
+  admin:'Admin', back:'Back',
   coverTagline:'Local Korean catering for the Naperville community',
   heroCaps:'KOREAN FOOD CATERING · SINCE 2023', heroHeadline:'Real Korean food, made by a former nutritionist', heroTitleLabel:'Cover headline', heroTitleHint:'Tap to edit in a popup. Leave empty to show the default headline.', heroPopHint:'Press Enter to start a new line. The cover shows it the same way.', heroPopCancel:'Cancel', heroTitleSave:'Save headline',
   weekMenuTitle:"This week's menu", seeAllBtn:'See all',
@@ -4167,7 +4167,7 @@ function toggleShopCheck(i, on){
 function renderAdminMenu(){
   var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('menuAdminSub')) + '</p>' +
     '<button type="button" class="btn-secondary" style="min-height:48px;padding:12px 0" onclick="openEditor(\'new\')">' + esc(t('addMenuBtn')) + '</button>';
-  if(editingId !== null && editDraft) html += editorHTML();
+  if(editingId === 'new' && editDraft) html += editorHTML();
   html += '<div class="field" style="margin-top:14px"><input type="text" id="menuSearch" placeholder="' + esc(t('menuSearchPh')) + '" value="' + esc(menuQuery) + '" oninput="menuSearchInput(this.value)"></div>' +
     '<div id="menuListBox">' + menuListHTML() + '</div>';
   return html;
@@ -4192,7 +4192,7 @@ function menuListHTML(){
   if(q && !list.length) html += '<div class="empty-note">' + esc(t('menuNoMatch')) + '</div>';
   html += list.map(function(m){
     var hasIng = Array.isArray(m.ingredients) && m.ingredients.length > 0;
-    return '<div class="menu-admin-row' + (m.visible ? '' : ' off') + '">' +
+    return '<div class="menu-admin-row' + (m.visible ? ' wk' : ' off') + '">' +
       '<div class="mrow-top">' +
       adminThumbHTML(m) +
       '<div class="mrow-info"><div class="mn">' + esc(itemName(m)) + '</div>' +
@@ -4210,7 +4210,7 @@ function menuListHTML(){
         '<button type="button" class="mini-btn danger" onclick="deleteMenu(\'' + m.id + '\')">' + esc(t('deleteBtn')) + '</button>' +
       '</div>' +
       '</div>' +
-    '</div>';
+    '</div>' + ((editingId === m.id && editDraft) ? editorHTML() : '');
   }).join('');
   return html;
 }
@@ -7974,7 +7974,9 @@ function deleteMenu(id){
 function hsAdminLinkSync(){
   var l = document.getElementById('adminLink'); if(!l) return;
   var on = false; try{ on = hsHasSession(); }catch(e){}
-  l.textContent = (typeof view !== 'undefined' && view === 'admin') ? t('backToShop') : t('admin');
+  var inAdmin = (typeof view !== 'undefined' && view === 'admin');
+  l.style.display = inAdmin ? 'none' : '';
+  l.textContent = t('admin');
 }
 (function(){
   var link = document.getElementById('adminLink');
