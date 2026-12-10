@@ -996,7 +996,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1900</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1905</div>
   </footer>
 </main>
 
@@ -3012,6 +3012,7 @@ function setLang(l){
   if(view === 'confirm' && lastOrder) renderConfirm(lastOrder);
   if(view === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
   if(view === 'cover') renderCover();
+  if(view === 'story' && typeof renderStory === 'function') renderStory();
 }
 
 /* ================= 화면 전환 ================= */
