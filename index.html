@@ -392,6 +392,14 @@
     border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-top:8px;
   }
   .menu-admin-row.wk{background:#FFE0B8;border-color:#E8590C}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.menu-tile{background:#fff;border:1.5px solid #E7E0D2;border-radius:12px;overflow:hidden;cursor:pointer;text-align:center;padding-bottom:7px}
+.menu-tile.wk{background:#FFE0B8;border-color:#E8590C}
+.menu-tile .mrow-thumb{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:0;display:block}
+.menu-tile .mrow-nophoto{width:100%;height:auto;aspect-ratio:1/1}
+.mtile-name{font-size:13px;font-weight:600;line-height:1.3;padding:7px 4px 0;word-break:keep-all}
+.mtile-editor{grid-column:1/-1;text-align:left;cursor:default}
+@media(min-width:900px){.menu-grid{grid-template-columns:repeat(5,1fr)}}
   .menu-admin-row input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);flex-shrink:0}
   .menu-admin-row .mn{font-weight:700;font-size:15.5px}
   .menu-admin-row .mp{color:var(--muted);font-size:13.5px}
@@ -1030,7 +1038,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1058</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1105</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4190,28 +4198,13 @@ function menuListHTML(){
   var html = '';
   if(q) html += '<div class="page-sub" style="margin:12px 0 2px">' + esc(t('menuSearchCount').replace('{n}', list.length)) + '</div>';
   if(q && !list.length) html += '<div class="empty-note">' + esc(t('menuNoMatch')) + '</div>';
+  html += '<div class="menu-grid">';
   html += list.map(function(m){
-    var hasIng = Array.isArray(m.ingredients) && m.ingredients.length > 0;
-    return '<div class="menu-admin-row' + (m.visible ? ' wk' : ' off') + '" data-mid="' + m.id + '">' +
-      '<div class="mrow-top">' +
-      adminThumbHTML(m) +
-      '<div class="mrow-info"><div class="mn">' + esc(itemName(m)) + '</div>' +
-      '<div class="mp">' + money(m.price) + (m.kit ? ' · ' + esc(t('kitBadge')) : '') +
-      (m.usage === 'unused' ? ' · <span class="badge-off">' + esc(t('badgeUnused')) + '</span>' : '') +
-      (m.kind === 'base' ? ' · <span class="badge-base">' + esc(t('badgeBase')) + '</span>' : '') +
-      ' · ' + esc(t('servesN').replace('{n}', fmtQty(parseFloat(m.servings) > 0 ? parseFloat(m.servings) : 1))) +
-      '</div></div></div>' +
-      '<div class="mrow-actions">' +
-      '<label class="mrow-vischk"><input type="checkbox" ' + (m.visible ? 'checked' : '') + ' onchange="toggleMenuVisible(\'' + m.id + '\', this.checked)">' +
-      '<span class="vis">' + (m.visible ? esc(t('selling')) : esc(t('hiddenLbl'))) + '</span></label>' +
-      (hasIng ? '' : '<span class="noing">' + esc(t('noIngredients')) + '</span>') +
-      '<div class="mrow-btns">' +
-        '<button type="button" class="mini-btn" onclick="openEditor(\'' + m.id + '\')">' + esc(t('editBtn')) + '</button>' +
-        '<button type="button" class="mini-btn danger" onclick="deleteMenu(\'' + m.id + '\')">' + esc(t('deleteBtn')) + '</button>' +
-      '</div>' +
-      '</div>' +
-    '</div>' + ((editingId === m.id && editDraft) ? editorHTML() : '');
+    var tile = '<div class="menu-tile' + (m.visible ? ' wk' : '') + '" data-mid="' + m.id + '" onclick="openEditor(\'' + m.id + '\')">' + adminThumbHTML(m) + '<div class="mtile-name">' + esc(itemName(m)) + '</div></div>';
+    if(editingId === m.id && editDraft) tile += '<div class="mtile-editor">' + editorHTML() + '</div>';
+    return tile;
   }).join('');
+  html += '</div>';
   return html;
 }
 function edField(label, inner){
@@ -4260,6 +4253,7 @@ function editorHTML(){
     edField(t('fServings'), '<input type="number" value="' + esc(d.servings) + '" min="0" step="any" oninput="draftSet(\'servings\',this.value)">') +
     '<div class="check-row">' +
       '<label><input type="checkbox"' + (d.kit ? ' checked' : '') + ' onchange="draftSet(\'kit\',this.checked)"> ' + esc(t('fKit')) + '</label>' +
+      ' <label style="margin-left:18px"><input type="checkbox"' + (d.visible ? ' checked' : '') + ' onchange="draftSet(\'visible\',this.checked)"> ' + esc(t('selling')) + '</label>' +
     '</div>' +
     '<div class="field"><label class="flabel">' + esc(t('ingTitle')) + '</label>' +
       '<div class="ing-scroll"><table class="ing-table"><thead><tr>' +
@@ -4281,6 +4275,7 @@ function editorHTML(){
     edField(t('fCautions'), '<textarea class="ed-ta ta-big" id="ed-cautions" onclick="openNoteEditor(\'cautions\')" oninput="draftSet(\'cautions\',this.value)">' + esc(d.cautions || '') + '</textarea>') +
     edField(t('fNotes'), '<textarea class="ed-ta ta-big" id="ed-notes" onclick="openNoteEditor(\'notes\')" oninput="draftSet(\'notes\',this.value)">' + esc(d.notes || '') + '</textarea>') +
     '<div class="editor-btns">' +
+      (editingId && editingId !== 'new' ? '<button type="button" class="cancel" style="color:#c0392b;border-color:#c0392b" onclick="deleteMenu(\'' + editingId + '\')">' + esc(t('deleteBtn')) + '</button>' : '') +
       '<button type="button" class="save" onclick="saveEditor()">' + esc(t('saveBtn')) + '</button>' +
       '<button type="button" class="cancel" onclick="cancelEditor()">' + esc(t('cancelBtn')) + '</button>' +
     '</div>' +
@@ -4318,7 +4313,7 @@ function cancelEditor(){
   var focusId = editingId;
   editingId = null; editDraft = null; photoLocalPreview = null; window.__edSaving = false;
   renderAdmin(); showAdminTab('menu');
-  if(focusId && focusId !== 'new'){ var row = document.querySelector('.menu-admin-row[data-mid="' + focusId + '"]'); if(row) row.scrollIntoView({block:'start'}); }
+  if(focusId && focusId !== 'new'){ var row = document.querySelector('[data-mid="' + focusId + '"]'); if(row) row.scrollIntoView({block:'start'}); }
 }
 function saveEditor(){
   var d = editDraft; if(!d) return;
@@ -4346,14 +4341,15 @@ function saveEditor(){
     cost_ratio:(d.cost_ratio === undefined ? null : d.cost_ratio),
     usage:(d.usage === undefined ? null : d.usage),
     variant_group:(d.variant_group === undefined ? null : d.variant_group),
-    kind:d.kind || 'menu'
+    kind:d.kind || 'menu',
+    visible: !!d.visible
   };
   saveEditorCommit(data);
 }
 function saveEditorCommit(data){
   if(editingId === 'new'){
     data.id = (editDraft && editDraft.id) || ('u' + Date.now().toString(36) + Math.floor(Math.random() * 1000));
-    data.visible = true; /* 새 메뉴 기본값 — 이후 표시는 목록 체크박스로만 바꾼다 */
+    data.visible = !!data.visible; /* 새 메뉴 기본값 — 이후 표시는 목록 체크박스로만 바꾼다 */
     menu.push(data);
   } else {
     var m = menuById(editingId); if(!m) return;
@@ -4364,7 +4360,7 @@ function saveEditorCommit(data){
   saveJSON(LS_MENU, menu);
   renderAdmin(); showAdminTab('menu');
   renderMenu(); renderCart(); renderSummary();
-  if(focusId){ var row = document.querySelector('.menu-admin-row[data-mid="' + focusId + '"]'); if(row) row.scrollIntoView({block:'start'}); }
+  if(focusId){ var row = document.querySelector('[data-mid="' + focusId + '"]'); if(row) row.scrollIntoView({block:'start'}); }
 }
 function deleteMenu(id){
   if(!confirm(t('deleteMenuConfirm'))) return;
