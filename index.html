@@ -1029,7 +1029,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0703</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0705</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -7799,6 +7799,36 @@ function fitHeroHead(){
 }
 var _hsPrevApplyHeroTitle = applyHeroTitle;
 applyHeroTitle = function(){ _hsPrevApplyHeroTitle(); fitHeroHead(); };
+
+</script>
+<script>
+
+// ===== HEROTR: auto-translate the custom cover headline in EN mode =====
+var _hsPrevApplyHeroTitle2 = applyHeroTitle;
+applyHeroTitle = function(){
+  _hsPrevApplyHeroTitle2();
+  var el = document.getElementById('coverHeroHead'); if(!el) return;
+  var ko = (typeof settings !== 'undefined' && settings && settings.heroTitle) ? String(settings.heroTitle).trim() : '';
+  if(!ko || typeof lang === 'undefined' || lang !== 'en') return;
+  var cache = {};
+  try{ cache = JSON.parse(localStorage.getItem('hs_hero_tr') || '{}'); }catch(e){ cache = {}; }
+  if(cache[ko]){ el.textContent = cache[ko]; return; }
+  var lines = ko.split('\n');
+  Promise.all(lines.map(function(line){
+    var s = line.trim();
+    if(!s) return Promise.resolve('');
+    return hsTranslateKoEn(s).then(function(v){ return v || s; }).catch(function(){ return s; });
+  })).then(function(out){
+    var en = out.join('\n');
+    if(en && en !== ko){
+      cache[ko] = en;
+      try{ localStorage.setItem('hs_hero_tr', JSON.stringify(cache)); }catch(e){}
+      if(typeof settings !== 'undefined' && settings && String(settings.heroTitle).trim() === ko && typeof lang !== 'undefined' && lang === 'en'){
+        el.textContent = en;
+      }
+    }
+  });
+};
 
 </script>
 </body>
