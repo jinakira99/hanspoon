@@ -401,6 +401,8 @@
 .menu-tile .mrow-nophoto{width:100%;height:auto;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;margin:0;flex:none}
 .mtile-name{font-size:13px;font-weight:600;line-height:1.3;padding:7px 4px 0;word-break:keep-all}
 .mtile-editor{grid-column:1/-1;text-align:left;cursor:default}
+#adminMenu .menu-tile .mrow-thumb{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:0;display:block;margin:0}
+#adminMenu .menu-tile .mrow-nophoto{width:100%;height:auto;aspect-ratio:1/1}
 @media(min-width:900px){.menu-grid{grid-template-columns:repeat(5,1fr)}}
   .menu-admin-row input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);flex-shrink:0}
   .menu-admin-row .mn{font-weight:700;font-size:15.5px}
@@ -1040,7 +1042,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1139</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1146</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3165,7 +3167,7 @@ function recipeFetchPhoto(did){
   fetch(fsPhotoDocUrl(did)).then(function(res){ return res.ok ? res.json() : null; })
     .then(function(doc){
       var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
-      if(v){ fsPhotoCache[did] = v; if(typeof view !== 'undefined' && view === 'recipes') renderRecipes(); }
+      if(v){ fsPhotoCache[did] = v; if(typeof view !== 'undefined' && view === 'recipes') renderRecipes(); else if(typeof view !== 'undefined' && view === 'admin'){ var rab = document.getElementById('recipeAdminListBox'); if(rab) rab.innerHTML = recipeAdminListHTML(); } }
     }).catch(function(){});
 }
 function recipePhotoSrc(r){
@@ -3279,7 +3281,7 @@ function recipeAdminListHTML(){
   if(q && !list.length) html += '<div class="empty-note">' + esc(t('recipesNoMatch')) + '</div>';
   html += list.map(function(r){
     return '<div class="menu-admin-row">' +
-      '<div class="mrow-info"><div class="mn">' + esc(r.title) + '</div></div>' +
+      recipeThumbHtml(r) + '<div class="mrow-info"><div class="mn">' + esc(r.title) + '</div></div>' +
       '<div class="mrow-btns">' +
         '<button type="button" class="mini-btn" onclick="openRecipeEditor(\'' + r.id + '\')">' + esc(t('editBtn')) + '</button>' +
         '<button type="button" class="mini-btn danger" onclick="deleteRecipe(\'' + r.id + '\')">' + esc(t('deleteBtn')) + '</button>' +
