@@ -1029,7 +1029,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0729</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0748</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -7874,6 +7874,130 @@ function hsTrRerender(){
 }
 var _hsApplyHeroSafe = applyHeroTitle;
 applyHeroTitle = function(){ try{ _hsApplyHeroSafe(); }catch(e){} };
+
+</script>
+<script>
+
+/* ===== FIX1210B ===== */
+STR.ko.adminLogin = '관리자 로그인'; STR.ko.adminLogout = '관리자 로그아웃';
+STR.en.adminLogin = 'Admin log in'; STR.en.adminLogout = 'Admin log out';
+STR.ko.cfYes = '삭제'; STR.en.cfYes = 'Delete';
+STR.ko.cfNo = '취소'; STR.en.cfNo = 'Cancel';
+(function(){
+  var css = '@media (min-width:1024px){ .cover-story{white-space:nowrap !important} }'
+    + '.sf-rich.sf-showph::before{content:attr(data-ph); color:#b8b0a2; pointer-events:none; display:block}'
+    + '#hsConfirmBar{position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px); background:#333; color:#fff; border-radius:14px; padding:12px 14px; display:flex; align-items:center; gap:12px; z-index:500; box-shadow:0 10px 28px rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:all .18s ease; max-width:92vw; box-sizing:border-box}'
+    + '#hsConfirmBar.on{opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0)}'
+    + '#hsConfirmBar .cf-msg{font-size:14px; font-weight:700}'
+    + '#hsConfirmBar button{border:none; border-radius:999px; padding:8px 16px; font-weight:800; cursor:pointer; font-size:13px}'
+    + '#hsConfirmBar .cf-yes{background:#E03131; color:#fff}'
+    + '#hsConfirmBar .cf-no{background:#555; color:#fff}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+})();
+var __hsCfCb = null, __hsCfTimer = null;
+function hsConfirmHide(){ var bar = document.getElementById('hsConfirmBar'); if(bar) bar.classList.remove('on'); __hsCfCb = null; if(__hsCfTimer){ clearTimeout(__hsCfTimer); __hsCfTimer = null; } }
+function hsConfirmAsk(msg, onYes){
+  var bar = document.getElementById('hsConfirmBar');
+  if(!bar){
+    bar = document.createElement('div'); bar.id = 'hsConfirmBar';
+    bar.innerHTML = '<span class="cf-msg"></span><button type="button" class="cf-yes"></button><button type="button" class="cf-no"></button>';
+    document.body.appendChild(bar);
+    bar.querySelector('.cf-yes').onclick = function(){ var cb = __hsCfCb; hsConfirmHide(); if(cb) cb(); };
+    bar.querySelector('.cf-no').onclick = function(){ hsConfirmHide(); };
+  }
+  bar.querySelector('.cf-msg').textContent = msg;
+  bar.querySelector('.cf-yes').textContent = t('cfYes');
+  bar.querySelector('.cf-no').textContent = t('cfNo');
+  __hsCfCb = onYes;
+  bar.classList.add('on');
+  if(__hsCfTimer) clearTimeout(__hsCfTimer);
+  __hsCfTimer = setTimeout(hsConfirmHide, 6000);
+}
+function storyDeleteComment(pid, cid){
+  hsConfirmAsk(t('storyCommentDeleteConfirm'), function(){
+    hsFetch(FS_SOCIAL_BASE + 'hanspoon_story_comments/' + encodeURIComponent(cid), {method:'DELETE'}).then(function(r){
+      if(r && (r.ok || r.status === 404)){
+        storyCommentMap[pid] = (storyCommentMap[pid] || []).filter(function(c){ return c.cid !== cid; });
+        renderStory();
+      } else { alert(t('storyDeleteFail')); }
+    }).catch(function(){ alert(t('storyDeleteFail')); });
+  });
+}
+function deleteMenu(id){
+  hsConfirmAsk(t('deleteMenuConfirm'), function(){
+    menu = menu.filter(function(m){ return m.id !== id; });
+    if(cart[id]){ delete cart[id]; saveCart(); }
+    if(editingId === id){ editingId = null; editDraft = null; }
+    saveJSON(LS_MENU, menu);
+    renderAdmin(); showAdminTab('menu');
+    renderMenu(); renderCart(); renderSummary();
+  });
+}
+function hsAdminLinkSync(){
+  var l = document.getElementById('adminLink'); if(!l) return;
+  var on = false; try{ on = hsHasSession(); }catch(e){}
+  l.textContent = on ? t('adminLogout') : t('adminLogin');
+}
+(function(){
+  var link = document.getElementById('adminLink');
+  if(link){
+    link.onclick = function(){
+      var on = false; try{ on = hsHasSession(); }catch(e){}
+      if(on){ adminLogout(); hsAdminLinkSync(); }
+      else { toggleAdmin(); }
+      return false;
+    };
+  }
+  var __sv = showView; showView = function(v){ __sv(v); hsAdminLinkSync(); };
+  var __ai = applyI18n; applyI18n = function(){ __ai(); hsAdminLinkSync(); };
+  hsAdminLinkSync();
+  setInterval(hsAdminLinkSync, 1500);
+})();
+function hsEdPhToggle(){
+  var ed = document.getElementById('storyRich'); if(!ed) return;
+  var empty = !(ed.textContent || '').trim() && !ed.querySelector('img');
+  ed.classList.toggle('sf-showph', empty);
+}
+var __soeB = storyOpenEditor;
+storyOpenEditor = function(id){
+  __soeB(id);
+  setTimeout(function(){
+    var ed = document.getElementById('storyRich'); if(!ed) return;
+    ed.setAttribute('data-ph', t('storyTextPh'));
+    hsEdPhToggle();
+    var __oi = ed.oninput;
+    ed.oninput = function(ev){ if(__oi) __oi(ev); hsEdPhToggle(); };
+    var body = document.querySelector('.sf-ed-body');
+    if(body && !body.__hsFocusHook){
+      body.__hsFocusHook = true;
+      body.addEventListener('click', function(e){
+        if(e.target.closest('button') || e.target.closest('.sf-ed-fig') || e.target.closest('input')) return;
+        var ed2 = document.getElementById('storyRich'); if(!ed2) return;
+        if(e.target === ed2 || ed2.contains(e.target)) return;
+        ed2.focus();
+        try{
+          var r = document.createRange(); r.selectNodeContents(ed2); r.collapse(false);
+          var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        }catch(err){}
+      });
+    }
+    try{
+      ed.focus();
+      var r2 = document.createRange(); var n = ed.firstChild;
+      if(n){ r2.setStart(n, 0); r2.collapse(true); var s2 = window.getSelection(); s2.removeAllRanges(); s2.addRange(r2); }
+    }catch(err){}
+  }, 90);
+};
+var __soB = submitOrder;
+submitOrder = function(){
+  var prev = lastOrder;
+  __soB();
+  if(lastOrder && lastOrder !== prev){
+    cart = {}; saveCart();
+    if(typeof hsCartSyncNow === 'function'){ try{ hsCartSyncNow(); }catch(e){} }
+    if(typeof renderCart === 'function') renderCart();
+  }
+};
 
 </script>
 </body>
