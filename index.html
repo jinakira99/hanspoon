@@ -716,7 +716,7 @@
       <div class="cover-actions">
         <button type="button" class="btn-primary cover-order" id="coverOrderBtn" onclick="showView('menu')" data-i18n="orderBtn">주문하기</button>
         <button type="button" class="btn-primary cover-story" id="coverStoryBtn" onclick="hsOpenStoryList()" data-i18n="storyBtn">한스푼 이야기</button>
-        <button type="button" class="btn-secondary cover-recipes" id="coverRecipesBtn" onclick="showView('recipes')" data-i18n="recipesBtn">밀키트 조리법</button>
+        <button type="button" class="btn-secondary cover-recipes" id="coverRecipesBtn" onclick="hsOpenRecipeList()" data-i18n="recipesBtn">밀키트 조리법</button>
       </div>
       <div class="cover-week" id="coverWeekStrip">
         <div class="cover-week-head">
@@ -1038,7 +1038,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1133</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1135</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3235,9 +3235,11 @@ function openRecipe(id){
   saveViewState();
 }
 function closeRecipe(){
-  if(window.__hsRecipePushed){ history.back(); return; }
   recipeOpenId = null;
+  window.__hsRecipePushed = false;
+  try{ history.replaceState({hsView:'recipes'}, '', '#recipes'); }catch(e){}
   renderRecipes();
+  try{ window.scrollTo({top:0}); }catch(e){}
   saveViewState();
 }
 
@@ -8207,6 +8209,13 @@ function storyDelete(id){
 <script>
 
 /* ===== FIX1210G: 대문 이야기 버튼은 항상 목록으로 ===== */
+function hsOpenRecipeList(){
+  try{ recipeOpenId = null; }catch(e){}
+  window.__hsRecipePushed = false;
+  showView('recipes');
+  try{ renderRecipes(); }catch(e){}
+  try{ window.scrollTo({top:0}); }catch(e){}
+}
 function hsOpenStoryList(){
   try{ storyOpenId = null; }catch(e){}
   window.__hsStoryPushed = false;
