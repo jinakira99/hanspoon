@@ -995,7 +995,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1825</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1209-1838</div>
   </footer>
 </main>
 
@@ -4795,6 +4795,35 @@ function storyFetchPhoto(p){
     if(v){ storyPhotoCache[p.id] = v; if(view === 'story') renderStory(); if(view === 'admin') renderAdminStory(); }
   }).catch(function(){});
 }
+var storyPhotoFetching = {};
+function storyImgKeys(text){
+  var keys = [], re = /\[\[img:([a-z0-9_-]+)\]\]/gi, m;
+  while((m = re.exec(String(text || ''))) !== null){ var k = m[1].toLowerCase(); if(k !== 'logo' && keys.indexOf(k) < 0) keys.push(k); }
+  return keys;
+}
+function storyFetchExtra(p){
+  if(!p) return;
+  storyImgKeys(p.text).forEach(function(k){
+    var ck = p.id + '_' + k;
+    if(storyPhotoCache[ck] || storyPhotoFetching[ck]) return;
+    storyPhotoFetching[ck] = 1;
+    fetch(fsPhotoDocUrl('story_' + p.id + '_' + k)).then(function(r){ return r.ok ? r.json() : null; }).then(function(doc){
+      var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
+      if(v){ storyPhotoCache[ck] = v; if(view === 'story') renderStory(); }
+    }).catch(function(){}).then(function(){ delete storyPhotoFetching[ck]; });
+  });
+}
+function storyTextHtml(p){
+  return String(p.text || '').split('\n').map(function(ln){
+    var m = /^\s*\[\[img:([a-z0-9_-]+)\]\]\s*$/i.exec(ln);
+    if(!m) return esc(ln);
+    var key = m[1].toLowerCase();
+    if(key === 'logo') return '<img src="img/logo_t.png" alt="" style="display:block;width:220px;max-width:60%;margin:16px auto">';
+    var v = storyPhotoCache[p.id + '_' + key];
+    if(!v) return '';
+    return '<img src="' + v + '" alt="" style="width:100%;border-radius:12px;margin:12px 0">';
+  }).join('\n');
+}
 function renderStory(){
   var cb = document.getElementById('storyComposeBtn');
   if(cb) cb.classList.toggle('hidden', !(typeof hsHasSession === 'function' && hsHasSession()));
@@ -4805,9 +4834,9 @@ function renderStory(){
     var img = (p.photo && storyPhotoCache[p.id]) ? '<img src="' + storyPhotoCache[p.id] + '" alt="" style="width:100%;border-radius:12px;margin-bottom:10px">' : '';
     return '<div class="card" style="margin-bottom:14px">' + img +
       '<div style="font-size:12px;color:#8a8378;margin-bottom:6px">' + (p.pinned ? '<span style="background:#E8590C;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;margin-right:6px">' + esc(t('storyPinned')) + '</span>' : '') + esc(storyDateStr(p.ts)) + '</div>' +
-      '<div style="white-space:pre-wrap;line-height:1.65;font-size:15px">' + esc(p.text || '') + '</div></div>';
+      '<div style="white-space:pre-wrap;line-height:1.65;font-size:15px">' + storyTextHtml(p) + '</div></div>';
   }).join('');
-  storyPosts.forEach(storyFetchPhoto);
+  storyPosts.forEach(function(p){ storyFetchPhoto(p); storyFetchExtra(p); });
 }
 function renderAdminStory(){
   var list = document.getElementById('storyAdminList'); if(!list) return;
@@ -4816,7 +4845,7 @@ function renderAdminStory(){
     var img = (p.photo && storyPhotoCache[p.id]) ? '<img src="' + storyPhotoCache[p.id] + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px" alt="">' : '<span class="hint">사진 없음</span>';
     return '<div class="card" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px">' + img +
       '<div style="flex:1;min-width:0"><div style="font-size:12px;color:#8a8378">' + esc(storyDateStr(p.ts)) + '</div>' +
-      '<div style="white-space:pre-wrap;line-height:1.55">' + esc(p.text || '') + '</div></div>' +
+      '<div style="white-space:pre-wrap;line-height:1.55">' + esc(String(p.text || '').replace(/\[\[img:[^\]]+\]\]/gi, '[본문 사진]')) + '</div></div>' +
       '<div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn-secondary" onclick="storyTogglePin(\'' + p.id + '\')">' + esc(t(p.pinned ? 'storyUnpinBtn' : 'storyPinBtn')) + '</button>' +
       '<button type="button" class="btn-secondary" onclick="storyDelete(\'' + p.id + '\')">' + esc(t('storyDelete')) + '</button></div></div>';
   }).join('');
