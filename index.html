@@ -1019,7 +1019,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0646</div>
+    <div id="hsBuildTagFooter" style="color:#c9c2b8;font-size:11px;margin-top:6px">버전 1210-0648</div>
     <div style="margin-top:2px"><a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
@@ -7187,8 +7187,9 @@ function storyEdInsertFig(key, src){
     var r = storyEdRange;
     if(r && ed.contains(r.commonAncestorContainer)){
       var sel = window.getSelection();
-      sel.removeAllRanges(); sel.addRange(r);
-      r.deleteContents(); r.insertNode(fig);
+      var ri = r.cloneRange(); ri.collapse(true);
+      sel.removeAllRanges(); sel.addRange(ri);
+      ri.insertNode(fig);
       var nr = document.createRange(); nr.setStartAfter(fig); nr.collapse(true);
       sel.removeAllRanges(); sel.addRange(nr);
       ok = true;
@@ -7721,6 +7722,30 @@ function storyFmtBarPos(){
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', function(){ storyFmtBarPos(); });
   window.visualViewport.addEventListener('scroll', function(){ storyFmtBarPos(); });
+}
+
+</script>
+<script>
+
+// ===== SFEDIT5: format bar only when text is selected (not a bare caret) =====
+function storyFmtBarPos(){
+  var bar = document.getElementById('storyFmtBar'); if(!bar) return;
+  var ed = document.getElementById('storyRich');
+  var box = document.getElementById('storyEditor');
+  if(!ed || !box || box.classList.contains('hidden')){ bar.classList.add('hidden'); storyFmtClosePops(); return; }
+  var r = null;
+  try{ var s = window.getSelection(); if(s && s.rangeCount) r = s.getRangeAt(0); }catch(e){}
+  if(!r || !ed.contains(r.commonAncestorContainer) || r.collapsed){ bar.classList.add('hidden'); storyFmtClosePops(); return; }
+  storyEdSaveRange();
+  bar.classList.remove('hidden');
+  var bh = bar.offsetHeight || 46;
+  var vv = window.visualViewport;
+  var top;
+  if(vv) top = Math.round(vv.offsetTop + vv.height - bh - 10);
+  else top = window.innerHeight - bh - 10;
+  bar.style.left = '50%';
+  bar.style.transform = 'translate(-50%,0)';
+  bar.style.top = top + 'px';
 }
 
 </script>
