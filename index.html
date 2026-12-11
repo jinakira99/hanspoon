@@ -76,7 +76,7 @@
   .cover-hero-caps{font-size:11.5px;font-weight:700;letter-spacing:2px;color:#FFD8A8}
   .cover-hero-head{font-size:23px;font-weight:800;line-height:1.25;margin-top:4px}
   .cover-tagline{margin-top:14px;font-size:14.5px;color:var(--muted);text-align:center}
-  .cover-status{display:flex;align-items:flex-start;gap:12px;background:var(--surface);
+  .cover-status{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;background:var(--surface);
     border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:14px}
   .cover-dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none;
     margin-top:5px;box-shadow:0 0 0 5px #FFE8CC}
@@ -553,7 +553,7 @@
   .recipe-row .chev{margin-left:auto;color:var(--muted);font-size:19px;flex-shrink:0}
   .recipe-body{white-space:pre-line;font-size:15px;line-height:1.65}.recipe-expand{margin:6px 0 12px;padding:14px}@media (min-width:900px){#recipeListBox{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}#recipeListBox .recipe-expand{grid-column:1/-1}#recipeListBox .empty-note{grid-column:1/-1}#recipeListBox{display:grid;grid-template-columns:repeat(2,1fr)}@media (min-width:900px){#recipeListBox{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}.recipe-tile.open{border-color:#E8590C;box-shadow:0 0 0 1.5px #E8590C inset}}
   #recipeListBox{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:start}@media (min-width:900px){#recipeListBox{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}#recipeListBox .recipe-expand{grid-column:1/-1}#recipeRowsBox{display:none}@media (min-width:900px){#recipeListBox{display:none}#recipeRowsBox{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}#recipeRowsBox .recipe-row{grid-column:auto;margin:0}#recipeRowsBox .recipe-expand{grid-column:1/-1}#recipeRowsBox .empty-note{grid-column:1/-1}}@media (min-width:900px){#viewCheckout .co-side{position:static;max-height:none;overflow:visible}}
-.cover-sub{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:12px}.cover-sub-label{font-size:14.5px;font-weight:700;color:var(--brown);margin-bottom:10px}.cover-sub-row{display:flex;gap:8px}.cover-sub-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;background:#fff;box-sizing:border-box}.cover-sub-btn{flex:none;background:linear-gradient(135deg,#F76707,#E8590C);color:#fff;border:none;border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:800;cursor:pointer}.cover-sub-btn:disabled{opacity:.55}.cover-sub-msg{margin-top:9px;font-size:13px;color:var(--muted)}.cover-sub-msg.err{color:var(--red)}footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:36px;padding:0 20px;line-height:1.6}
+.cover-sub{flex:0 0 100%;display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px}.cover-dot-sub{background:#E8590C;box-shadow:0 0 0 5px #FFE8CC}.cover-sub-main{flex:1;min-width:0}.cover-sub-label{font-size:14.5px;font-weight:700;color:var(--brown);margin-bottom:10px}.cover-sub-row{display:flex;gap:8px}.cover-sub-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;background:#fff;box-sizing:border-box}.cover-sub-btn{flex:none;background:linear-gradient(135deg,#F76707,#E8590C);color:#fff;border:none;border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:800;cursor:pointer}.cover-sub-btn:disabled{opacity:.55}.cover-sub-msg{margin-top:9px;font-size:13px;color:var(--muted)}.cover-sub-msg.err{color:var(--red)}footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:36px;padding:0 20px;line-height:1.6}
   footer a{color:var(--green);font-weight:700;text-decoration:none}
   footer a.footer-tel{text-decoration:underline;text-underline-offset:3px}
   .hs-load{text-align:center;padding:34px 10px 28px}
@@ -717,14 +717,17 @@
           <span class="cover-period"><strong data-i18n="orderWindowLabel">주문 기간</strong>: <span data-i18n="orderWindow" id="coverPeriod">월요일 오전 9:00 ~ 화요일 오후 9:00</span></span>
           <span class="note hidden" id="coverStatus"></span>
         </div>
-      </div>
-      <div class="cover-sub" id="coverSubBox">
-        <div class="cover-sub-label" data-i18n="subAlertLabel">주문 알림을 받고 싶으시면 핸드폰 번호를 입력해 주세요</div>
+        <div class="cover-sub" id="coverSubBox">
+          <span class="cover-dot cover-dot-sub"></span>
+          <div class="cover-sub-main">
+            <div class="cover-sub-label" data-i18n="subAlertLabel">주문 알림을 받고 싶으시면 핸드폰 번호를 입력해 주세요</div>
         <div class="cover-sub-row">
           <input type="tel" id="coverSubPhone" data-i18n-ph="subAlertPh" placeholder="핸드폰 번호" autocomplete="tel">
           <button type="button" class="cover-sub-btn" id="coverSubBtn" onclick="hsCoverSubscribe()" data-i18n="subAlertBtn">알림 신청</button>
         </div>
-        <div class="cover-sub-msg hidden" id="coverSubMsg"></div>
+            <div class="cover-sub-msg hidden" id="coverSubMsg"></div>
+          </div>
+        </div>
       </div>
       <div class="cover-actions">
         <button type="button" class="btn-primary cover-order" id="coverOrderBtn" onclick="showView('menu')" data-i18n="orderBtn">주문하기</button>
@@ -1052,7 +1055,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1801</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-1807</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
