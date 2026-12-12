@@ -377,13 +377,13 @@
   #viewCheckout>h2{order:-2}
   #viewCheckout>p{order:-1}
   #viewCheckout>h3.card-title:nth-of-type(1){order:1}
-  #viewCheckout>div.card:nth-of-type(1){order:2}
+  #viewCheckout>div.card:nth-of-type(2){order:2}
   #viewCheckout>h3.card-title:nth-of-type(2){order:3}
-  #viewCheckout>div.card:nth-of-type(2){order:4}
-  .co-side>h3.card-title:nth-of-type(2){order:5}
-  .co-side>div.card:nth-of-type(2){order:6}
-  .co-side>h3.card-title:nth-of-type(1){order:7}
-  .co-side>div.card:nth-of-type(1){order:8}
+  #viewCheckout>div.card:nth-of-type(3){order:4}
+  .co-side>h3.card-title:nth-of-type(1){order:5}
+  .co-side>div.card:nth-of-type(1){order:6}
+  .co-side>h3.card-title:nth-of-type(2){order:7}
+  .co-side>div.card:nth-of-type(2){order:8}
   .co-side>section.co-note{order:9}
   .co-side>.btn-row{order:10}
   .co-note-title{font-size:16.5px;font-weight:800;margin:12px 0 8px}
@@ -861,7 +861,7 @@
       <div class="subtotal-row"><span data-i18n="subtotal">소계</span><span id="cartSubtotal">$0</span></div>
       <div class="note-line" data-i18n="freeDelivNote">배달은 $100 이상 주문 시 10마일 이내 무료입니다.</div>
       <div class="btn-row">
-        <button type="button" class="btn-primary" onclick="showView('checkout')" data-i18n="checkoutBtn">주문하기</button>
+        <button type="button" class="btn-primary" onclick="hsRegularCheckout()" data-i18n="checkoutBtn">주문하기</button>
         <button type="button" class="btn-secondary" onclick="showView('menu')" data-i18n="addMore">메뉴 더 보기</button>
       </div>
     </div>
@@ -1116,7 +1116,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1228</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1306</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2623,7 +2623,7 @@ ko:{
   emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
   shopSub:'주문 수량과 메뉴별 1인분 재료를 곱해 계산한 총 필요량입니다. 장 본 것부터 체크해 보세요.',
-  menuAdminSub:'메뉴를 추가·편집·삭제하고 메뉴별 재료와 인분을 관리할 수 있습니다. 끈 메뉴는 주문 화면에서 바로 사라집니다.',
+  menuAdminSub:'메뉴를 추가·편집·삭제하고 메뉴별 재료와 인분을 관리할 수 있습니다. 숨긴 메뉴는 주문 화면에서 바로 사라집니다.',
   selling:'판매 중', hiddenLbl:'숨김',
   resetBtn:'데이터 초기화',
   resetConfirm:'주문과 메뉴 설정을 모두 지우고 처음 상태로 되돌릴까요?',
@@ -3573,7 +3573,7 @@ function renderMenu(){
   var openNow = isOrderOpen();
   var banner = openNow ? '' : '<div class="closed-banner">' + esc(t('closedBanner').replace('{when}', hsNextOpenText())) + '</div>';
   var subEl = document.querySelector('#viewMenu .page-sub');
-  if(subEl) subEl.textContent = openNow ? t('menuSub') : t('menuSubClosed');
+  if(subEl) subEl.textContent = (openNow || (typeof groupTab !== 'undefined' && groupTab)) ? t('menuSub') : t('menuSubClosed');
   hsEnsureSections();
   var visible = customerOrderedMenus(menu.filter(function(m){ return m.visible; }));
   if(!visible.length){
@@ -3726,7 +3726,7 @@ function submitOrder(){
     var addr = document.getElementById('delivAddr').value.trim();
     if(!addr) return showError(t('errAddr'));
     if(!hsGroupAddrPicked()) return showError('주소 목록에서 정확한 주소를 선택해 주세요. 주소를 입력하면 아래에 뜨는 목록에서 주소를 눌러 주세요.');
-    if(order.total < 100) return showError(t('errDeliveryMin'));
+    if(order.total < 100){ var _dwI = document.getElementById('deliveryWarn'); if(_dwI) _dwI.style.display = 'none'; return showError(t('errDeliveryMin')); }
     order.addr = addr; order.win = '';
     order.lat = delivLat; order.lng = delivLng;
     order.exactTime = '';
@@ -3742,7 +3742,6 @@ function submitOrder(){
   hsRegPlaceOrder(order);
 }
 function hsRegPlaceOrder(order){
-  if(!hsOrderConfirmOK(order)){ showError(''); return; }
   showError('');
   lastOrder = order;
   renderConfirm(order);
@@ -4788,12 +4787,9 @@ function deleteMenu(id){
 }
 function deleteOrder(idx){
   var gone = orders[idx];
-  if(!gone) return;
-  var who = (gone.no || '') + (gone.name ? ' · ' + gone.name : '') + (gone.total != null ? ' · ' + money(gone.total) : '');
-  if(!confirm('이 주문을 삭제할까요?\n' + who + '\n삭제하면 되돌릴 수 없습니다.')) return;
   orders.splice(idx, 1);
   saveJSON(LS_ORDERS, orders);
-  if(gone.no) hsDeleteOrderDoc(gone.no);
+  if(gone && gone.no) hsDeleteOrderDoc(gone.no);
   renderAdmin();
 }
 function resetAll(){
@@ -8944,11 +8940,13 @@ function hsGroupDateLabel(v){
 }
 function hsShowMenuTab(g){
   groupTab = !!g;
-  if(!g){ try{ sessionStorage.removeItem('hs_group_mode'); }catch(e){} }
+  if(!g) hsClearGroupMode();
   var ml = document.getElementById('menuList'); if(ml) ml.classList.toggle('hidden', groupTab);
   var gb = document.getElementById('groupMenuBox'); if(gb) gb.classList.toggle('hidden', !groupTab);
   var tr = document.getElementById('mtabRegular'); if(tr) tr.classList.toggle('active', !groupTab);
   var tg = document.getElementById('mtabGroup'); if(tg) tg.classList.toggle('active', groupTab);
+  var _subI = document.querySelector('#viewMenu .page-sub');
+  if(_subI) _subI.textContent = groupTab ? t('menuSub') : (isOrderOpen() ? t('menuSub') : t('menuSubClosed'));
   if(groupTab) renderGroupMenu();
 }
 function groupQtyHTML(id){
@@ -8987,6 +8985,17 @@ function renderGroupMenu(){
     '<div class="group-bar"><div class="group-bar-total">합계 ' + money(total) + (total > 0 && total < min ? ' <span class="group-short">(최소 $' + min + '까지 $' + (min - total) + ' 부족)</span>' : '') + '</div>' +
     '<button type="button" class="btn-primary" onclick="hsGroupCheckout()" ' + (groupCount() === 0 ? 'disabled' : '') + '>단체 주문하기</button></div>';
 }
+function hsClearGroupMode(){
+  window.__hsGroupMode = false;
+  try{ sessionStorage.removeItem('hs_group_mode'); }catch(e){}
+  var gdb = document.getElementById('groupDateBlock'); if(gdb) gdb.classList.add('hidden');
+  var pb = document.getElementById('pickupBlock'); if(pb) pb.classList.toggle('hidden', fulfill !== 'pickup');
+  if(typeof hsGroupCheckoutHints === 'function') hsGroupCheckoutHints();
+}
+function hsRegularCheckout(){
+  hsClearGroupMode();
+  showView('checkout');
+}
 function hsGroupCheckout(){
   if(!groupCount()) return;
   window.__hsGroupMode = true;
@@ -9009,7 +9018,8 @@ function hsGroupCheckoutUI(){
     sb.innerHTML = groupEntries().map(function(e){
       return '<div class="summary-line"><span>' + esc(groupItemName(e.item)) + ' × ' + e.qty + '</span><span>' + money(e.item.price * e.qty) + '</span></div>';
     }).join('') + '<div class="summary-line total"><span>' + esc(t('total')) + '</span><span>' + money(groupTotal()) + '</span></div>' +
-    '<div class="hint" style="margin-top:8px">단체 주문 · 최소 $' + groupMin() + ' · 토요일/일요일 배달 또는 픽업 · 배달 ' + groupMaxMiles() + '마일 이내</div>';
+    '<div class="hint" style="margin-top:8px">단체 주문 · 최소 $' + groupMin() + ' · 토요일/일요일 배달 또는 픽업 · 배달 ' + groupMaxMiles() + '마일 이내</div>' +
+    (groupTotal() > 0 && groupTotal() < groupMin() ? '<div class="warn" style="display:block;margin-top:8px">단체 주문은 최소 $' + groupMin() + ' 이상부터 가능합니다. 현재 주문 금액은 $' + groupTotal() + '입니다. 메뉴를 더 담아 주세요.</div>' : '');
   }
   hsGroupCheckoutHints();
 }
@@ -9068,23 +9078,7 @@ function hsGroupSubmit(){
   }
   hsGroupPlaceOrder(order);
 }
-function hsOrderConfirmOK(order){
-  var lines = ['주문 내용을 확인해 주세요.', ''];
-  lines.push('주문자: ' + (order.name || '') + ' · ' + (order.phone || ''));
-  if(order.group) lines.push('단체 주문: ' + (order.groupName || ''));
-  if(order.fulfill === 'delivery') lines.push('배달 주소: ' + (order.addr || ''));
-  else lines.push('픽업으로 수령');
-  if(order.pday) lines.push('날짜: ' + order.pday);
-  else if(order.slot) lines.push('픽업 시간: ' + order.slot);
-  var cnt = (order.items || []).reduce(function(s, it){ return s + (it.qty || 0); }, 0);
-  lines.push('품목 ' + cnt + '개 · 합계 ' + money(order.total));
-  lines.push('');
-  lines.push('이대로 주문을 접수할까요?');
-  return confirm(lines.join('\n'));
-}
 function hsGroupPlaceOrder(order){
-  if(!hsOrderConfirmOK(order)){ showError(''); return; }
-  try{ sessionStorage.removeItem('hs_group_mode'); }catch(e){}
   showError('');
   lastOrder = order;
   renderConfirm(order);
