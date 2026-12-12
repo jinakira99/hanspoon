@@ -102,9 +102,10 @@
   .cover-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;padding:8px 0 6px}
   @media(min-width:560px){.cover-strip{grid-template-columns:repeat(4,1fr)}}
   .cover-strip-item{width:100%;min-width:0;border:none;background:none;padding:0;
-    text-align:left;cursor:pointer;font-family:inherit}
+    text-align:left;cursor:pointer;font-family:inherit;position:relative}
   .cover-strip-item img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;
     display:block;background:var(--cream-soft);border:1px solid var(--line)}
+  .cover-kit-badge{position:absolute;top:8px;left:8px;margin-left:0;z-index:2}
   .cover-strip-name{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-top:6px;line-height:1.3}
   .cover-strip-price{display:block;font-size:12px;color:var(--green);font-weight:800}
   .cover-logo{width:min(330px,84%);height:auto;display:block;margin:0 auto 6px}
@@ -344,8 +345,15 @@
   .sms-rcpt .sms-del{flex:0 0 auto;padding:6px 12px;border-color:#c0392b;color:#c0392b;background:#fff}
   .sms-rcpt .sms-del.armed{background:#c0392b;color:#fff}
   #adminMenu .menu-tile{touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-  #adminMenu .menu-tile img{-webkit-user-drag:none}
+  #adminMenu .menu-tile img{-webkit-user-drag:none;touch-action:pan-y;pointer-events:none}
+  #adminMenu .menu-tile .mtile-name{touch-action:pan-y}
+  #adminMenu .menu-grid{touch-action:pan-y}
   .group-badge{display:inline-block;background:#2f7d4f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+  .cart-group-sec{grid-column:1/-1;margin-top:20px;border-top:2px solid var(--line);padding-top:14px}
+  .cart-group-head{margin-bottom:10px}
+  .cart-group-head .group-badge{margin-left:0}
+  .cart-group-total{display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin:12px 0}
+  .cart-group-btn{width:100%;margin-top:4px}
   .hs-menu-tabs{display:flex;gap:8px;margin:14px 0 4px}
   .hs-menu-tabs button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--cream-soft);color:var(--brown);font-size:15.5px;font-weight:800;font-family:inherit;cursor:pointer}
   .hs-menu-tabs button.active{background:var(--green);color:#fff;border-color:var(--green)}
@@ -572,6 +580,9 @@
   #adminOrder .sec-title{flex:1;font-size:16px;font-weight:800;cursor:text;padding:4px 2px;min-width:0}
   #adminOrder .sec-count{color:#8a8378;font-size:12.5px;font-weight:600;flex:none}
   #adminOrder .sec-del{background:none;border:none;color:#b0552f;font-size:19px;cursor:pointer;padding:2px 8px;line-height:1;flex:none}
+  #groupReorderBox .sec-row{background:#faf1e3}
+  #groupReorderBox .sec-title{flex:1;font-size:16px;font-weight:800;cursor:text;padding:4px 2px;min-width:0}
+  #groupReorderBox .sec-del{background:none;border:none;color:#b0552f;font-size:19px;cursor:pointer;padding:2px 8px;line-height:1;flex:none}
   .sec-title-input{width:100%;font:inherit;font-size:16px;font-weight:800;border:1.5px solid #E8590C;border-radius:8px;padding:5px 8px;box-sizing:border-box;background:#fff}
   .sec-add-btn{display:block;margin:10px 0 14px;background:#fff;border:1.5px dashed #d8c9a8;color:#8a6d3b;border-radius:999px;padding:9px 18px;font-weight:800;font-size:14px;cursor:pointer}
   .reorder-row.drag-on{box-shadow:0 10px 28px rgba(62,42,32,.30);transform:scale(1.02);position:relative;z-index:6;background:#fff;cursor:grabbing;transition:none}
@@ -1116,7 +1127,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1320</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1347</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2982,6 +2993,7 @@ function renderCoverHeroStrip(){
     var tileFn = function(m){
       return '<button type="button" class="cover-strip-item" onclick="showView(\'menu\')">' +
         '<img src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '" loading="lazy">' +
+        (m.kit ? '<span class="menu-badge cover-kit-badge">' + esc(t('kitBadge')) + '</span>' : '') +
         '<span class="cover-strip-name">' + esc(itemName(m)) + '</span>' +
         '<span class="cover-strip-price">' + money(m.price) + '</span>' +
       '</button>';
@@ -3175,7 +3187,7 @@ function setLang(l){
 /* ================= 화면 전환 ================= */
 var VIEWS = ['cover','menu','cart','checkout','confirm','recipes','story','admin','myorders'];
 function showView(v){
-  if((v === 'cart' || v === 'checkout') && !isOrderOpen() && !window.__hsGroupMode) v = 'menu';
+  if((v === 'cart' || v === 'checkout') && !isOrderOpen()) v = 'menu';
   var __prevView = view;
   view = v;
   if(window.__hsFetchPhotos) window.__hsFetchPhotos();
@@ -3573,7 +3585,7 @@ function renderMenu(){
   var openNow = isOrderOpen();
   var banner = openNow ? '' : '<div class="closed-banner">' + esc(t('closedBanner').replace('{when}', hsNextOpenText())) + '</div>';
   var subEl = document.querySelector('#viewMenu .page-sub');
-  if(subEl) subEl.textContent = (openNow || (typeof groupTab !== 'undefined' && groupTab)) ? t('menuSub') : t('menuSubClosed');
+  if(subEl) subEl.textContent = openNow ? t('menuSub') : t('menuSubClosed');
   hsEnsureSections();
   var visible = customerOrderedMenus(menu.filter(function(m){ return m.visible; }));
   if(!visible.length){
@@ -3619,7 +3631,9 @@ function renderCart(){
   var wrap = document.getElementById('cartList');
   var entries = cartEntries();
   var footer = document.getElementById('cartFooter');
+  var gHtml = (typeof hsCartGroupHTML === 'function') ? hsCartGroupHTML() : '';
   if(!entries.length){
+    if(gHtml){ wrap.innerHTML = gHtml; footer.classList.add('hidden'); return; }
     wrap.innerHTML = '<div class="empty-menu">' + esc(t('cartEmpty')) + '</div>';
     footer.classList.add('hidden');
     return;
@@ -3639,8 +3653,46 @@ function renderCart(){
         '<div class="cart-line-amount">' + money(m.price * e.qty) + '</div>' +
       '</div>' +
     '</div>';
-  }).join('');
+  }).join('') + gHtml;
   document.getElementById('cartSubtotal').textContent = money(cartTotal());
+}
+/* FIX1215K: 장바구니 단체 섹션 — 단체 카트가 비어 있지 않을 때만 HTML을 만든다.
+   수량 버튼은 단체 흐름의 groupChangeQty를 그대로 쓰고, 뒤에 renderCart를 붙여
+   장바구니 화면도 다시 그리게 한다. */
+function hsCartGroupQty(btn, d){
+  if(!btn) return;
+  groupChangeQty(btn.getAttribute('data-gid'), d);
+  renderCart();
+}
+function hsCartGroupHTML(){
+  if(typeof groupEntries !== 'function' || typeof groupTotal !== 'function') return '';
+  var ge = groupEntries();
+  if(!ge.length) return '';
+  var lines = ge.map(function(e){
+    var m = e.item;
+    return '<div class="cart-line">' +
+      '<img class="cart-thumb" src="' + esc(photoSrc(m)) + '" alt="' + esc(groupItemName(m)) + '">' +
+      '<div class="cart-line-info">' +
+        '<div class="cart-line-name">' + esc(groupItemName(m)) + '</div>' +
+        '<div class="cart-line-price">' + money(m.price) + '</div>' +
+      '</div>' +
+      '<div class="cart-line-right">' +
+        '<button type="button" class="remove-btn" data-gid="' + esc(m.id) + '" onclick="hsCartGroupQty(this,-9999)" aria-label="remove">×</button>' +
+        '<div class="qty sm">' +
+          '<button type="button" class="minus" data-gid="' + esc(m.id) + '" onclick="hsCartGroupQty(this,-1)" aria-label="-">−</button>' +
+          '<span class="count">' + e.qty + '</span>' +
+          '<button type="button" data-gid="' + esc(m.id) + '" onclick="hsCartGroupQty(this,1)" aria-label="+">+</button>' +
+        '</div>' +
+        '<div class="cart-line-amount">' + money(m.price * e.qty) + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="cart-group-sec">' +
+    '<div class="cart-group-head"><span class="group-badge">단체 주문</span></div>' +
+    lines +
+    '<div class="cart-group-total"><span>' + esc(t('total')) + '</span><span>' + money(groupTotal()) + '</span></div>' +
+    '<button type="button" class="btn-primary cart-group-btn" onclick="hsGroupCheckout()">단체 주문하기</button>' +
+  '</div>';
 }
 
 /* ================= 결제 화면 ================= */
@@ -3700,8 +3752,8 @@ function nextOrderNo(){
   return 'HS-' + mm + dd + '-' + seq;
 }
 function submitOrder(){
-  if(window.__hsGroupMode) return hsGroupSubmit();
   if(!isOrderOpen()) return showError(t('closedBlockMsg'));
+  if(window.__hsGroupMode) return hsGroupSubmit();
   var entries = cartEntries();
   var name = document.getElementById('custName').value.trim();
   var phone = document.getElementById('custPhone').value.trim();
@@ -5448,7 +5500,28 @@ var storySocialLoaded = false;
 var storySocialLoading = false;
 var storyLiked = loadJSON('hs_story_likes', {});
 if(!storyLiked || typeof storyLiked !== 'object' || Array.isArray(storyLiked)) storyLiked = {};
-function storyIsAdmin(){ try{ return hsHasSession(); }catch(e){ return false; } }
+/* FIX1215K: hsHasSession()은 토큰 '존재'만 봐서, 예전에 로그인한 적 있는
+   브라우저에는 만료된 세션이 남아 손님에게도 관리자 컨트롤이 샜다.
+   유효기간이 지난 세션은 관리자로 치지 않고, 갱신을 한 번 시도해 성공하면
+   이야기 화면을 다시 그린다(현역 관리자의 동작은 그대로). */
+var hsStoryRefrPending = false;
+function storyIsAdmin(){
+  try{
+    if(!hsHasSession()) return false;
+    var a = authState();
+    if(a && a.expiresAt && a.expiresAt <= Date.now()){
+      if(!hsStoryRefrPending && typeof hsRefresh === 'function'){
+        hsStoryRefrPending = true;
+        hsRefresh(false).then(function(tok){
+          hsStoryRefrPending = false;
+          if(tok && typeof view !== 'undefined' && view === 'story'){ try{ renderStory(); }catch(e){} }
+        });
+      }
+      return false;
+    }
+    return true;
+  }catch(e){ return false; }
+}
 function storyById(id){ for(var i = 0; i < storyPosts.length; i++) if(storyPosts[i].id === id) return storyPosts[i]; return null; }
 function storyPlainText(p){
   var src = (typeof lang !== 'undefined' && lang === 'en' && p.textEn) ? p.textEn : (p.text || '');
@@ -6080,10 +6153,10 @@ var HS_BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALA
 var photoLocalPreview = null;
 function adminThumbHTML(m){
   var src = (typeof photoSrc === 'function') ? photoSrc(m) : '';
-  if(src) return '<img class="mrow-thumb" data-hsphoto="' + esc(m.id) + '" src="' + esc(src) + '" alt="">';
+  if(src) return '<img class="mrow-thumb" draggable="false" data-hsphoto="' + esc(m.id) + '" src="' + esc(src) + '" alt="">';
   if(m && typeof m.photo === 'string' && m.photo.indexOf('fs:') === 0){
     /* 사진 문서를 아직 가져오는 중 — 도착하면 refreshAdminPhotoImgs가 채운다 */
-    return '<img class="mrow-thumb" data-hsphoto="' + esc(m.id) + '" src="' + HS_BLANK_IMG + '" alt="">';
+    return '<img class="mrow-thumb" draggable="false" data-hsphoto="' + esc(m.id) + '" src="' + HS_BLANK_IMG + '" alt="">';
   }
   return '<div class="mrow-thumb mrow-nophoto">' + esc(t('photoNone')) + '</div>';
 }
@@ -8918,6 +8991,21 @@ function groupVisibleItems(){
     return ia - ib;
   });
 }
+/* FIX1215K: 단체 소제목 — groupOrderIds 안에 'H::제목' 항목으로 저장한다.
+   소제목이 없는 기존 순서 배열과 그대로 호환되고, 소제목은 주문 대상이 아니다
+   (groupEntries/groupTotal은 groupCart만 보므로 닿지 않는다). */
+function hsGroupIsHead(e){ return typeof e === 'string' && e.indexOf('H::') === 0; }
+function hsGroupHeadText(e){ return String(e).slice(3); }
+function groupSequence(){
+  var out = [], seen = {};
+  groupOrderIds.forEach(function(e, gi){
+    if(hsGroupIsHead(e)){ out.push({head: hsGroupHeadText(e), rid: e, gidx: gi}); return; }
+    var m = groupById(e);
+    if(m && m.group && !seen[e]){ seen[e] = 1; out.push({item: m, gidx: gi}); }
+  });
+  groupVisibleItems().forEach(function(m){ if(!seen[m.id]){ seen[m.id] = 1; out.push({item: m, gidx: -1}); } });
+  return out;
+}
 function groupEntries(){ return Object.keys(groupCart).map(function(id){ var m = groupById(id); return (m && m.group) ? {item: m, qty: groupCart[id]} : null; }).filter(Boolean); }
 function groupTotal(){ return groupEntries().reduce(function(s, e){ return s + e.item.price * e.qty; }, 0); }
 function groupCount(){ return groupEntries().reduce(function(s, e){ return s + e.qty; }, 0); }
@@ -8947,7 +9035,7 @@ function hsShowMenuTab(g){
   var tr = document.getElementById('mtabRegular'); if(tr) tr.classList.toggle('active', !groupTab);
   var tg = document.getElementById('mtabGroup'); if(tg) tg.classList.toggle('active', groupTab);
   var _subI = document.querySelector('#viewMenu .page-sub');
-  if(_subI) _subI.textContent = groupTab ? t('menuSub') : (isOrderOpen() ? t('menuSub') : t('menuSubClosed'));
+  if(_subI) _subI.textContent = isOrderOpen() ? t('menuSub') : t('menuSubClosed');
   if(groupTab) renderGroupMenu();
 }
 function groupQtyHTML(id){
@@ -8967,12 +9055,14 @@ function renderGroupMenu(){
   var box = document.getElementById('groupMenuBox'); if(!box) return;
   var min = groupMin();
   var info = '<div class="group-info">단체 주문은 $' + min + ' 이상부터 가능합니다. 배달/픽업은 토요일·일요일만 가능하고, ' + groupMaxMiles() + '마일 이내 배달이 가능합니다.</div>';
-  var vis = groupVisibleItems();
-  if(!vis.length){
+  if(!isOrderOpen()) info += '<div class="closed-banner">' + esc(t('closedBanner').replace('{when}', hsNextOpenText())) + '</div>';
+  var seq = groupSequence();
+  var hasItems = seq.some(function(en){ return !!en.item; });
+  if(!hasItems){
     box.innerHTML = info + '<div class="empty-menu">단체 메뉴를 준비 중입니다. 단체 주문 문의는 전화로 부탁드립니다.</div>';
     return;
   }
-  var cards = vis.map(function(m){
+  var cardFn = function(m){
     return '<div class="menu-card">' +
       '<img class="menu-photo" src="' + esc(photoSrc(m)) + '" alt="' + esc(groupItemName(m)) + '" loading="lazy">' +
       '<div class="menu-info">' +
@@ -8980,9 +9070,20 @@ function renderGroupMenu(){
         '<div class="menu-desc">' + esc(groupItemDesc(m)) + '</div>' +
         '<div class="menu-bottom"><span class="menu-price">' + money(m.price) + '</span>' + groupQtyHTML(m.id) + '</div>' +
       '</div></div>';
-  }).join('');
+  };
+  var body = '', gridOpen = false;
+  seq.forEach(function(en){
+    if(en.head !== undefined){
+      if(gridOpen){ body += '</div>'; gridOpen = false; }
+      body += '<h3 class="menu-sec-title">' + esc(en.head) + '</h3>';
+    } else {
+      if(!gridOpen){ body += '<div class="group-grid">'; gridOpen = true; }
+      body += cardFn(en.item);
+    }
+  });
+  if(gridOpen) body += '</div>';
   var total = groupTotal();
-  box.innerHTML = info + '<div class="group-grid">' + cards + '</div>' +
+  box.innerHTML = info + body +
     '<div class="group-bar"><div class="group-bar-total">합계 ' + money(total) + (total > 0 && total < min ? ' <span class="group-short">(최소 $' + min + '까지 $' + (min - total) + ' 부족)</span>' : '') + '</div>' +
     '<button type="button" class="btn-primary" onclick="hsGroupCheckout()" ' + (groupCount() === 0 ? 'disabled' : '') + '>단체 주문하기</button></div>';
 }
@@ -8998,6 +9099,7 @@ function hsRegularCheckout(){
   showView('checkout');
 }
 function hsGroupCheckout(){
+  if(!isOrderOpen()) return showError(t('closedBlockMsg'));
   if(!groupCount()) return;
   window.__hsGroupMode = true;
   try{ sessionStorage.setItem('hs_group_mode', '1'); }catch(e){}
@@ -9165,7 +9267,14 @@ function hsGroupSaveEdits(){
 }
 function renderGroupAdmin(){
   var el = document.getElementById('adminGroup'); if(!el) return;
-  var rows = groupVisibleItems().map(function(m){
+  var rows = groupSequence().map(function(en){
+    if(en.head !== undefined){
+      return '<div class="menu-admin-row reorder-row sec-row" data-rid="' + esc(en.rid) + '">' +
+        '<span class="drag-handle" aria-hidden="true">⠿</span>' +
+        '<span class="sec-title" onclick="hsGroupHeadEdit(this, ' + en.gidx + ')">' + esc(en.head) + '</span>' +
+        '<button type="button" class="sec-del" onclick="hsGroupHeadDel(event, ' + en.gidx + ')" aria-label="소제목 삭제">×</button></div>';
+    }
+    var m = en.item;
     return '<div class="menu-admin-row reorder-row" data-rid="' + esc(m.id) + '">' +
       '<span class="drag-handle" aria-hidden="true">⠿</span>' +
       (typeof adminThumbHTML === 'function' ? adminThumbHTML(m) : '') +
@@ -9180,10 +9289,53 @@ function renderGroupAdmin(){
       '<p class="hint" style="margin-top:8px">단체 주문은 최소 금액 이상일 때만 접수됩니다. 배달/픽업 날짜는 토요일·일요일만 선택할 수 있습니다. 단체 배달은 도로 거리 기준으로 최대 배달 거리 이내의 주소만 가능합니다.</p></div>' +
     '<h3 class="card-title">단체 메뉴 주문 화면 보기</h3>' +
       '<p class="page-sub" style="margin-top:14px">왼쪽 손잡이(⠿)를 잡고 위아래로 끌어서 순서를 바꾸세요. 손을 놓으면 바로 저장됩니다.</p>' +
+      '<button type="button" class="sec-add-btn" onclick="hsGroupHeadAdd()">+ 소제목 추가</button>' +
       '<div id="groupReorderBox">' + (rows || '<div class="empty-note">아직 단체 메뉴로 지정된 메뉴가 없습니다. 메뉴 관리에서 각 메뉴의 단체 메뉴 체크박스를 켜 주세요.</div>') + '</div>' +
     '<h3 class="card-title">단체 메뉴 지정 방법</h3><div class="card">' +
       '<p class="hint">단체 메뉴로 보여줄 메뉴는 위쪽 탭의 \'메뉴 관리\'에서 각 메뉴를 열고 \'단체 메뉴\' 체크박스를 켜 주세요. 판매 중이 아닌 메뉴도 단체 메뉴로 지정하면 단체 탭에만 보입니다. 이름·가격·사진 수정도 메뉴 관리에서 합니다.</p></div>';
   hsGroupBindDrag();
+}
+/* FIX1215K: 단체 소제목 추가/수정/삭제 — 일반 메뉴 소제목(hsEditSectionTitle)과 같은 방식 */
+function hsGroupHeadAdd(){
+  groupOrderIds.push('H::새 소제목');
+  hsGroupSaveOrder(); renderGroupAdmin();
+  if(groupTab) renderGroupMenu();
+}
+function hsGroupHeadDel(ev, gi){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  if(gi < 0 || gi >= groupOrderIds.length || !hsGroupIsHead(groupOrderIds[gi])) return;
+  groupOrderIds.splice(gi, 1);
+  hsGroupSaveOrder(); renderGroupAdmin();
+  if(groupTab) renderGroupMenu();
+}
+function hsGroupHeadEdit(el, gi){
+  if(!el || el.querySelector('input')) return;
+  if(gi < 0 || gi >= groupOrderIds.length || !hsGroupIsHead(groupOrderIds[gi])) return;
+  var cur = hsGroupHeadText(groupOrderIds[gi]);
+  var input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'sec-title-input';
+  input.value = cur;
+  el.textContent = '';
+  el.appendChild(input);
+  input.focus();
+  try{ input.select(); }catch(e){}
+  var done = false;
+  function commit(save){
+    if(done) return; done = true;
+    var v = (input.value || '').replace(/\s+/g, ' ').trim();
+    if(save && v && v !== cur){ groupOrderIds[gi] = 'H::' + v; hsGroupSaveOrder(); }
+    renderGroupAdmin();
+    if(groupTab) renderGroupMenu();
+  }
+  input.addEventListener('blur', function(){ commit(true); });
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); input.blur(); }
+    else if(e.key === 'Escape'){ input.value = cur; input.blur(); }
+    e.stopPropagation();
+  });
+  input.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  input.addEventListener('click', function(e){ e.stopPropagation(); });
 }
 /* 순서 드래그 — 일반 메뉴 '손님 화면 순서'와 같은 방식 (행 드래그 → 저장) */
 var hsGroupDrag = null;
