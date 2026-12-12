@@ -871,6 +871,7 @@
   <section id="viewCheckout" class="hidden">
     <h2 class="page-title" data-i18n="checkoutTitle">주문 정보</h2>
     <p class="page-sub" data-i18n="checkoutSub">연락처와 수령 방법을 입력해 주세요.</p>
+    <div class="group-info hidden" id="groupInfoNote"></div>
 
     <h3 class="card-title" data-i18n="contactTitle">연락처</h3>
     <div class="card">
@@ -912,6 +913,7 @@
           <input type="text" id="timeRequest" data-i18n-ph="timeReqPh" placeholder="예: 오후 1시 이전 / 오후 5시 이후" autocomplete="off">
         </div>
         <div class="hint" data-i18n="freeDelivNote">배달은 $100 이상 주문 시 10마일 이내 무료입니다.</div>
+        <div class="hint hidden" id="groupDelivNote"></div>
         <div class="warn" id="deliveryWarn" data-i18n="delivWarn">배달은 $100 이상 주문 시 가능합니다. 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.</div>
       </div>
       <div id="groupDateBlock" class="hidden" style="margin-top:16px">
@@ -1114,7 +1116,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1157</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1209</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3767,6 +3769,7 @@ function renderConfirm(order){
 function newOrder(){
   cart = {}; saveCart();
   window.__hsGroupMode = false; var _gdb = document.getElementById('groupDateBlock'); if(_gdb) _gdb.classList.add('hidden'); var _pb2 = document.getElementById('pickupBlock'); if(_pb2) _pb2.classList.remove('hidden');
+  if(typeof hsGroupCheckoutHints === 'function') hsGroupCheckoutHints();
   pickupSlot = ''; deliveryWindow = '';
   document.getElementById('custName').value = '';
   document.getElementById('custPhone').value = '';
@@ -8986,8 +8989,21 @@ function hsGroupCheckoutUI(){
     sb.innerHTML = groupEntries().map(function(e){
       return '<div class="summary-line"><span>' + esc(groupItemName(e.item)) + ' × ' + e.qty + '</span><span>' + money(e.item.price * e.qty) + '</span></div>';
     }).join('') + '<div class="summary-line total"><span>' + esc(t('total')) + '</span><span>' + money(groupTotal()) + '</span></div>' +
-    '<div class="hint" style="margin-top:8px">단체 주문 · 최소 $' + groupMin() + ' · 토요일/일요일 배달 또는 픽업</div>';
+    '<div class="hint" style="margin-top:8px">단체 주문 · 최소 $' + groupMin() + ' · 토요일/일요일 배달 또는 픽업 · 배달 ' + groupMaxMiles() + '마일 이내</div>';
   }
+  hsGroupCheckoutHints();
+}
+function hsGroupInfoText(){
+  return '단체 주문은 $' + groupMin() + ' 이상부터 가능합니다. 배달/픽업은 토요일·일요일만 가능하고, ' + groupMaxMiles() + '마일 이내 배달이 가능합니다.';
+}
+function hsGroupCheckoutHints(){
+  var g = !!window.__hsGroupMode;
+  var gi = document.getElementById('groupInfoNote');
+  if(gi){ gi.textContent = hsGroupInfoText(); gi.classList.toggle('hidden', !g); }
+  var fn = document.querySelector('#deliveryBlock [data-i18n="freeDelivNote"]');
+  if(fn) fn.style.display = g ? 'none' : '';
+  var gd = document.getElementById('groupDelivNote');
+  if(gd){ gd.textContent = '단체 배달은 ' + groupMaxMiles() + '마일 이내 주소만 가능합니다. 주소를 입력하면 아래에 뜨는 목록에서 정확한 주소를 눌러 주세요.'; gd.classList.toggle('hidden', !g); }
 }
 function hsGroupSubmit(){
   var name = document.getElementById('custName').value.trim();
@@ -9224,6 +9240,7 @@ function hsRenderGroupOrders(){
   showView = function(v){
     _showView(v);
     if(window.__hsGroupMode && v === 'checkout') hsGroupCheckoutUI();
+    if(v === 'checkout' && typeof hsGroupCheckoutHints === 'function') hsGroupCheckoutHints();
     if(v === 'menu' && groupTab) renderGroupMenu();
   };
   var _setFulfill = setFulfill;
@@ -9233,6 +9250,7 @@ function hsRenderGroupOrders(){
       var pb = document.getElementById('pickupBlock'); if(pb) pb.classList.add('hidden');
       var gb = document.getElementById('groupDateBlock'); if(gb) gb.classList.remove('hidden');
       var w = document.getElementById('deliveryWarn'); if(w) w.style.display = 'none';
+      if(typeof hsGroupCheckoutHints === 'function') hsGroupCheckoutHints();
     }
   };
   var _renderAdmin = renderAdmin;
