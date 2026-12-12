@@ -345,8 +345,9 @@
   .prep-btn.done-btn.undo{background:#fff;color:#2f7d4f}
   .sms-rcpt .sms-del{flex:0 0 auto;padding:6px 12px;border-color:#c0392b;color:#c0392b;background:#fff}
   .sms-rcpt .sms-del.armed{background:#c0392b;color:#fff}
-  #adminMenu .menu-tile{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-  #adminMenu .menu-tile img{-webkit-user-drag:none}
+  #adminMenu .menu-tile{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;overflow:visible}
+  #adminMenu .menu-tile img{-webkit-user-drag:none;pointer-events:none}
+  #adminMenu .menu-tile .mtile-name{pointer-events:none}
   .group-badge{display:inline-block;background:#2f7d4f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
   .cart-group-sec{grid-column:1/-1;margin-top:20px;border-top:2px solid var(--line);padding-top:14px}
   .cart-group-head{margin-bottom:10px}
@@ -436,7 +437,7 @@
 .menu-tile .mrow-nophoto{width:100%;height:auto;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;margin:0;flex:none}
 .mtile-name{font-size:13px;font-weight:600;line-height:1.3;padding:7px 4px 0;word-break:keep-all}
 .mtile-editor{grid-column:1/-1;text-align:left;cursor:default}
-#adminMenu .menu-tile .mrow-thumb{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:0;display:block;margin:0}
+#adminMenu .menu-tile .mrow-thumb{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:10px 10px 0 0;display:block;margin:0;pointer-events:none}
 #adminMenu .menu-tile .mrow-nophoto{width:100%;height:auto;aspect-ratio:1/1}
 @media(min-width:900px){.menu-grid{grid-template-columns:repeat(5,1fr)}}
   .menu-admin-row input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);flex-shrink:0}
@@ -1005,6 +1006,7 @@
     <div class="card admin-tabs-card">
     <div class="admin-tabs" id="adminTabGrid">
       <button type="button" id="atabOrders" class="active" data-tabkey="orders" onclick="showAdminTab('orders')" data-i18n="tabOrders">주문 목록</button>
+      <button type="button" id="atabGorders" data-tabkey="gorders" onclick="showAdminTab('gorders')">단체 주문 목록</button>
       <button type="button" id="atabAgg" data-tabkey="agg" onclick="showAdminTab('agg')" data-i18n="tabAgg">주문 집계</button>
       <button type="button" id="atabShop" data-tabkey="shop" onclick="showAdminTab('shop')" data-i18n="tabShop">장보기 리스트</button>
       <button type="button" id="atabMenu" data-tabkey="menu" onclick="showAdminTab('menu')" data-i18n="tabMenu">메뉴 관리</button>
@@ -1014,7 +1016,7 @@
       <button type="button" id="atabCarts" data-tabkey="carts" onclick="showAdminTab('carts')" data-i18n="tabCarts">장바구니 현황</button>
       <button type="button" id="atabSms" data-tabkey="sms" onclick="showAdminTab('sms')" data-i18n="tabSms">문자 보내기</button>
       <button type="button" id="atabHero" data-tabkey="hero" onclick="showAdminTab('hero')" data-i18n="tabHero">대문 이미지</button>
-      <button type="button" id="atabGroup" data-tabkey="group" onclick="showAdminTab('group')">단체 메뉴</button>
+      <button type="button" id="atabGroup" data-tabkey="group" onclick="showAdminTab('group')">단체 손님 화면 순서</button>
     </div>
     </div>
 
@@ -1031,7 +1033,7 @@
       </div>
     </div>
     <div id="adminOrders"></div>
-    <div id="adminGroupOrdersWrap">
+    <div id="adminGorders" class="hidden">
       <h3 class="card-title">단체 주문 목록</h3>
       <div id="adminGroupOrders"></div>
     </div>
@@ -1128,7 +1130,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1441</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1457</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3207,7 +3209,7 @@ function showView(v){
   if(v === 'cart') renderCart();
   if(v === 'checkout'){ renderSummary(); if(typeof custOnCheckout === 'function') custOnCheckout(); }
   if(v === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
-  if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); if(typeof showAdminTab === 'function'){ var __t2 = null; try{ __t2 = localStorage.getItem('hs_admin_tab'); }catch(e){} showAdminTab(['orders','agg','shop','menu','recipes','order','cust','carts','sms','hero','group'].indexOf(__t2) >= 0 ? __t2 : adminTab); } }
+  if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); if(typeof showAdminTab === 'function'){ var __t2 = null; try{ __t2 = localStorage.getItem('hs_admin_tab'); }catch(e){} showAdminTab(['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','group'].indexOf(__t2) >= 0 ? __t2 : adminTab); } }
   window.scrollTo({top:0});
   saveViewState();
   try{
@@ -3694,6 +3696,7 @@ function hsCartGroupHTML(){
   }).join('');
   return '<div class="cart-group-sec">' +
     '<div class="cart-group-head"><span class="group-badge">단체 주문</span></div>' +
+    '<div class="group-info">' + esc(hsGroupInfoText()) + '</div>' +
     lines +
     '<div class="cart-group-total"><span>' + esc(t('total')) + '</span><span>' + money(groupTotal()) + '</span></div>' +
     '<div class="error-msg" id="cartGroupError"></div>' +
@@ -3842,7 +3845,7 @@ function newOrder(){
 }
 
 /* ================= 관리자 ================= */
-var HS_TAB_KEYS = ['orders', 'agg', 'shop', 'menu', 'recipes', 'order', 'cust', 'carts', 'sms', 'hero', 'group'];
+var HS_TAB_KEYS = ['orders', 'gorders', 'agg', 'shop', 'menu', 'recipes', 'order', 'cust', 'carts', 'sms', 'hero', 'group'];
 function hsTabKeyOf(btn){ return btn.getAttribute('data-tabkey'); }
 function applyTabOrder(){
   var grid = document.getElementById('adminTabGrid'); if(!grid) return;
@@ -3942,7 +3945,7 @@ function showAdminTab(tab){
   try{ localStorage.setItem('hs_admin_tab', tab); }catch(e){}
   saveViewState();
   if(typeof hsDbgRender === 'function') hsDbgRender();
-  ['orders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group'].forEach(function(k){
+  ['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group'].forEach(function(k){
     var _pEl = document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1));
     if(_pEl) _pEl.classList.toggle('hidden', k !== tab);
     var _tEl = document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1));
@@ -3982,7 +3985,7 @@ function periodOrders(){
 function syncPeriodBar(){
   var pb = document.getElementById('adminPeriodBar');
   if(!pb) return;
-  pb.classList.toggle('hidden', !(adminTab === 'orders' || adminTab === 'agg' || adminTab === 'shop'));
+  pb.classList.toggle('hidden', !(adminTab === 'orders' || adminTab === 'gorders' || adminTab === 'agg' || adminTab === 'shop'));
   ['this', 'last', 'all'].forEach(function(k){ var b = document.getElementById('pbar-' + k); if(b) b.classList.toggle('active', adminPeriod === k); });
 }
 function setAdminPeriod(p){ adminPeriod = p; renderAdmin(); }
@@ -9062,9 +9065,9 @@ function groupChangeQty(id, d){
 function renderGroupMenu(){
   var box = document.getElementById('groupMenuBox'); if(!box) return;
   var min = groupMin();
-  var info = '<div class="group-info">단체 주문은 $' + min + ' 이상부터 가능합니다. 배달/픽업은 토요일·일요일만 가능하고, ' + groupMaxMiles() + '마일 이내 배달이 가능합니다.</div>';
+  var info = '';
   var openNow = isOrderOpen();
-  if(!openNow) info += '<div class="closed-banner">' + esc(t('closedBanner').replace('{when}', hsNextOpenText())) + '</div>';
+  if(!openNow) info = '<div class="closed-banner">' + esc(t('closedBanner').replace('{when}', hsNextOpenText())) + '</div>';
   var seq = groupSequence();
   var hasItems = seq.some(function(en){ return !!en.item; });
   if(!hasItems){
@@ -9091,10 +9094,7 @@ function renderGroupMenu(){
     }
   });
   if(gridOpen) body += '</div>';
-  var total = groupTotal();
-  box.innerHTML = info + body + (openNow ?
-    '<div class="group-bar"><div class="error-msg" id="groupBarError"></div><div class="group-bar-total">합계 ' + money(total) + (total > 0 && total < min ? ' <span class="group-short">(최소 $' + min + '까지 $' + (min - total) + ' 부족)</span>' : '') + '</div>' +
-    (openNow ? '<button type="button" class="btn-primary" onclick="hsGroupCheckout()" ' + (groupCount() === 0 ? 'disabled' : '') + '>단체 주문하기</button>' : '') + '</div>' : '');
+  box.innerHTML = info + body;
 }
 function hsClearGroupMode(){
   window.__hsGroupMode = false;
@@ -9309,7 +9309,7 @@ function renderGroupAdmin(){
       '<div class="field"><label class="flabel">단체 최대 배달 거리 (마일)</label><input type="number" id="groupMilesInp" value="' + groupMaxMiles() + '" min="0" step="1" style="width:130px"></div>' +
       '<button type="button" class="sms-btn" style="flex:none;padding:9px 18px" onclick="hsGroupSaveMin()">설정 저장</button>' +
       '<p class="hint" style="margin-top:8px">단체 주문은 최소 금액 이상일 때만 접수됩니다. 배달/픽업 날짜는 토요일·일요일만 선택할 수 있습니다. 단체 배달은 도로 거리 기준으로 최대 배달 거리 이내의 주소만 가능합니다.</p></div>' +
-    '<h3 class="card-title">단체 메뉴 주문 화면 보기</h3>' +
+    '<h3 class="card-title">단체 손님 화면 순서</h3>' +
       '<p class="page-sub" style="margin-top:14px">왼쪽 손잡이(⠿)를 잡고 위아래로 끌어서 순서를 바꾸세요. 손을 놓으면 바로 저장됩니다.</p>' +
       '<button type="button" class="sec-add-btn" onclick="hsGroupHeadAdd()">+ 소제목 추가</button>' +
       '<div id="groupReorderBox">' + (rows || '<div class="empty-note">아직 단체 메뉴로 지정된 메뉴가 없습니다. 메뉴 관리에서 각 메뉴의 단체 메뉴 체크박스를 켜 주세요.</div>') + '</div>' +
@@ -9449,7 +9449,7 @@ function hsRenderGroupOrders(){
     _renderSummary();
   };
   var _showAdminTab = showAdminTab;
-  showAdminTab = function(tab){ _showAdminTab(tab); if(tab === 'group') renderGroupAdmin(); var gw = document.getElementById('adminGroupOrdersWrap'); if(gw) gw.classList.toggle('hidden', tab !== 'orders'); if(tab === 'orders') hsRenderGroupOrders(); };
+  showAdminTab = function(tab){ _showAdminTab(tab); if(tab === 'group') renderGroupAdmin(); if(tab === 'gorders') hsRenderGroupOrders(); };
   var _pickAddr = pickAddr;
   pickAddr = function(i){
     _pickAddr(i);
