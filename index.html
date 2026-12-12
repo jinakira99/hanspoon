@@ -1116,7 +1116,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1214</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1228</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3742,6 +3742,7 @@ function submitOrder(){
   hsRegPlaceOrder(order);
 }
 function hsRegPlaceOrder(order){
+  if(!hsOrderConfirmOK(order)){ showError(''); return; }
   showError('');
   lastOrder = order;
   renderConfirm(order);
@@ -3770,6 +3771,7 @@ function newOrder(){
   cart = {}; saveCart();
   window.__hsGroupMode = false; var _gdb = document.getElementById('groupDateBlock'); if(_gdb) _gdb.classList.add('hidden'); var _pb2 = document.getElementById('pickupBlock'); if(_pb2) _pb2.classList.remove('hidden');
   if(typeof hsGroupCheckoutHints === 'function') hsGroupCheckoutHints();
+  try{ sessionStorage.removeItem('hs_group_mode'); }catch(e){}
   pickupSlot = ''; deliveryWindow = '';
   document.getElementById('custName').value = '';
   document.getElementById('custPhone').value = '';
@@ -4786,9 +4788,12 @@ function deleteMenu(id){
 }
 function deleteOrder(idx){
   var gone = orders[idx];
+  if(!gone) return;
+  var who = (gone.no || '') + (gone.name ? ' · ' + gone.name : '') + (gone.total != null ? ' · ' + money(gone.total) : '');
+  if(!confirm('이 주문을 삭제할까요?\n' + who + '\n삭제하면 되돌릴 수 없습니다.')) return;
   orders.splice(idx, 1);
   saveJSON(LS_ORDERS, orders);
-  if(gone && gone.no) hsDeleteOrderDoc(gone.no);
+  if(gone.no) hsDeleteOrderDoc(gone.no);
   renderAdmin();
 }
 function resetAll(){
@@ -5112,7 +5117,7 @@ function renderAdminMap(){
   if(!block) return;
   var ordersEl = document.getElementById('adminOrders');
   var tabActive = ordersEl && !ordersEl.classList.contains('hidden');
-  var deliv = orders.filter(function(o){ return o && o.fulfill === 'delivery'; });
+  var deliv = orders.filter(function(o){ return o && o.fulfill === 'delivery' && !o.group; });
   if(!tabActive || !deliv.length || typeof L === 'undefined'){ block.classList.add('hidden'); return; }
   block.classList.remove('hidden');
   /* 좌표 없는 배달 주문은 주소로 한 번씩 자동 지오코딩하고, 성공하면
@@ -6009,7 +6014,15 @@ function addressSuggest(q){
   return fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=us&q=' + encodeURIComponent(q))
     .then(function(r){ return r.json(); })
     .then(function(rows){
-      return (rows || []).map(function(row){
+      rows = (rows || []).slice();
+      rows.sort(function(x, y){
+        var xh = (x.address && x.address.house_number) ? 0 : 1;
+        var yh = (y.address && y.address.house_number) ? 0 : 1;
+        return xh - yh;
+      });
+      var qn = (String(q).match(/^\s*(\d+[A-Za-z]?)/) || [])[1] || '';
+      return rows.map(function(row){
+        if(qn && row.address && !row.address.house_number) row.address.house_number = qn;
         return {label: shortAddrLabel(row), lat: parseFloat(row.lat), lng: parseFloat(row.lon)};
       });
     });
@@ -8862,8 +8875,8 @@ function hsHaversineMi(aLat, aLng, bLat, bLng){
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
 }
 function hsGroupRoadMiles(lat, lng){
-  /* 도로 거리(OSRM driving, 마일). 응답이 없거나 실패하면 직선거리×1.3 폴백. */
-  var fb = function(){ return hsHaversineMi(HS_HOME_LL[0], HS_HOME_LL[1], lat, lng) * 1.3; };
+  /* 도로 거리(OSRM driving, 마일). 응답이 없거나 실패하면 직선거리×1.2 폴백. */
+  var fb = function(){ return hsHaversineMi(HS_HOME_LL[0], HS_HOME_LL[1], lat, lng) * 1.2; };
   var url = 'https://router.project-osrm.org/route/v1/driving/' + HS_HOME_LL[1] + ',' + HS_HOME_LL[0] + ';' + lng + ',' + lat + '?overview=false';
   var req = fetch(url).then(function(r){ return r.json(); }).then(function(j){
     if(j && j.routes && j.routes.length && isFinite(j.routes[0].distance)) return j.routes[0].distance / 1609.344;
@@ -8931,6 +8944,7 @@ function hsGroupDateLabel(v){
 }
 function hsShowMenuTab(g){
   groupTab = !!g;
+  if(!g){ try{ sessionStorage.removeItem('hs_group_mode'); }catch(e){} }
   var ml = document.getElementById('menuList'); if(ml) ml.classList.toggle('hidden', groupTab);
   var gb = document.getElementById('groupMenuBox'); if(gb) gb.classList.toggle('hidden', !groupTab);
   var tr = document.getElementById('mtabRegular'); if(tr) tr.classList.toggle('active', !groupTab);
@@ -8976,6 +8990,12 @@ function renderGroupMenu(){
 function hsGroupCheckout(){
   if(!groupCount()) return;
   window.__hsGroupMode = true;
+  try{ sessionStorage.setItem('hs_group_mode', '1'); }catch(e){}
+  var _da = document.getElementById('delivAddr');
+  if(_da && _da.value.trim() !== hsPickedAddrLabel){
+    _da.value = ''; delivLat = null; delivLng = null; hsPickedAddrLabel = '';
+    var _as = document.getElementById('addrSuggest'); if(_as){ _as.classList.add('hidden'); _as.innerHTML = ''; }
+  }
   showView('checkout');
 }
 function hsGroupCheckoutUI(){
@@ -9048,7 +9068,23 @@ function hsGroupSubmit(){
   }
   hsGroupPlaceOrder(order);
 }
+function hsOrderConfirmOK(order){
+  var lines = ['주문 내용을 확인해 주세요.', ''];
+  lines.push('주문자: ' + (order.name || '') + ' · ' + (order.phone || ''));
+  if(order.group) lines.push('단체 주문: ' + (order.groupName || ''));
+  if(order.fulfill === 'delivery') lines.push('배달 주소: ' + (order.addr || ''));
+  else lines.push('픽업으로 수령');
+  if(order.pday) lines.push('날짜: ' + order.pday);
+  else if(order.slot) lines.push('픽업 시간: ' + order.slot);
+  var cnt = (order.items || []).reduce(function(s, it){ return s + (it.qty || 0); }, 0);
+  lines.push('품목 ' + cnt + '개 · 합계 ' + money(order.total));
+  lines.push('');
+  lines.push('이대로 주문을 접수할까요?');
+  return confirm(lines.join('\n'));
+}
 function hsGroupPlaceOrder(order){
+  if(!hsOrderConfirmOK(order)){ showError(''); return; }
+  try{ sessionStorage.removeItem('hs_group_mode'); }catch(e){}
   showError('');
   lastOrder = order;
   renderConfirm(order);
@@ -9240,7 +9276,7 @@ function hsRenderGroupOrders(){
   showView = function(v){
     _showView(v);
     if(window.__hsGroupMode && v === 'checkout') hsGroupCheckoutUI();
-    if(v === 'checkout' && typeof hsGroupCheckoutHints === 'function') hsGroupCheckoutHints();
+    if(v === 'checkout'){ showError(''); var _as2 = document.getElementById('addrSuggest'); if(_as2){ _as2.classList.add('hidden'); _as2.innerHTML = ''; } if(typeof hsGroupCheckoutHints === 'function') hsGroupCheckoutHints(); }
     if(v === 'menu' && groupTab) renderGroupMenu();
   };
   var _setFulfill = setFulfill;
@@ -9252,6 +9288,7 @@ function hsRenderGroupOrders(){
       var w = document.getElementById('deliveryWarn'); if(w) w.style.display = 'none';
       if(typeof hsGroupCheckoutHints === 'function') hsGroupCheckoutHints();
     }
+    if(typeof showError === 'function') showError('');
   };
   var _renderAdmin = renderAdmin;
   renderAdmin = function(){ _renderAdmin(); hsRenderGroupOrders(); };
@@ -9267,10 +9304,22 @@ function hsRenderGroupOrders(){
     _pickAddr(i);
     var _pa = document.getElementById('delivAddr');
     hsPickedAddrLabel = _pa ? _pa.value.trim() : '';
+    if(typeof showError === 'function') showError('');
   };
   var _newOrder = newOrder;
   newOrder = function(){ hsPickedAddrLabel = ''; _newOrder(); };
   /* FIX1215B: 단체 주문은 별도 목록으로 분리 — '단체 주문만 보기' 필터 체크박스 제거 */
+  try{
+    if(sessionStorage.getItem('hs_group_mode') === '1'){
+      if(groupCount() > 0){
+        window.__hsGroupMode = true;
+        var _cv = document.getElementById('viewCheckout');
+        if(_cv && !_cv.classList.contains('hidden')) hsGroupCheckoutUI();
+      } else {
+        sessionStorage.removeItem('hs_group_mode');
+      }
+    }
+  }catch(e){}
   setTimeout(hsGroupLoadCloud, 1600);
 })();
 </script>
