@@ -1138,7 +1138,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1558</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1614</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2627,7 +2627,6 @@ ko:{
   exactTimeLabel:'원하시는 시간',
   delivWarn:'배달은 $100 이상 주문 시 가능합니다. 메뉴를 더 담아 주시거나 픽업을 선택해 주세요.',
   payTitle:'결제 방법', cash:'현금', noteTitle:'주문 시 요청사항', ordNote:'요청사항',
-  zelleHint:'Zelle: 314-809-7666 (Yeonjoo Lee) — 화요일 오후 9시까지 보내 주세요.',
   cashHint:'현금: 수령하실 때 준비해 주세요.',
   summaryTitle:'주문 확인', placeOrder:'주문 확정',
   errItems:'메뉴를 하나 이상 담아 주세요.', errName:'이름을 입력해 주세요.',
@@ -2740,7 +2739,6 @@ en:{
   exactTimeLabel:'Preferred time',
   delivWarn:'Delivery is available for orders of $100 or more. Please add more items or choose pickup.',
   payTitle:'Payment', cash:'Cash', noteTitle:'Requests for this order', ordNote:'Request',
-  zelleHint:'Zelle: 314-809-7666 (Yeonjoo Lee) — please send by Tuesday 9:00 PM.',
   cashHint:'Cash: please have it ready when you receive your order.',
   summaryTitle:'Order Summary', placeOrder:'Place Order',
   errItems:'Please add at least one item.', errName:'Please enter your name.',
@@ -2958,6 +2956,36 @@ function hsFmtKoTime(hhmm){
   var h = parseInt(p[0], 10);
   var h12 = h % 12; if(h12 === 0) h12 = 12;
   return (h < 12 ? '오전 ' : '오후 ') + h12 + ':' + p[1];
+}
+/* FIX1215U: 젤리 입금 마감 문구 — 관리자 마감 설정에서 자동 생성 */
+function hsZelleCloseParts(){
+  var d = (typeof settings !== 'undefined' && settings && settings.winCloseDay != null) ? parseInt(settings.winCloseDay, 10) : 1;
+  if(isNaN(d) || d < 0 || d > 6) d = 1;
+  var p = String((typeof settings !== 'undefined' && settings && settings.winCloseTime) || '21:00').split(':');
+  var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+  if(isNaN(h) || h < 0 || h > 23) h = 21;
+  if(isNaN(m) || m < 0 || m > 59) m = 0;
+  return {d: d, h: h, m: m};
+}
+function hsZelleDeadlineKo(){
+  var c = hsZelleCloseParts();
+  var names = t('owDays').split(',');
+  var h12 = c.h % 12; if(h12 === 0) h12 = 12;
+  var s = (names[c.d] || '') + ' ' + (c.h < 12 ? '오전' : '오후') + ' ' + h12 + '시';
+  if(c.m) s += ' ' + c.m + '분';
+  return s + '까지';
+}
+function hsZelleDeadlineEn(){
+  var c = hsZelleCloseParts();
+  var names = t('owDays').split(',');
+  var h12 = c.h % 12; if(h12 === 0) h12 = 12;
+  var s = (names[c.d] || '') + ' ' + h12;
+  if(c.m) s += ':' + (c.m < 10 ? '0' : '') + c.m;
+  return s + ' ' + (c.h < 12 ? 'AM' : 'PM');
+}
+function hsZelleHintText(){
+  if(lang === 'en') return 'Zelle: 314-809-7666 (Yeonjoo Lee) — please send by ' + hsZelleDeadlineEn() + '.';
+  return 'Zelle: 314-809-7666 (Yeonjoo Lee) — ' + hsZelleDeadlineKo() + ' 입금 부탁드립니다.';
 }
 function fmtNextOpen(){
   var s = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'ko-KR',
@@ -3739,7 +3767,7 @@ document.getElementById('payRow').addEventListener('click', function(e){
 });
 function updatePayHint(){
   var el = document.getElementById('payHint');
-  if(el) el.textContent = payMethod === 'Zelle' ? t('zelleHint') : t('cashHint');
+  if(el) el.textContent = payMethod === 'Zelle' ? hsZelleHintText() : t('cashHint');
 }
 function renderSummary(){
   var box = document.getElementById('summaryBox');
