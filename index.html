@@ -348,6 +348,14 @@
   #adminMenu .menu-tile{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;overflow:visible}
   #adminMenu .menu-tile img{-webkit-user-drag:none;pointer-events:none}
   #adminMenu .menu-tile .mtile-name{pointer-events:none}
+  #adminMenu .hs-mtile{background:var(--surface);border:1.5px solid #E7E0D2;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  #adminMenu .mtile-photo{width:100%;aspect-ratio:1/1;background-size:cover;background-position:center;background-color:#efe7da;border-radius:10px 10px 0 0;flex:none}
+  #adminMenu .mtile-nophoto{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--red);border-bottom:1.5px dashed var(--red);background:#fff;text-align:center;line-height:1.25;padding:2px;box-sizing:border-box}
+  #adminMenu .mtile-namebar{margin-top:auto;font-size:13px;font-weight:700;line-height:1.3;color:#fff;text-align:center;padding:8px 4px;border-radius:0 0 10px 10px;word-break:keep-all}
+  #adminMenu .mtile-namebar.nb-sale{background:#E8590C}
+  #adminMenu .mtile-namebar.nb-group{background:#2f7d4f}
+  #adminMenu .mtile-namebar.nb-both{background:linear-gradient(90deg,#E8590C 0 50%,#2f7d4f 50% 100%)}
+  #adminMenu .mtile-namebar.nb-none{background:#8A8378}
   .group-badge{display:inline-block;background:#2f7d4f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
   .cart-group-sec{grid-column:1/-1;margin-top:20px;border-top:2px solid var(--line);padding-top:14px}
   .cart-group-head{margin-bottom:10px}
@@ -1130,7 +1138,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1534</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1546</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4657,7 +4665,8 @@ function menuListHTML(){
   if(q && !list.length) html += '<div class="empty-note">' + esc(t('menuNoMatch')) + '</div>';
   html += '<div class="menu-grid">';
   html += list.map(function(m){
-    var tile = '<div class="menu-tile' + (m.visible ? ' wk' : '') + '" data-mid="' + m.id + '" onclick="openEditor(\'' + m.id + '\')">' + adminThumbHTML(m) + '<div class="mtile-name">' + esc(itemName(m)) + '</div></div>';
+    var nbCls = (m.visible && m.group) ? 'nb-both' : (m.visible ? 'nb-sale' : (m.group ? 'nb-group' : 'nb-none'));
+    var tile = '<div class="hs-mtile" data-mid="' + m.id + '" onclick="openEditor(\'' + m.id + '\')">' + adminTileThumbHTML(m) + '<div class="mtile-namebar ' + nbCls + '">' + esc(itemName(m)) + '</div></div>';
     if(editingId === m.id && editDraft) tile += '<div class="mtile-editor">' + editorHTML() + '</div>';
     return tile;
   }).join('');
@@ -6190,6 +6199,14 @@ function adminThumbHTML(m){
   }
   return '<div class="mrow-thumb mrow-nophoto">' + esc(t('photoNone')) + '</div>';
 }
+function adminTileThumbHTML(m){
+  var src = (typeof photoSrc === 'function') ? photoSrc(m) : '';
+  if(src) return '<div class="mtile-photo" data-hsphoto="' + esc(m.id) + '" style="background-image:url(&quot;' + esc(src) + '&quot;)"></div>';
+  if(m && typeof m.photo === 'string' && m.photo.indexOf('fs:') === 0){
+    return '<div class="mtile-photo" data-hsphoto="' + esc(m.id) + '"></div>';
+  }
+  return '<div class="mtile-photo mtile-nophoto">' + esc(t('photoNone')) + '</div>';
+}
 function refreshPhotoPreview(){
   var pv = document.getElementById('edPhotoPreview');
   if(!pv) return;
@@ -6202,6 +6219,11 @@ function refreshAdminPhotoImgs(){
   for(var i = 0; i < imgs.length; i++){
     var id = imgs[i].getAttribute('data-hsphoto');
     if(id && fsPhotoCache[id] && imgs[i].getAttribute('src') !== fsPhotoCache[id]) imgs[i].src = fsPhotoCache[id];
+  }
+  var tdivs = document.querySelectorAll('div[data-hsphoto]');
+  for(var j = 0; j < tdivs.length; j++){
+    var tdid = tdivs[j].getAttribute('data-hsphoto');
+    if(tdid && fsPhotoCache[tdid]) tdivs[j].style.backgroundImage = 'url("' + fsPhotoCache[tdid] + '")';
   }
   refreshPhotoPreview();
 }
