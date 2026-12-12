@@ -1130,7 +1130,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1457</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1534</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4004,6 +4004,30 @@ function aggregate(){
   });
   return rows;
 }
+function aggregateFrom(list){
+  var agg = {};
+  (list || []).forEach(function(o){
+    (o.items || []).forEach(function(it){
+      if(!agg[it.id]) agg[it.id] = {nameKo:it.nameKo, nameEn:it.nameEn, qty:0, amount:0};
+      agg[it.id].qty += it.qty;
+      agg[it.id].amount += it.price * it.qty;
+    });
+  });
+  var rows = menu.map(function(m){ return agg[m.id] ? {id:m.id, nameKo:m.nameKo, nameEn:m.nameEn, qty:agg[m.id].qty, amount:agg[m.id].amount} : null; }).filter(Boolean);
+  Object.keys(agg).forEach(function(id){
+    if(!menuById(id)) rows.push({id:id, nameKo:agg[id].nameKo, nameEn:agg[id].nameEn, qty:agg[id].qty, amount:agg[id].amount});
+  });
+  return rows;
+}
+function aggTableHTML(rows){
+  var grandQty = rows.reduce(function(s,a){ return s + a.qty; }, 0);
+  var grandAmt = rows.reduce(function(s,a){ return s + a.amount; }, 0);
+  return '<table class="agg"><tr><th>' + esc(t('aggItem')) + '</th><th class="num">' + esc(t('aggQty')) + '</th><th class="num">' + esc(t('aggAmt')) + '</th></tr>' +
+    rows.map(function(a){
+      return '<tr><td>' + esc(aggName(a)) + '</td><td class="num">' + a.qty + esc(t('qtyUnit')) + '</td><td class="num">' + money(a.amount) + '</td></tr>';
+    }).join('') +
+    '<tr><td><strong>' + esc(t('aggTotal')) + '</strong></td><td class="num">' + grandQty + esc(t('qtyUnit')) + '</td><td class="num">' + money(grandAmt) + '</td></tr></table>';
+}
 function aggName(r){ return lang === 'en' ? r.nameEn : r.nameKo; }
 function hsAdminSplitApply(px){
   var v = document.getElementById('viewAdmin'); if(!v) return;
@@ -4094,16 +4118,13 @@ function renderAdmin(){
       '</div>';
     }).join('');
   }
-  var agg = aggregate();
-  var grandQty = agg.reduce(function(s,a){ return s + a.qty; }, 0);
-  var grandAmt = agg.reduce(function(s,a){ return s + a.amount; }, 0);
-  document.getElementById('adminAgg').innerHTML = !agg.length
-    ? '<div class="empty-note">' + esc(t('emptyAgg')) + '</div>'
-    : '<table class="agg"><tr><th>' + esc(t('aggItem')) + '</th><th class="num">' + esc(t('aggQty')) + '</th><th class="num">' + esc(t('aggAmt')) + '</th></tr>' +
-      agg.map(function(a){
-        return '<tr><td>' + esc(aggName(a)) + '</td><td class="num">' + a.qty + esc(t('qtyUnit')) + '</td><td class="num">' + money(a.amount) + '</td></tr>';
-      }).join('') +
-      '<tr><td><strong>' + esc(t('aggTotal')) + '</strong></td><td class="num">' + grandQty + esc(t('qtyUnit')) + '</td><td class="num">' + money(grandAmt) + '</td></tr></table>';
+  var aggPo = periodOrders();
+  var agg = aggregateFrom(aggPo.filter(function(o){ return !(o && o.group); }));
+  var gAgg = aggregateFrom(aggPo.filter(function(o){ return !!(o && o.group); }));
+  document.getElementById('adminAgg').innerHTML =
+    (!agg.length ? '<div class="empty-note">' + esc(t('emptyAgg')) + '</div>' : aggTableHTML(agg)) +
+    '<h3 class="card-title">단체 주문 집계</h3>' +
+    (!gAgg.length ? '<div class="empty-note">선택한 기간에 단체 주문이 없습니다.</div>' : aggTableHTML(gAgg));
   document.getElementById('adminShop').innerHTML = renderShopHTML();
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
   document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
