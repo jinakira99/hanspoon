@@ -1106,7 +1106,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1138</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1144</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2803,6 +2803,7 @@ function normalizeMenu(list){
     if(m.variant_group === undefined) m.variant_group = null;
     if(!m.kind) m.kind = 'menu';
     if(m.multiplier === undefined) m.multiplier = null;
+    if(m.group === undefined) m.group = false;
     if(typeof m.dispOrder !== 'number' || isNaN(m.dispOrder)) m.dispOrder = null;
     if(typeof m.sec !== 'string' || !m.sec) m.sec = null;
     (m.ingredients || []).forEach(function(ing){
@@ -4508,6 +4509,7 @@ function editorHTML(){
     '<div class="check-row">' +
       '<label><input type="checkbox"' + (d.kit ? ' checked' : '') + ' onchange="draftSet(\'kit\',this.checked)"> ' + esc(t('fKit')) + '</label>' +
       ' <label style="margin-left:18px"><input type="checkbox"' + (d.visible ? ' checked' : '') + ' onchange="draftSet(\'visible\',this.checked)"> ' + esc(t('selling')) + '</label>' +
+      ' <label style="margin-left:18px"><input type="checkbox"' + (d.group ? ' checked' : '') + ' onchange="draftSet(\'group\',this.checked)"> 단체 메뉴</label>' +
     '</div>' +
     '<div class="field"><label class="flabel">' + esc(t('ingTitle')) + '</label>' +
       '<div class="ing-scroll"><table class="ing-table"><thead><tr>' +
@@ -4551,7 +4553,7 @@ function openEditor(id){
   photoLocalPreview = null;
   if(id === 'new'){
     editingId = 'new';
-    editDraft = {nameKo:'', nameEn:'', price:'', descKo:'', descEn:'', photo:'', kit:false, visible:true, servings:1, ingredients:[], recipe:'', cautions:'', notes:'', cost_total:null, cost_ratio:null, usage:null, variant_group:null, kind:'menu', multiplier:null};
+    editDraft = {nameKo:'', nameEn:'', price:'', descKo:'', descEn:'', photo:'', kit:false, visible:true, group:false, servings:1, ingredients:[], recipe:'', cautions:'', notes:'', cost_total:null, cost_ratio:null, usage:null, variant_group:null, kind:'menu', multiplier:null};
   } else {
     var m = menuById(id); if(!m) return;
     editingId = id;
@@ -4587,7 +4589,7 @@ function saveEditor(){
   var data = {
     nameKo:nameKo, nameEn:nameEn, price:price,
     descKo:(d.descKo || '').trim(), descEn:(d.descEn || '').trim(),
-    photo:(d.photo || '').trim(), kit:!!d.kit,
+    photo:(d.photo || '').trim(), kit:!!d.kit, group:!!d.group,
     servings:servings, ingredients:ings,
     multiplier:(d.multiplier === '' || d.multiplier == null || isNaN(parseFloat(d.multiplier)) ? null : parseFloat(d.multiplier)),
     recipe:(d.recipe || '').trim(), cautions:(d.cautions || '').trim(), notes:(d.notes || '').trim(),
@@ -4690,7 +4692,7 @@ function cloudFetchDoc(){
     return r.json().then(function(doc){
       var f = (doc && doc.fields) || {};
       var out = {};
-      ['menus','orders','settings','recipes','sms_requests','sms_contacts','sms_inbox','story','groupMenus'].forEach(function(k){
+      ['menus','orders','settings','recipes','sms_requests','sms_contacts','sms_inbox','story','groupMenus','groupOrder'].forEach(function(k){
         if(f[k] && typeof f[k].stringValue === 'string') out[k] = f[k].stringValue;
       });
       return {ok:true, authError:false, fields:out};
@@ -8679,12 +8681,30 @@ if(!Array.isArray(groupMenus)) groupMenus = [];
 var groupMenusTs = 0;
 var groupCart = loadJSON(LS_GROUP_CART, {});
 if(!groupCart || typeof groupCart !== 'object' || Array.isArray(groupCart)) groupCart = {};
+var LS_GROUP_ORDER = 'hanspoon_group_order_v1';
+var groupOrderIds = loadJSON(LS_GROUP_ORDER, []);
+if(!Array.isArray(groupOrderIds)) groupOrderIds = [];
+var groupOrderTs = 0;
+function hsGroupSaveOrder(){
+  groupOrderTs = Date.now();
+  cacheJSON(LS_GROUP_ORDER, groupOrderIds);
+  if(typeof cloudPatchFields === 'function') cloudPatchFields({groupOrder: {__ts: groupOrderTs, ids: groupOrderIds}});
+}
 var groupTab = false;
 window.__hsGroupMode = false;
 function groupMin(){ var v = parseFloat(settings && settings.groupMinAmount); return (isNaN(v) || v <= 0) ? 300 : v; }
-function groupById(id){ for(var i = 0; i < groupMenus.length; i++) if(groupMenus[i].id === id) return groupMenus[i]; return null; }
-function groupVisibleItems(){ return groupMenus.filter(function(m){ return m.visible !== false; }); }
-function groupEntries(){ return Object.keys(groupCart).map(function(id){ var m = groupById(id); return m ? {item: m, qty: groupCart[id]} : null; }).filter(Boolean); }
+function groupById(id){ return menuById(id); }
+function groupVisibleItems(){
+  var flagged = menu.filter(function(m){ return !!(m && m.group); });
+  var rank = {};
+  groupOrderIds.forEach(function(id, i){ rank[id] = i; });
+  return flagged.slice().sort(function(a, b){
+    var ia = (a.id in rank) ? rank[a.id] : 100000 + menu.indexOf(a);
+    var ib = (b.id in rank) ? rank[b.id] : 100000 + menu.indexOf(b);
+    return ia - ib;
+  });
+}
+function groupEntries(){ return Object.keys(groupCart).map(function(id){ var m = groupById(id); return (m && m.group) ? {item: m, qty: groupCart[id]} : null; }).filter(Boolean); }
 function groupTotal(){ return groupEntries().reduce(function(s, e){ return s + e.item.price * e.qty; }, 0); }
 function groupCount(){ return groupEntries().reduce(function(s, e){ return s + e.qty; }, 0); }
 function groupItemName(m){ return (lang === 'en' && typeof hsTrText === 'function') ? hsTrText(m.nameKo, '') : m.nameKo; }
@@ -8729,7 +8749,7 @@ function groupChangeQty(id, d){
 function renderGroupMenu(){
   var box = document.getElementById('groupMenuBox'); if(!box) return;
   var min = groupMin();
-  var info = '<div class="group-info">단체 주문 안내 · 최소 주문 금액 $' + min + ' · 배달/픽업은 토요일·일요일만 가능합니다 · 40마일 이내 배달 가능 · 단체 주문은 상시 접수합니다.</div>';
+  var info = '<div class="group-info">단체 주문은 $' + min + ' 이상부터 가능합니다. 배달/픽업은 토요일·일요일만 가능하고, 40마일 이내 배달이 가능합니다. 단체 주문은 상시 접수합니다.</div>';
   var vis = groupVisibleItems();
   if(!vis.length){
     box.innerHTML = info + '<div class="empty-menu">단체 메뉴를 준비 중입니다. 단체 주문 문의는 전화로 부탁드립니다.</div>';
@@ -8817,7 +8837,22 @@ function hsGroupSaveMenus(){
 function hsGroupLoadCloud(){
   if(typeof cloudFetchDoc !== 'function') return;
   cloudFetchDoc().then(function(res){
-    if(!res || !res.ok || !res.fields || !res.fields.groupMenus) return;
+    if(!res || !res.ok || !res.fields) return;
+    if(res.fields.groupOrder){
+      try{
+        var gp = JSON.parse(res.fields.groupOrder);
+        var gids = Array.isArray(gp) ? gp : gp.ids;
+        var gts = Array.isArray(gp) ? 0 : (gp.__ts || 0);
+        if(Array.isArray(gids) && gts >= groupOrderTs){
+          groupOrderIds = gids; groupOrderTs = gts;
+          cacheJSON(LS_GROUP_ORDER, groupOrderIds);
+          if(groupTab) renderGroupMenu();
+          var ag2 = document.getElementById('adminGroup');
+          if(ag2 && !ag2.classList.contains('hidden')) renderGroupAdmin();
+        }
+      }catch(e){}
+    }
+    if(!res.fields.groupMenus) return;
     var parsed = null; try{ parsed = JSON.parse(res.fields.groupMenus); }catch(e){}
     if(!parsed) return;
     var items = Array.isArray(parsed) ? parsed : parsed.items;
@@ -8867,21 +8902,12 @@ function hsGroupSaveEdits(){
 }
 function renderGroupAdmin(){
   var el = document.getElementById('adminGroup'); if(!el) return;
-  var rows = groupMenus.map(function(m){
+  var rows = groupVisibleItems().map(function(m){
     return '<div class="menu-admin-row reorder-row" data-rid="' + esc(m.id) + '">' +
       '<span class="drag-handle" aria-hidden="true">⠿</span>' +
       (typeof adminThumbHTML === 'function' ? adminThumbHTML(m) : '') +
       '<div class="mrow-info"><div class="mn">' + esc(m.nameKo) + '</div>' +
-      '<div class="mp">' + money(m.price) + (m.visible === false ? ' · 숨김' : '') + '</div></div></div>';
-  }).join('');
-  var edits = groupMenus.map(function(m){
-    return '<div class="card" style="margin-top:10px">' +
-      '<div class="field"><label class="flabel">메뉴 이름</label><input type="text" data-gid="' + esc(m.id) + '" data-gf="nameKo" value="' + esc(m.nameKo) + '"></div>' +
-      '<div class="field"><label class="flabel">가격 ($)</label><input type="number" data-gid="' + esc(m.id) + '" data-gf="price" value="' + esc(m.price) + '" min="0" step="any"></div>' +
-      '<div class="field"><label class="flabel">설명</label><input type="text" data-gid="' + esc(m.id) + '" data-gf="descKo" value="' + esc(m.descKo || '') + '"></div>' +
-      '<div class="field"><label class="flabel">사진 (주소 또는 fs:사진ID)</label><input type="text" data-gid="' + esc(m.id) + '" data-gf="photo" value="' + esc(m.photo || '') + '"></div>' +
-      '<label style="display:block;margin:6px 0"><input type="checkbox" data-gid="' + esc(m.id) + '" data-gf="visible" ' + (m.visible === false ? '' : 'checked') + '> 판매 중</label>' +
-      '<button type="button" class="sec-del" onclick="hsGroupDelete(\'' + esc(m.id) + '\')">이 메뉴 삭제</button></div>';
+      '<div class="mp">' + money(m.price) + (m.visible ? '' : ' · 단체 전용') + '</div></div></div>';
   }).join('');
   el.innerHTML =
     '<h3 class="card-title">단체 주문 설정</h3><div class="card">' +
@@ -8890,10 +8916,9 @@ function renderGroupAdmin(){
       '<p class="hint" style="margin-top:8px">단체 주문은 최소 금액 이상일 때만 접수됩니다. 배달/픽업 날짜는 토요일·일요일만 선택할 수 있습니다.</p></div>' +
     '<h3 class="card-title">단체 메뉴 주문 화면 보기</h3>' +
       '<p class="page-sub" style="margin-top:14px">왼쪽 손잡이(⠿)를 잡고 위아래로 끌어서 순서를 바꾸세요. 손을 놓으면 바로 저장됩니다.</p>' +
-      '<div id="groupReorderBox">' + (rows || '<div class="empty-note">아직 단체 메뉴가 없습니다. 아래에서 추가해 주세요.</div>') + '</div>' +
-    '<h3 class="card-title">단체 메뉴 편집</h3><div id="groupEditBox">' + edits + '</div>' +
-      '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn-secondary" onclick="hsGroupAdd()">+ 단체 메뉴 추가</button>' +
-      '<button type="button" class="btn-primary" onclick="hsGroupSaveEdits()">단체 메뉴 저장</button></div>';
+      '<div id="groupReorderBox">' + (rows || '<div class="empty-note">아직 단체 메뉴로 지정된 메뉴가 없습니다. 메뉴 관리에서 각 메뉴의 단체 메뉴 체크박스를 켜 주세요.</div>') + '</div>' +
+    '<h3 class="card-title">단체 메뉴 지정 방법</h3><div class="card">' +
+      '<p class="hint">단체 메뉴로 보여줄 메뉴는 위쪽 탭의 \'메뉴 관리\'에서 각 메뉴를 열고 \'단체 메뉴\' 체크박스를 켜 주세요. 판매 중이 아닌 메뉴도 단체 메뉴로 지정하면 단체 탭에만 보입니다. 이름·가격·사진 수정도 메뉴 관리에서 합니다.</p></div>';
   hsGroupBindDrag();
 }
 /* 순서 드래그 — 일반 메뉴 '손님 화면 순서'와 같은 방식 (행 드래그 → 저장) */
@@ -8935,8 +8960,8 @@ function hsGroupBindDrag(){
     });
     if(!placed) box2.appendChild(drag.row);
     var ids = Array.prototype.map.call(box2.querySelectorAll('.reorder-row'), function(r){ return r.getAttribute('data-rid'); });
-    groupMenus.sort(function(a, b){ var ia = ids.indexOf(a.id), ib = ids.indexOf(b.id); if(ia < 0) ia = 999; if(ib < 0) ib = 999; return ia - ib; });
-    hsGroupSaveMenus(); renderGroupAdmin();
+    groupOrderIds = ids;
+    hsGroupSaveOrder(); renderGroupAdmin();
     if(groupTab) renderGroupMenu();
   });
 }
