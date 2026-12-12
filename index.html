@@ -1116,7 +1116,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1209</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1214</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -9255,6 +9255,11 @@ function hsRenderGroupOrders(){
   };
   var _renderAdmin = renderAdmin;
   renderAdmin = function(){ _renderAdmin(); hsRenderGroupOrders(); };
+  var _renderSummary = renderSummary;
+  renderSummary = function(){
+    if(window.__hsGroupMode){ hsGroupCheckoutUI(); return; }
+    _renderSummary();
+  };
   var _showAdminTab = showAdminTab;
   showAdminTab = function(tab){ _showAdminTab(tab); if(tab === 'group') renderGroupAdmin(); var gw = document.getElementById('adminGroupOrdersWrap'); if(gw) gw.classList.toggle('hidden', tab !== 'orders'); if(tab === 'orders') hsRenderGroupOrders(); };
   var _pickAddr = pickAddr;
