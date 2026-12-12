@@ -1066,7 +1066,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-0650</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-0659</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3060,9 +3060,9 @@ function hsWindowText(){
 function t(key){ return (STR[lang] && STR[lang][key]) || STR.ko[key] || key; }
 function money(n){ return '$' + n.toLocaleString('en-US'); }
 function menuById(id){ for(var i=0;i<menu.length;i++){ if(menu[i].id===id) return menu[i]; } return null; }
-function itemName(m){ return lang === 'en' ? hsTrText(m.nameKo, m.nameEn) : m.nameKo; }
-function itemNameSub(m){ return lang === 'en' ? m.nameKo : m.nameEn; }
-function itemDesc(m){ return lang === 'en' ? hsTrText(m.descKo, m.descEn) : m.descKo; }
+function itemName(m){ return lang === 'en' ? hsTrText(m.nameKo, '') : m.nameKo; }
+function itemNameSub(m){ return lang === 'en' ? m.nameKo : ''; }
+function itemDesc(m){ return lang === 'en' ? hsTrText(m.descKo, '') : m.descKo; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function fmtTime(hhmm){
   if(lang !== 'en') return hhmm;
@@ -3533,7 +3533,7 @@ function renderMenu(){
         '<div class="menu-info">' +
           '<div class="menu-name">' + esc(itemName(m)) +
             (m.kit ? '<span class="menu-badge">' + esc(t('kitBadge')) + '</span>' : '') + '</div>' +
-          '<div class="menu-name-sub">' + esc(itemNameSub(m)) + '</div>' +
+          (itemNameSub(m) ? '<div class="menu-name-sub">' + esc(itemNameSub(m)) + '</div>' : '') +
           '<div class="menu-desc">' + esc(itemDesc(m)) + '</div>' +
           '<div class="menu-bottom">' +
             '<span class="menu-price">' + money(m.price) + '</span>' +
