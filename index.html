@@ -542,6 +542,13 @@
   .reorder-row{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .reorder-row img{-webkit-user-drag:none}
   #adminOrder.dragging .reorder-row{transition:transform .18s ease}
+  .menu-sec-title{margin:26px 0 10px;font-size:18px;font-weight:800;color:var(--brown);border-bottom:2px solid var(--line);padding-bottom:6px}
+  #adminOrder .sec-row{background:#faf1e3}
+  #adminOrder .sec-title{flex:1;font-size:16px;font-weight:800;cursor:text;padding:4px 2px;min-width:0}
+  #adminOrder .sec-count{color:#8a8378;font-size:12.5px;font-weight:600;flex:none}
+  #adminOrder .sec-del{background:none;border:none;color:#b0552f;font-size:19px;cursor:pointer;padding:2px 8px;line-height:1;flex:none}
+  .sec-title-input{width:100%;font:inherit;font-size:16px;font-weight:800;border:1.5px solid #E8590C;border-radius:8px;padding:5px 8px;box-sizing:border-box;background:#fff}
+  .sec-add-btn{display:block;margin:10px 0 14px;background:#fff;border:1.5px dashed #d8c9a8;color:#8a6d3b;border-radius:999px;padding:9px 18px;font-weight:800;font-size:14px;cursor:pointer}
   .reorder-row.drag-on{box-shadow:0 10px 28px rgba(62,42,32,.30);transform:scale(1.02);position:relative;z-index:6;background:#fff;cursor:grabbing;transition:none}
   .editor-btns{display:flex;gap:8px;margin-top:14px}
   .editor-btns button{flex:1;padding:13px;border-radius:12px;font-size:15px;font-weight:700;min-height:50px}
@@ -808,7 +815,7 @@
 
   <!-- ================= 메뉴 ================= -->
   <section id="viewMenu" class="hidden">
-    <h2 class="page-title" data-i18n="menuTitle">이번 주 메뉴</h2>
+    <h2 class="page-title" data-i18n="menuTitle">메뉴</h2>
     <p class="page-sub" data-i18n="menuSub">수량을 골라 담아 주세요. (조리전) 표시는 밀키트입니다.</p>
     <div id="menuList"></div>
   </section>
@@ -1057,7 +1064,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1210-2008</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-0619</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2519,7 +2526,7 @@ ko:{
   asTitle:'자동 문자 알림 설정', asOnLabel:'자동 문자 켜기', asOpenLabel:'주문 열릴 때',
   asClose2hLabel:'마감 전 알림', asHoursLabel:'마감 전 알림 시간', asHoursUnit:'시간 전', asCloseLabel:'마감될 때', asSaved:'저장되었습니다.',
   asNote:'설정한 시각에 지난 손님 전체에게 자동으로 발송됩니다. (STOP 수신거부 제외)',
-  menuTitle:'이번 주 메뉴', menuSub:'수량을 골라 담아 주세요. (조리전) 표시는 밀키트입니다.',
+  menuTitle:'메뉴', menuSub:'수량을 골라 담아 주세요. (조리전) 표시는 밀키트입니다.',
   kitBadge:'밀키트', emptyMenu:'이번 주 메뉴가 아직 준비 중입니다.',
   viewCart:'장바구니 보기', itemsCount:'총 {n}개',
   cartTitle:'장바구니', cartSub:'담은 메뉴를 확인하고 수량을 조절할 수 있습니다.',
@@ -2591,7 +2598,7 @@ ko:{
   photoServerFail:'서버에 올라가지 않았습니다 — 이 편집 화면에서만 보이고, 다른 기기에는 전파되지 않습니다.', photoNone:'사진 없음',
   reorderBtn:'손님 화면 순서 편집', reorderDone:'순서 편집 완료',
   draftRestoreAsk:'작성 중이던 메뉴 편집이 있습니다. 이어서 편집할까요? 취소를 누르면 작성 내용이 버려집니다',
-  reorderHint:'왼쪽 손잡이(⠿)를 잡고 위아래로 끌어서 순서를 바꾸세요. 손을 놓으면 바로 저장됩니다.', reorderEmpty:'보이는 메뉴가 없습니다.',
+  reorderHint:'소제목을 누르면 제목을 바로 고칠 수 있습니다. 왼쪽 손잡이(⠿)를 잡고 끌어서 메뉴와 소제목의 순서를 바꾸세요. 메뉴를 소제목 아래로 끌면 그 분류로 들어갑니다. 손을 놓으면 바로 저장됩니다.', reorderEmpty:'보이는 메뉴가 없습니다.',
   buyPricePh:'구입가', buyQtyPh:'구입량', menuCostLbl:'메뉴 원가 (주문 1개 기준)',
   colName:'재료명', colQty:'사용량', colUnit:'단위', colBuyPrice:'구입가 ($)',
   colBuyQty:'구입량', colBuyUnit:'구입 단위', colCost:'원가',
@@ -2632,7 +2639,7 @@ en:{
   asTitle:'Automatic text alerts', asOnLabel:'Enable automatic texts', asOpenLabel:'When ordering opens',
   asClose2hLabel:'Before-close reminder', asHoursLabel:'Reminder time', asHoursUnit:'hours before close', asCloseLabel:'When ordering closes', asSaved:'Saved.',
   asNote:'Automatically sent to all past customers at the set times. (STOP opt-outs excluded)',
-  menuTitle:"This Week's Menu", menuSub:'Choose quantities to add. Items marked "Meal kit" need cooking at home.',
+  menuTitle:"Menu", menuSub:'Choose quantities to add. Items marked "Meal kit" need cooking at home.',
   kitBadge:'Meal kit', emptyMenu:"This week's menu is not ready yet.",
   viewCart:'View Cart', itemsCount:'{n} items',
   cartTitle:'Your Cart', cartSub:'Review your items and adjust quantities.',
@@ -2704,7 +2711,7 @@ en:{
   photoServerFail:'Not uploaded to the server — visible only in this editor; it will not reach other devices.', photoNone:'No photo',
   reorderBtn:'Edit Customer Order', reorderDone:'Done Editing Order',
   draftRestoreAsk:'You have an unfinished menu edit. Continue editing? Cancel discards the draft',
-  reorderHint:'Drag the ⠿ handle on the left to move a row up or down. The order saves when you let go.', reorderEmpty:'No visible menus.',
+  reorderHint:'Tap a section title to rename it in place. Drag the ⠿ handle to reorder menus and sections; dropping a menu under a section title files it there. The order saves when you let go.', reorderEmpty:'No visible menus.',
   buyPricePh:'Buy price', buyQtyPh:'Buy qty', menuCostLbl:'Menu cost (per item)',
   colName:'Ingredient', colQty:'Amount used', colUnit:'Unit', colBuyPrice:'Buy price ($)',
   colBuyQty:'Buy qty', colBuyUnit:'Buy unit', colCost:'Cost',
@@ -2755,6 +2762,7 @@ function normalizeMenu(list){
     if(!m.kind) m.kind = 'menu';
     if(m.multiplier === undefined) m.multiplier = null;
     if(typeof m.dispOrder !== 'number' || isNaN(m.dispOrder)) m.dispOrder = null;
+    if(typeof m.sec !== 'string' || !m.sec) m.sec = null;
     (m.ingredients || []).forEach(function(ing){
       if(ing.buyPrice === undefined){
         var pb = (typeof PRICE_BOOK !== 'undefined' && PRICE_BOOK[(ing.name || '').trim()]) || null;
@@ -3501,11 +3509,12 @@ function renderMenu(){
   var banner = openNow ? '' : '<div class="closed-banner">' + esc(t('closedBanner').replace('{when}', hsNextOpenText())) + '</div>';
   var subEl = document.querySelector('#viewMenu .page-sub');
   if(subEl) subEl.textContent = openNow ? t('menuSub') : t('menuSubClosed');
+  hsEnsureSections();
   var visible = customerOrderedMenus(menu.filter(function(m){ return m.visible; }));
   if(!visible.length){
     wrap.innerHTML = banner + '<div class="empty-menu">' + esc(t('emptyMenu')) + '</div>';
   } else {
-    wrap.innerHTML = banner + visible.map(function(m){
+    var cardFn = function(m){
       return '<div class="menu-card">' +
         '<img class="menu-photo" src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '" loading="lazy">' +
         '<div class="menu-info">' +
@@ -3519,7 +3528,17 @@ function renderMenu(){
           '</div>' +
         '</div>' +
       '</div>';
-    }).join('');
+    };
+    var grouped = '';
+    if(menuSections.length){
+      menuSections.forEach(function(s){
+        var items = visible.filter(function(m){ return hsEffectiveSec(m) === s.id; });
+        if(items.length) grouped += '<h3 class="menu-sec-title">' + esc(s.title) + '</h3>' + items.map(cardFn).join('');
+      });
+    } else {
+      grouped = visible.map(cardFn).join('');
+    }
+    wrap.innerHTML = banner + grouped;
   }
   renderCartBar();
 }
@@ -4666,7 +4685,7 @@ window.__hsCloudSave = function(key){
     var o = {};
     /* 메뉴는 스탬프와 함께 감싸 보낸다 ({__ts, items}) — 받는 쪽은
        예전 배열 형식도 그대로 읽는다 */
-    o[field] = (field === 'menus') ? {__ts: hsMenuTsGet(), items: snap} : (field === 'recipes') ? {__ts: hsRecipeTsGet(), items: snap} : (field === 'story') ? {__ts: hsStoryTsGet(), items: snap} : snap;
+    o[field] = (field === 'menus') ? {__ts: hsMenuTsGet(), items: snap, sections: JSON.parse(JSON.stringify(menuSections || []))} : (field === 'recipes') ? {__ts: hsRecipeTsGet(), items: snap} : (field === 'story') ? {__ts: hsStoryTsGet(), items: snap} : snap;
     cloudPatchFields(o).then(cloudWriteDone);
   };
   /* 설정과 메뉴는 디바운스 없이 즉시 쓴다 — 저장 직후 앱을 백그라운드로
@@ -4760,13 +4779,13 @@ function cloudInit(){
     var pmRaw = parseField(f.menus);
     var pm = null, pmTs = 0;
     if(Array.isArray(pmRaw)) pm = pmRaw;
-    else if(pmRaw && Array.isArray(pmRaw.items)){ pm = pmRaw.items; pmTs = pmRaw.__ts || 0; }
+    else if(pmRaw && Array.isArray(pmRaw.items)){ pm = pmRaw.items; pmTs = pmRaw.__ts || 0; if(Array.isArray(pmRaw.sections) && pmRaw.sections.length){ menuSections = pmRaw.sections; cacheJSON(LS_MENU_SECTIONS, menuSections); } }
     if(pm && pm.length && pmTs >= hsMenuTsGet()){
       menu = normalizeMenu(pm); hsMenuTsSet(pmTs); cacheJSON(LS_MENU, menu);
     } else if(pm && pm.length){
-      seed.menus = {__ts: hsMenuTsGet(), items: menu};
+      seed.menus = {__ts: hsMenuTsGet(), items: menu, sections: menuSections};
     } else {
-      seed.menus = {__ts: hsMenuTsGet(), items: menu};
+      seed.menus = {__ts: hsMenuTsGet(), items: menu, sections: menuSections};
     }
     var ps = parseField(f.settings);
     if(ps && ['auto','open','closed'].indexOf(ps.orderMode) >= 0 && (ps._ts || 0) >= (settings._ts || 0)){ settings = hsSettingsDefaults(ps); cacheJSON(LS_SETTINGS, settings); }
@@ -5932,27 +5951,137 @@ function renderAdminOrder(){
   return reorderListHTML();
 }
 function reorderListHTML(){
+  hsEnsureSections();
   var vis = customerOrderedMenus(menu.filter(function(m){ return m.visible; }));
   var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('reorderHint')) + '</p>';
-  if(!vis.length) html += '<div class="empty-note">' + esc(t('reorderEmpty')) + '</div>';
-  html += vis.map(function(m){
-    return '<div class="menu-admin-row reorder-row" data-rid="' + esc(m.id) + '">' +
+  html += '<button type="button" class="sec-add-btn" onclick="hsAddSection()">+ 소제목 추가</button>';
+  if(!vis.length && !menuSections.length) html += '<div class="empty-note">' + esc(t('reorderEmpty')) + '</div>';
+  menuSections.forEach(function(s){
+    var items = vis.filter(function(m){ return hsEffectiveSec(m) === s.id; });
+    html += '<div class="menu-admin-row reorder-row sec-row" data-rid="sec:' + esc(s.id) + '">' +
       '<span class="drag-handle" aria-hidden="true">⠿</span>' +
-      adminThumbHTML(m) +
-      '<div class="mrow-info"><div class="mn">' + esc(itemName(m)) + '</div>' +
-      '<div class="mp">' + money(m.price) + (m.kit ? ' · ' + esc(t('kitBadge')) : '') + '</div></div>' +
+      '<span class="sec-title" data-secid="' + esc(s.id) + '" onclick="hsEditSectionTitle(this, \'' + esc(s.id) + '\')">' + esc(s.title) + '</span>' +
+      '<span class="sec-count">' + items.length + '개</span>' +
+      '<button type="button" class="sec-del" onclick="hsDeleteSection(event, \'' + esc(s.id) + '\')" aria-label="소제목 삭제">×</button>' +
     '</div>';
-  }).join('');
+    html += items.map(function(m){
+      return '<div class="menu-admin-row reorder-row" data-rid="' + esc(m.id) + '">' +
+        '<span class="drag-handle" aria-hidden="true">⠿</span>' +
+        adminThumbHTML(m) +
+        '<div class="mrow-info"><div class="mn">' + esc(itemName(m)) + '</div>' +
+        '<div class="mp">' + money(m.price) + (m.kit ? ' · ' + esc(t('kitBadge')) : '') + '</div></div>' +
+      '</div>';
+    }).join('');
+  });
   return html;
 }
 /* 드롭 시점에 DOM에 늘어선 순서 그대로 전체 보이는 메뉴에 위치를 다시 매긴다 */
 function saveReorder(ids){
-  ids.forEach(function(id, i){
+  var curSec = null, n = 0, secOrder = [];
+  ids.forEach(function(id){
+    if(id.indexOf('sec:') === 0){
+      curSec = id.slice(4);
+      if(secOrder.indexOf(curSec) < 0) secOrder.push(curSec);
+      return;
+    }
     var m = menuById(id);
-    if(m) m.dispOrder = i;
+    if(m){ m.dispOrder = n++; if(curSec) m.sec = curSec; }
   });
-  saveJSON(LS_MENU, menu);
+  if(secOrder.length){
+    menuSections.sort(function(x, y){
+      var ix = secOrder.indexOf(x.id), iy = secOrder.indexOf(y.id);
+      if(ix < 0) ix = 999;
+      if(iy < 0) iy = 999;
+      return ix - iy;
+    });
+  }
+  hsSaveSections();
   renderMenu(); renderCover();
+}
+/* ================= 메뉴 소제목 (FIX1214A, Lee 2026-12-12) =================
+   손님 메뉴 화면: 큰 제목은 '메뉴' 하나, 그 아래 소제목(일품 / 반찬 세트 /
+   단품 반찬 …)별로 묶어 보여준다. 소제목 목록은 메뉴와 함께 공유 저장소
+   (menus 래퍼의 sections)에 저장되고 각 메뉴는 sec(소제목 id)를 가진다.
+   편집은 '손님 화면 순서' 탭에서: 소제목 줄도 드래그로 이동, 소제목을
+   누르면 그 자리에서 바로 제목 수정(팝업 없음), 메뉴를 소제목 아래로
+   끌면 그 분류로 들어간다. */
+var LS_MENU_SECTIONS = 'hanspoon_menu_sections_v1';
+var menuSections = loadJSON(LS_MENU_SECTIONS, null);
+if(!Array.isArray(menuSections)) menuSections = [];
+function hsDefaultSections(){
+  return [{id:'secA', title:'일품'}, {id:'secB', title:'반찬 세트'}, {id:'secC', title:'단품 반찬'}];
+}
+function hsEnsureSections(){
+  if(!menuSections.length){
+    menuSections = hsDefaultSections();
+    cacheJSON(LS_MENU_SECTIONS, menuSections);
+  }
+  var anySec = false;
+  menu.forEach(function(m){ if(typeof m.sec === 'string' && m.sec) anySec = true; });
+  if(!anySec && menu.length){
+    menu.forEach(function(m){ m.sec = ((m.nameKo || '').indexOf('세트') >= 0) ? 'secB' : 'secC'; });
+    cacheJSON(LS_MENU, menu);
+  }
+}
+function hsSectionById(id){
+  for(var i = 0; i < menuSections.length; i++) if(menuSections[i].id === id) return menuSections[i];
+  return null;
+}
+function hsEffectiveSec(m){
+  if(!menuSections.length) return null;
+  if(m && hsSectionById(m.sec)) return m.sec;
+  return menuSections[menuSections.length - 1].id;
+}
+function hsSaveSections(){
+  cacheJSON(LS_MENU_SECTIONS, menuSections);
+  saveJSON(LS_MENU, menu);
+}
+function hsRerenderOrderTab(){
+  renderAdmin(); showAdminTab('order');
+}
+function hsAddSection(){
+  var s = {id:'sec' + Date.now().toString(36), title:'새 소제목'};
+  menuSections.push(s);
+  hsSaveSections();
+  hsRerenderOrderTab();
+  var el = document.querySelector('#adminOrder .sec-title[data-secid="' + s.id + '"]');
+  if(el) hsEditSectionTitle(el, s.id);
+}
+function hsDeleteSection(ev, id){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  if(menuSections.length <= 1) return;
+  if(!confirm('이 소제목을 삭제할까요? 그 아래 메뉴는 마지막 소제목으로 이동합니다.')) return;
+  menuSections = menuSections.filter(function(s){ return s.id !== id; });
+  hsSaveSections();
+  hsRerenderOrderTab(); renderMenu();
+}
+function hsEditSectionTitle(el, id){
+  var s = hsSectionById(id);
+  if(!s || el.querySelector('input')) return;
+  var input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'sec-title-input';
+  input.value = s.title;
+  el.textContent = '';
+  el.appendChild(input);
+  input.focus();
+  try{ input.select(); }catch(e){}
+  var done = false;
+  function commit(save){
+    if(done) return; done = true;
+    var v = (input.value || '').trim();
+    if(save && v) s.title = v;
+    el.textContent = s.title;
+    if(save && v){ hsSaveSections(); renderMenu(); }
+  }
+  input.addEventListener('blur', function(){ commit(true); });
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); input.blur(); }
+    else if(e.key === 'Escape'){ input.value = s.title; input.blur(); }
+    e.stopPropagation();
+  });
+  input.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  input.addEventListener('click', function(e){ e.stopPropagation(); });
 }
 function saveReorderFromDOM(container){
   var rows = container.querySelectorAll('.reorder-row');
