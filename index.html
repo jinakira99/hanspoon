@@ -337,6 +337,14 @@
   .order-items .row{display:flex;justify-content:space-between;padding:2px 0;gap:10px}
   .order-total{text-align:right;font-weight:800;font-size:16px;color:var(--brown);margin-top:8px}
   .order-card.prep-done{opacity:.6;background:#FFF4E6}
+  .order-card.fulfill-done{opacity:.3}
+  .done-badge{display:inline-block;background:#2f7d4f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+  .prep-btn.done-btn{background:#2f7d4f;border-color:#2f7d4f}
+  .prep-btn.done-btn.undo{background:#fff;color:#2f7d4f}
+  .sms-rcpt .sms-del{flex:0 0 auto;padding:6px 12px;border-color:#c0392b;color:#c0392b;background:#fff}
+  .sms-rcpt .sms-del.armed{background:#c0392b;color:#fff}
+  #adminMenu .menu-tile{touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  #adminMenu .menu-tile img{-webkit-user-drag:none}
   .group-badge{display:inline-block;background:#2f7d4f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
   .hs-menu-tabs{display:flex;gap:8px;margin:14px 0 4px}
   .hs-menu-tabs button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--cream-soft);color:var(--brown);font-size:15.5px;font-weight:800;font-family:inherit;cursor:pointer}
@@ -1106,7 +1114,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1144</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1157</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2608,7 +2616,7 @@ ko:{
   deliveryText:'배달 · {win} · {addr}',
   winTextExact:'정확한 시간 {time}',
   adminTitle:'관리자 화면',
-  tabsTitle:'관리 메뉴', periodThis:'이번 주', periodLast:'지난 주', periodAll:'전체', periodEmpty:'선택한 기간에 주문이 없습니다.', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', recipeSearchPh:'조리법 이름으로 찾기', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건', custLogin:'로그인', custMyOrders:'내 주문', custLogout:'로그아웃', custPastOrders:'내 지난 주문 확인하기', loginPhoneTitle:'지난 주문 확인', loginPhoneSub:'지난 주문을 확인하시려면, 휴대폰 번호로 인증 코드를 받아 입력해 주세요.', codeLabel:'인증번호', sendCodeBtn:'인증번호 받기', verifyBtn:'확인', codePh:'인증번호 6자리', codeSentMsg:'인증번호를 문자로 보냈습니다.', loginSending:'인증번호를 보내는 중입니다…', loginVerifying:'확인 중입니다…', loginDoneMsg:'번호가 확인되었습니다.', loginErrPhone:'휴대폰 번호를 정확히 입력해 주세요.', loginErrCode:'인증번호가 맞지 않습니다. 다시 확인해 주세요.', loginErrExpired:'인증번호가 만료되었습니다. 새로 받아 주세요.', loginErrMany:'인증번호는 1분에 한 번씩만 받을 수 있어요. 잠시 뒤에 다시 시도해 주세요.', loginErrDaily:'오늘 받을 수 있는 인증번호(하루 6번)를 다 받으셨어요. 내일 다시 시도해 주세요.', loginLimitHint:'인증번호는 1분에 1번, 하루에 최대 6번까지 받을 수 있어요.', loginCountLeft:'오늘 인증번호를 {used}번 받으셨고, {left}번 더 받을 수 있어요.', loginErrGeneric:'문제가 생겼습니다. 다시 시도해 주세요.', loginNotReady:'주문 확인은 아직 준비 중입니다.', checkoutVerifyHint:'확인 문자와 다음 주문 알림을 받을 수 있는 정확한 번호를 입력해 주세요.', custVerified:'번호 인증 완료', myOrdersTitle:'내 지난 주문', myOrdersSub:'인증한 전화번호로 주문한 내역입니다.', myOrdersEmpty:'아직 주문 내역이 없습니다.', myOrdersNeedLogin:'주문 내역을 보려면 휴대폰 번호 인증을 해 주세요.', myOrdersLoading:'주문 내역을 불러오는 중입니다…', custStatusReceived:'접수됨', cvCancelBtn:'주문 취소', cvCancelAsk:'이 주문을 취소할까요? 취소하면 되돌릴 수 없어요.', cvCancelYes:'네, 취소해요', cvCancelNo:'아니요', cvCancelling:'취소 중…', cvCancelDenied:'지금은 취소할 수 없는 주문이에요. 전화나 문자로 연락해 주세요.', tabCarts:'장바구니 현황', tabSms:'문자', tabHero:'대문 이미지', tabStory:'한스푼 이야기', storyBtn:'한스푼\n이야기', storyTitle:'한스푼 이야기', storySub:'한스푼의 소소한 이야기를 모아 두었습니다.', storyEmpty:'아직 올라온 이야기가 없습니다.', storyTextPh:'오늘의 이야기를 적어 주세요…', storyTextEnPh:'영어 번역 (선택 — 비워 두면 영어 화면에서도 한글로 보여요)', storyPhotoBtn:'사진 올리기', storyEdHint:'글을 쓰다가 사진을 넣을 자리에서 사진 버튼을 눌러 주세요', storyFmtBold:'굵게', storyFmtBig:'크게', storyFmtNormal:'보통', storyFmtSmall:'작게', storyFmtLeft:'왼쪽', storyFmtCenter:'가운데', storyFmtRight:'오른쪽', storyPublish:'이야기 올리기', storyDelete:'삭제', storyDeleteConfirm:'이 이야기를 지울까요?', storyCommentDeleteConfirm:'이 댓글을 지울까요?', storyDeleteFail:'삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.', storyNeedContent:'글을 쓰거나 사진을 올려 주세요.', storyPosted:'이야기를 올렸습니다.', storyComposePh:'새 이야기를 써 보세요…', storyMore:'더 읽기', storyLike:'좋아요', storyComment:'댓글', storyComments:'댓글', storyNamePh:'이름', storyCommentPh:'댓글을 남겨 주세요…', storyCommentPost:'댓글 등록', storyCommentsEmpty:'아직 댓글이 없습니다.', storyCommentNeed:'이름과 댓글을 모두 적어 주세요.', storyCommentFailed:'댓글을 올리지 못했습니다. 잠시 후 다시 시도해 주세요.', storyEdit:'수정', storyEditTitle:'이야기 수정', storyNewTitle:'새 이야기', storySaveBtn:'저장', storyPostBtn:'올리기', storyBack:'목록으로', storyBrand:'한스푼', storyWriteBtn:'이야기 올리기', shareBtn:'공유하기', shareFb:'페이스북', shareX:'X', shareCopy:'링크 복사', shareCopied:'복사됐어요', storyPinned:'고정', storyPinBtn:'맨 위에 고정', storyUnpinBtn:'고정 해제', heroUpload:'대문 이미지 올리기', heroAutoBtn:'기본 이미지로 되돌리기', heroCustom:'지금은 직접 올리신 이미지가 대문에 표시됩니다.', heroAuto:'지금은 기본 이미지가 표시됩니다. 새 이미지를 올리면 바로 바뀝니다.', heroAutoConfirm:'기본 이미지로 되돌릴까요? 올리신 이미지는 지워집니다.', tabInbox:'받은 문자', smsSubSend:'문자 보내기', inboxEmpty:'아직 받은 문자가 없습니다.', inboxBack:'목록으로', inboxReplyPh:'답장 내용을 입력하세요', inboxSend:'답장 보내기', inboxRefresh:'새로고침', smsBtn:'문자', smsCallBtn:'전화', smsSend:'전송', smsCancel:'취소', smsMsgPh:'문자 내용을 입력하세요', smsQueued:'요청이 접수되었습니다. 잠시 후 발송됩니다.', smsCallConfirm:'{name}님에게 전화를 걸까요? 연주님 폰이 먼저 울립니다.', smsCallQueued:'전화 요청이 접수되었습니다. 연주님 폰이 먼저 울립니다.', smsDirectPh:'전화번호 (예: 312-555-1234)', smsDirectBtn:'문자 보내기', smsDirectCallBtn:'전화 걸기', smsNeedPhone:'전화번호를 정확히 입력해 주세요.', smsNeedMsg:'문자 내용을 입력해 주세요.', smsBcSub:'주문 기록으로 만든 손님 목록입니다. 직접 추가한 연락처도 함께 표시됩니다.', smsSelAll:'전체 선택', smsSelRecent:'최근 손님', smsSelNone:'선택 해제', smsAddNamePh:'이름', smsAddPhonePh:'전화번호', smsAddBtn:'추가', smsBcPh:'단체 문자 내용을 입력하세요', smsBcSend:'{n}명에게 보내기', smsBcConfirm:'{n}명에게 단체 문자를 보낼까요?', smsOptoutNote:'STOP으로 수신거부한 번호는 자동으로 제외됩니다.', smsBcEmpty:'아직 주문한 손님이 없습니다.', smsNeedRcpt:'받는 사람을 한 명 이상 선택해 주세요.', cartsEmpty:'지금 장바구니를 담고 있는 손님이 없습니다.', cartsAnon:'손님', cartsAuth:'관리자 세션이 만료되어 장바구니를 불러오지 못했습니다. 로그아웃 후 다시 로그인해 주세요.', cartsOffline:'장바구니를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', closeBtn:'닫기', privacyLink:'개인정보처리방침', termsLink:'이용약관',
+  tabsTitle:'관리 메뉴', periodThis:'이번 주', periodLast:'지난 주', periodAll:'전체', periodEmpty:'선택한 기간에 주문이 없습니다.', tabOrders:'주문 목록', tabAgg:'주문 집계', tabShop:'장보기 리스트', tabMenu:'메뉴 관리', tabRecipes:'밀키트 조리법 관리', recipeSearchPh:'조리법 이름으로 찾기', tabOrder:'손님 화면 순서', tabCust:'고객별 주문', prepDone:'준비 완료', prepUndo:'되돌리기', doneDelivery:'배달 완료', donePickup:'픽업 완료', custSearchPh:'이름 또는 전화번호로 찾기', custCount:'{n}명', custEmpty:'아직 주문한 손님이 없습니다.', custNoMatch:'검색 결과가 없습니다.', custOrders:'주문 {n}건', custLogin:'로그인', custMyOrders:'내 주문', custLogout:'로그아웃', custPastOrders:'내 지난 주문 확인하기', loginPhoneTitle:'지난 주문 확인', loginPhoneSub:'지난 주문을 확인하시려면, 휴대폰 번호로 인증 코드를 받아 입력해 주세요.', codeLabel:'인증번호', sendCodeBtn:'인증번호 받기', verifyBtn:'확인', codePh:'인증번호 6자리', codeSentMsg:'인증번호를 문자로 보냈습니다.', loginSending:'인증번호를 보내는 중입니다…', loginVerifying:'확인 중입니다…', loginDoneMsg:'번호가 확인되었습니다.', loginErrPhone:'휴대폰 번호를 정확히 입력해 주세요.', loginErrCode:'인증번호가 맞지 않습니다. 다시 확인해 주세요.', loginErrExpired:'인증번호가 만료되었습니다. 새로 받아 주세요.', loginErrMany:'인증번호는 1분에 한 번씩만 받을 수 있어요. 잠시 뒤에 다시 시도해 주세요.', loginErrDaily:'오늘 받을 수 있는 인증번호(하루 6번)를 다 받으셨어요. 내일 다시 시도해 주세요.', loginLimitHint:'인증번호는 1분에 1번, 하루에 최대 6번까지 받을 수 있어요.', loginCountLeft:'오늘 인증번호를 {used}번 받으셨고, {left}번 더 받을 수 있어요.', loginErrGeneric:'문제가 생겼습니다. 다시 시도해 주세요.', loginNotReady:'주문 확인은 아직 준비 중입니다.', checkoutVerifyHint:'확인 문자와 다음 주문 알림을 받을 수 있는 정확한 번호를 입력해 주세요.', custVerified:'번호 인증 완료', myOrdersTitle:'내 지난 주문', myOrdersSub:'인증한 전화번호로 주문한 내역입니다.', myOrdersEmpty:'아직 주문 내역이 없습니다.', myOrdersNeedLogin:'주문 내역을 보려면 휴대폰 번호 인증을 해 주세요.', myOrdersLoading:'주문 내역을 불러오는 중입니다…', custStatusReceived:'접수됨', cvCancelBtn:'주문 취소', cvCancelAsk:'이 주문을 취소할까요? 취소하면 되돌릴 수 없어요.', cvCancelYes:'네, 취소해요', cvCancelNo:'아니요', cvCancelling:'취소 중…', cvCancelDenied:'지금은 취소할 수 없는 주문이에요. 전화나 문자로 연락해 주세요.', tabCarts:'장바구니 현황', tabSms:'문자', tabHero:'대문 이미지', tabStory:'한스푼 이야기', storyBtn:'한스푼\n이야기', storyTitle:'한스푼 이야기', storySub:'한스푼의 소소한 이야기를 모아 두었습니다.', storyEmpty:'아직 올라온 이야기가 없습니다.', storyTextPh:'오늘의 이야기를 적어 주세요…', storyTextEnPh:'영어 번역 (선택 — 비워 두면 영어 화면에서도 한글로 보여요)', storyPhotoBtn:'사진 올리기', storyEdHint:'글을 쓰다가 사진을 넣을 자리에서 사진 버튼을 눌러 주세요', storyFmtBold:'굵게', storyFmtBig:'크게', storyFmtNormal:'보통', storyFmtSmall:'작게', storyFmtLeft:'왼쪽', storyFmtCenter:'가운데', storyFmtRight:'오른쪽', storyPublish:'이야기 올리기', storyDelete:'삭제', storyDeleteConfirm:'이 이야기를 지울까요?', storyCommentDeleteConfirm:'이 댓글을 지울까요?', storyDeleteFail:'삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.', storyNeedContent:'글을 쓰거나 사진을 올려 주세요.', storyPosted:'이야기를 올렸습니다.', storyComposePh:'새 이야기를 써 보세요…', storyMore:'더 읽기', storyLike:'좋아요', storyComment:'댓글', storyComments:'댓글', storyNamePh:'이름', storyCommentPh:'댓글을 남겨 주세요…', storyCommentPost:'댓글 등록', storyCommentsEmpty:'아직 댓글이 없습니다.', storyCommentNeed:'이름과 댓글을 모두 적어 주세요.', storyCommentFailed:'댓글을 올리지 못했습니다. 잠시 후 다시 시도해 주세요.', storyEdit:'수정', storyEditTitle:'이야기 수정', storyNewTitle:'새 이야기', storySaveBtn:'저장', storyPostBtn:'올리기', storyBack:'목록으로', storyBrand:'한스푼', storyWriteBtn:'이야기 올리기', shareBtn:'공유하기', shareFb:'페이스북', shareX:'X', shareCopy:'링크 복사', shareCopied:'복사됐어요', storyPinned:'고정', storyPinBtn:'맨 위에 고정', storyUnpinBtn:'고정 해제', heroUpload:'대문 이미지 올리기', heroAutoBtn:'기본 이미지로 되돌리기', heroCustom:'지금은 직접 올리신 이미지가 대문에 표시됩니다.', heroAuto:'지금은 기본 이미지가 표시됩니다. 새 이미지를 올리면 바로 바뀝니다.', heroAutoConfirm:'기본 이미지로 되돌릴까요? 올리신 이미지는 지워집니다.', tabInbox:'받은 문자', smsSubSend:'문자 보내기', inboxEmpty:'아직 받은 문자가 없습니다.', inboxBack:'목록으로', inboxReplyPh:'답장 내용을 입력하세요', inboxSend:'답장 보내기', inboxRefresh:'새로고침', smsBtn:'문자', smsCallBtn:'전화', smsSend:'전송', smsCancel:'취소', smsMsgPh:'문자 내용을 입력하세요', smsQueued:'요청이 접수되었습니다. 잠시 후 발송됩니다.', smsCallConfirm:'{name}님에게 전화를 걸까요? 연주님 폰이 먼저 울립니다.', smsCallQueued:'전화 요청이 접수되었습니다. 연주님 폰이 먼저 울립니다.', smsDirectPh:'전화번호 (예: 312-555-1234)', smsDirectBtn:'문자 보내기', smsDirectCallBtn:'전화 걸기', smsNeedPhone:'전화번호를 정확히 입력해 주세요.', smsNeedMsg:'문자 내용을 입력해 주세요.', smsBcSub:'주문 기록으로 만든 손님 목록입니다. 직접 추가한 연락처도 함께 표시됩니다.', smsSelAll:'전체 선택', smsSelRecent:'최근 손님', smsSelNone:'선택 해제', smsAddNamePh:'이름', smsAddPhonePh:'전화번호', smsAddBtn:'추가', smsBcPh:'단체 문자 내용을 입력하세요', smsBcSend:'{n}명에게 보내기', smsBcConfirm:'{n}명에게 단체 문자를 보낼까요?', smsOptoutNote:'STOP으로 수신거부한 번호는 자동으로 제외됩니다.', smsBcEmpty:'아직 주문한 손님이 없습니다.', smsNeedRcpt:'받는 사람을 한 명 이상 선택해 주세요.', cartsEmpty:'지금 장바구니를 담고 있는 손님이 없습니다.', cartsAnon:'손님', cartsAuth:'관리자 세션이 만료되어 장바구니를 불러오지 못했습니다. 로그아웃 후 다시 로그인해 주세요.', cartsOffline:'장바구니를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', closeBtn:'닫기', privacyLink:'개인정보처리방침', termsLink:'이용약관',
   deleteBtn:'삭제',
   emptyOrders:'아직 접수된 주문이 없습니다.',
   emptyAgg:'집계할 주문이 없습니다.', emptyShop:'장보기 리스트가 비어 있습니다.',
@@ -2721,7 +2729,7 @@ en:{
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
   adminTitle:'Admin',
-  tabsTitle:'Manage', periodThis:'This week', periodLast:'Last week', periodAll:'All', periodEmpty:'No orders in the selected period.', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', recipeSearchPh:'Search by recipe name', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', custPastOrders:'View my past orders', loginPhoneTitle:'View past orders', loginPhoneSub:'To view your past orders, enter the verification code sent to your phone number.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'Your number is verified.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Codes can be sent once per minute. Please wait a moment and try again.', loginErrDaily:'You have received all 6 codes for today. Please try again tomorrow.', loginLimitHint:'You can receive a code once per minute, up to 6 times a day.', loginCountLeft:'You have received {used} code(s) today, {left} remaining.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Order lookup is not available yet.', checkoutVerifyHint:'Please enter an accurate number to receive your confirmation text and alerts for the next order period.', custVerified:'Number verified', myOrdersTitle:'My past orders', myOrdersSub:'Orders placed with your verified phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please verify your phone number to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', cvCancelBtn:'Cancel order', cvCancelAsk:'Cancel this order? This cannot be undone.', cvCancelYes:'Yes, cancel it', cvCancelNo:'No', cvCancelling:'Cancelling…', cvCancelDenied:'This order can no longer be cancelled here. Please call or text us.', tabCarts:'Live Carts', tabSms:'Texts', tabHero:'Cover Image', tabStory:'HanSpoon Story', storyBtn:'HanSpoon\nStory', storyTitle:'HanSpoon Story', storySub:'Little stories from the HanSpoon kitchen.', storyEmpty:'No stories yet.', storyTextPh:'Write today\'s story…', storyTextEnPh:'English translation (optional — if empty, the English view shows the Korean text)', storyPhotoBtn:'Add a photo', storyEdHint:'Tap the photo button where you want the photo to appear', storyFmtBold:'Bold', storyFmtBig:'Bigger', storyFmtNormal:'Normal', storyFmtSmall:'Smaller', storyFmtLeft:'Left', storyFmtCenter:'Center', storyFmtRight:'Right', storyPublish:'Post story', storyDelete:'Delete', storyDeleteConfirm:'Delete this story?', storyCommentDeleteConfirm:'Delete this comment?', storyDeleteFail:'Could not delete. Please try again in a moment.', storyNeedContent:'Please write something or add a photo.', storyPosted:'Your story is posted.', storyComposePh:'Write a new story…', storyMore:'Read more', storyLike:'Like', storyComment:'Comment', storyComments:'Comments', storyNamePh:'Your name', storyCommentPh:'Leave a comment…', storyCommentPost:'Post comment', storyCommentsEmpty:'No comments yet.', storyCommentNeed:'Please enter your name and a comment.', storyCommentFailed:'Could not post the comment. Please try again in a moment.', storyEdit:'Edit', storyEditTitle:'Edit story', storyNewTitle:'New story', storySaveBtn:'Save', storyPostBtn:'Post', storyBack:'Back to list', storyBrand:'HanSpoon', storyWriteBtn:'Write a story', shareBtn:'Share', shareFb:'Facebook', shareX:'X', shareCopy:'Copy link', shareCopied:'Copied', storyPinned:'Pinned', storyPinBtn:'Pin to top', storyUnpinBtn:'Unpin', heroUpload:'Upload a cover image', heroAutoBtn:'Restore the default image', heroCustom:'Your uploaded image is currently shown on the cover.', heroAuto:'The default image is currently shown. Upload one to replace it right away.', heroAutoConfirm:'Restore the default image? Your uploaded image will be removed.', tabInbox:'Inbox', smsSubSend:'Send a text', inboxEmpty:'No messages yet.', inboxBack:'Back to list', inboxReplyPh:'Type a reply', inboxSend:'Send reply', inboxRefresh:'Refresh', smsBtn:'Text', smsCallBtn:'Call', smsSend:'Send', smsCancel:'Cancel', smsMsgPh:'Type a message', smsQueued:'Request received. It will be sent shortly.', smsCallConfirm:'Call {name}? Yeonjoo phone rings first.', smsCallQueued:'Call requested. Yeonjoo phone rings first.', smsDirectPh:'Phone number (e.g. 312-555-1234)', smsDirectBtn:'Send text', smsDirectCallBtn:'Call', smsNeedPhone:'Please enter a valid phone number.', smsNeedMsg:'Please enter a message.', smsBcSub:'Customer list built from order history. Manually added contacts are included.', smsSelAll:'Select all', smsSelRecent:'Recent', smsSelNone:'Clear', smsAddNamePh:'Name', smsAddPhonePh:'Phone number', smsAddBtn:'Add', smsBcPh:'Type the group message', smsBcSend:'Send to {n}', smsBcConfirm:'Send a group text to {n} people?', smsOptoutNote:'Numbers that opted out with STOP are excluded automatically.', smsBcEmpty:'No customers yet.', smsNeedRcpt:'Please select at least one recipient.', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', cartsAuth:'Admin session expired — please log out and back in to load carts.', cartsOffline:'Could not load carts. Please try again in a moment.', closeBtn:'Close', privacyLink:'Privacy Policy', termsLink:'Terms & Conditions',
+  tabsTitle:'Manage', periodThis:'This week', periodLast:'Last week', periodAll:'All', periodEmpty:'No orders in the selected period.', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', recipeSearchPh:'Search by recipe name', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', doneDelivery:'Delivered', donePickup:'Picked up', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', custPastOrders:'View my past orders', loginPhoneTitle:'View past orders', loginPhoneSub:'To view your past orders, enter the verification code sent to your phone number.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'Your number is verified.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Codes can be sent once per minute. Please wait a moment and try again.', loginErrDaily:'You have received all 6 codes for today. Please try again tomorrow.', loginLimitHint:'You can receive a code once per minute, up to 6 times a day.', loginCountLeft:'You have received {used} code(s) today, {left} remaining.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Order lookup is not available yet.', checkoutVerifyHint:'Please enter an accurate number to receive your confirmation text and alerts for the next order period.', custVerified:'Number verified', myOrdersTitle:'My past orders', myOrdersSub:'Orders placed with your verified phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please verify your phone number to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', cvCancelBtn:'Cancel order', cvCancelAsk:'Cancel this order? This cannot be undone.', cvCancelYes:'Yes, cancel it', cvCancelNo:'No', cvCancelling:'Cancelling…', cvCancelDenied:'This order can no longer be cancelled here. Please call or text us.', tabCarts:'Live Carts', tabSms:'Texts', tabHero:'Cover Image', tabStory:'HanSpoon Story', storyBtn:'HanSpoon\nStory', storyTitle:'HanSpoon Story', storySub:'Little stories from the HanSpoon kitchen.', storyEmpty:'No stories yet.', storyTextPh:'Write today\'s story…', storyTextEnPh:'English translation (optional — if empty, the English view shows the Korean text)', storyPhotoBtn:'Add a photo', storyEdHint:'Tap the photo button where you want the photo to appear', storyFmtBold:'Bold', storyFmtBig:'Bigger', storyFmtNormal:'Normal', storyFmtSmall:'Smaller', storyFmtLeft:'Left', storyFmtCenter:'Center', storyFmtRight:'Right', storyPublish:'Post story', storyDelete:'Delete', storyDeleteConfirm:'Delete this story?', storyCommentDeleteConfirm:'Delete this comment?', storyDeleteFail:'Could not delete. Please try again in a moment.', storyNeedContent:'Please write something or add a photo.', storyPosted:'Your story is posted.', storyComposePh:'Write a new story…', storyMore:'Read more', storyLike:'Like', storyComment:'Comment', storyComments:'Comments', storyNamePh:'Your name', storyCommentPh:'Leave a comment…', storyCommentPost:'Post comment', storyCommentsEmpty:'No comments yet.', storyCommentNeed:'Please enter your name and a comment.', storyCommentFailed:'Could not post the comment. Please try again in a moment.', storyEdit:'Edit', storyEditTitle:'Edit story', storyNewTitle:'New story', storySaveBtn:'Save', storyPostBtn:'Post', storyBack:'Back to list', storyBrand:'HanSpoon', storyWriteBtn:'Write a story', shareBtn:'Share', shareFb:'Facebook', shareX:'X', shareCopy:'Copy link', shareCopied:'Copied', storyPinned:'Pinned', storyPinBtn:'Pin to top', storyUnpinBtn:'Unpin', heroUpload:'Upload a cover image', heroAutoBtn:'Restore the default image', heroCustom:'Your uploaded image is currently shown on the cover.', heroAuto:'The default image is currently shown. Upload one to replace it right away.', heroAutoConfirm:'Restore the default image? Your uploaded image will be removed.', tabInbox:'Inbox', smsSubSend:'Send a text', inboxEmpty:'No messages yet.', inboxBack:'Back to list', inboxReplyPh:'Type a reply', inboxSend:'Send reply', inboxRefresh:'Refresh', smsBtn:'Text', smsCallBtn:'Call', smsSend:'Send', smsCancel:'Cancel', smsMsgPh:'Type a message', smsQueued:'Request received. It will be sent shortly.', smsCallConfirm:'Call {name}? Yeonjoo phone rings first.', smsCallQueued:'Call requested. Yeonjoo phone rings first.', smsDirectPh:'Phone number (e.g. 312-555-1234)', smsDirectBtn:'Send text', smsDirectCallBtn:'Call', smsNeedPhone:'Please enter a valid phone number.', smsNeedMsg:'Please enter a message.', smsBcSub:'Customer list built from order history. Manually added contacts are included.', smsSelAll:'Select all', smsSelRecent:'Recent', smsSelNone:'Clear', smsAddNamePh:'Name', smsAddPhonePh:'Phone number', smsAddBtn:'Add', smsBcPh:'Type the group message', smsBcSend:'Send to {n}', smsBcConfirm:'Send a group text to {n} people?', smsOptoutNote:'Numbers that opted out with STOP are excluded automatically.', smsBcEmpty:'No customers yet.', smsNeedRcpt:'Please select at least one recipient.', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', cartsAuth:'Admin session expired — please log out and back in to load carts.', cartsOffline:'Could not load carts. Please try again in a moment.', closeBtn:'Close', privacyLink:'Privacy Policy', termsLink:'Terms & Conditions',
   deleteBtn:'Delete',
   emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
@@ -2849,7 +2857,7 @@ var HS_SETTINGS_DEFAULTS = {
   autoSmsOpen:'[한스푼] 이번 주 주문이 시작되었습니다. 화요일 오후 9시까지 주문하실 수 있습니다. 주문: hanspoonkitchen.com',
   autoSmsClose2h:'[한스푼] 오늘 오후 9시에 주문이 마감됩니다. 주문을 서둘러 주세요. 주문: hanspoonkitchen.com',
   autoSmsCloseHours:2,
-  heroTitle:'', groupMinAmount:300,
+  heroTitle:'', groupMinAmount:400, groupMaxMiles:50,
   autoSmsClose:'[한스푼] 이번 주 주문이 마감되었습니다. 주문해 주신 분들 감사합니다. 픽업은 금요일입니다.'
 };
 function hsSettingsDefaults(s){
@@ -3715,12 +3723,23 @@ function submitOrder(){
   } else {
     var addr = document.getElementById('delivAddr').value.trim();
     if(!addr) return showError(t('errAddr'));
+    if(!hsGroupAddrPicked()) return showError('주소 목록에서 정확한 주소를 선택해 주세요. 주소를 입력하면 아래에 뜨는 목록에서 주소를 눌러 주세요.');
     if(order.total < 100) return showError(t('errDeliveryMin'));
     order.addr = addr; order.win = '';
     order.lat = delivLat; order.lng = delivLng;
     order.exactTime = '';
     order.timeRequest = document.getElementById('timeRequest').value.trim();
+    showError('배달 거리를 확인하고 있습니다…');
+    hsGroupRoadMiles(order.lat, order.lng).then(function(mi){
+      var vd = hsRegDistVerdict('delivery', order.lat, order.lng, mi);
+      if(!vd.ok) return showError('배달은 ' + vd.max + '마일 이내 주소까지 가능합니다. 선택하신 주소는 약 ' + Math.round(vd.miles) + '마일 거리입니다. 픽업으로 주문해 주세요.');
+      hsRegPlaceOrder(order);
+    });
+    return;
   }
+  hsRegPlaceOrder(order);
+}
+function hsRegPlaceOrder(order){
   showError('');
   lastOrder = order;
   renderConfirm(order);
@@ -3985,8 +4004,8 @@ function renderAdmin(){
   } else {
     ow.innerHTML = pList.map(function(o){
       var idx = orders.indexOf(o);
-      return '<div class="order-card' + (o.prepDone ? ' prep-done' : '') + '">' +
-        '<div class="order-head"><div><span class="ono">' + esc(o.no) + '</span>' + (o.group ? '<span class="group-badge">단체 주문</span>' : '') + (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') +
+      return '<div class="order-card' + (o.prepDone ? ' prep-done' : '') + (o.fulfillDone ? ' fulfill-done' : '') + '">' +
+        '<div class="order-head"><div><span class="ono">' + esc(o.no) + '</span>' + (o.group ? '<span class="group-badge">단체 주문</span>' : '') + (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') + fulfillDoneBadgeHTML(o) +
         '<div class="otime">' + esc(o.createdAt) + '</div></div>' +
         '<button type="button" class="del-btn" onclick="deleteOrder(' + idx + ')">' + esc(t('deleteBtn')) + '</button></div>' +
         '<div class="order-meta">' +
@@ -4005,6 +4024,7 @@ function renderAdmin(){
         (o.note ? '<div class="order-note"><span class="k">' + esc(t('ordNote')) + '</span>' + esc(o.note) + '</div>' : '') +
         '<div class="order-total">' + esc(t('total')) + ' ' + money(o.total) + '</div>' +
         '<button type="button" class="prep-btn' + (o.prepDone ? ' undo' : '') + '" onclick="togglePrepDone(' + idx + ')">' + esc(t(o.prepDone ? 'prepUndo' : 'prepDone')) + '</button>' +
+        fulfillDoneBtnHTML(o, idx) +
       '</div>';
     }).join('');
   }
@@ -4040,6 +4060,26 @@ function togglePrepDone(idx){
   o.prepDone = !o.prepDone;
   saveJSON(LS_ORDERS, orders);
   renderAdmin();
+}
+/* 배달/픽업 완료 (FIX1215E): 주문 객체의 fulfillDone 필드로 저장한다 —
+   prepDone과 같은 저장 경로(saveJSON → 주문 문서 동기화)를 탄다.
+   누르면 카드가 약 0.3 투명도로 진하게 흐려지고, 다시 누르면 복원된다.
+   카드 이동·삭제·확인 팝업은 없다. */
+function toggleFulfillDone(idx){
+  var o = orders[idx]; if(!o) return;
+  o.fulfillDone = !o.fulfillDone;
+  saveJSON(LS_ORDERS, orders);
+  renderAdmin();
+}
+function fulfillDoneLabel(o){
+  return o.fulfill === 'delivery' ? t('doneDelivery') : t('donePickup');
+}
+function fulfillDoneBtnHTML(o, idx){
+  var lb = fulfillDoneLabel(o);
+  return '<button type="button" class="prep-btn done-btn' + (o.fulfillDone ? ' undo' : '') + '" onclick="toggleFulfillDone(' + idx + ')">' + esc(o.fulfillDone ? lb + ' · ' + t('prepUndo') : lb) + '</button>';
+}
+function fulfillDoneBadgeHTML(o){
+  return o.fulfillDone ? '<span class="done-badge">' + esc(fulfillDoneLabel(o)) + '</span>' : '';
 }
 /* 고객별 주문: 전화번호 숫자만으로 묶는다 (입력 형식이 달라도 같은 손님).
    orders 배열이 이미 최신순이라 그룹 안에서도 최신 주문이 먼저 온다. */
@@ -4136,6 +4176,9 @@ function renderAdminCustomers(){
    직접 추가 연락처는 sms_contacts 필드({name, phone} 배열)에 산다. */
 var smsContacts = [];
 var smsContactsLoaded = false;
+var smsHidden = [];
+var smsHiddenLoaded = false;
+var smsDelArm = {};
 var smsContactsLoading = false;
 var smsChecked = {};
 var smsBcBody = '';
@@ -4194,6 +4237,9 @@ function smsLoadContacts(){
     if(res && res.ok && res.fields){
       var p = parseField(res.fields.sms_contacts);
       if(Array.isArray(p)) smsContacts = p;
+      var ph = parseField(res.fields.sms_hidden);
+      if(Array.isArray(ph)) smsHidden = ph.filter(function(k){ return typeof k === 'string' && !!k; });
+      smsHiddenLoaded = true;
     }
     var box = document.getElementById('adminSms');
     if(box) box.innerHTML = renderAdminSms();
@@ -4218,20 +4264,89 @@ function smsAddContact(){
     });
   });
 }
+/* 수신자 삭제 (FIX1215E): 주문 기록에 있는 번호는 주문을 지우지 않고
+   sms_hidden 필드에 숨김으로 저장한다 (그 번호로 새 주문이 들어오면
+   숨김이 풀린다). 직접 추가 연락처에만 있는 번호는 sms_contacts에서
+   제거한다. 삭제는 두 번 탭 확인 — 첫 탭은 무장, 4초 안에 다시 탭하면
+   실행되고, 시간이 지나면 무장이 풀린다. 이 목록에서만 적용된다. */
+function smsSaveHidden(){
+  cloudFetchDoc().then(function(res){
+    var cur = [];
+    if(res && res.ok && res.fields){
+      var p = parseField(res.fields.sms_hidden);
+      if(Array.isArray(p)) cur = p;
+    }
+    var set = {};
+    cur.forEach(function(k){ set[k] = true; });
+    smsHidden.forEach(function(k){ set[k] = true; });
+    smsHidden = Object.keys(set);
+    smsHiddenLoaded = true;
+    cloudPatchFields({sms_hidden: smsHidden});
+  });
+}
+function smsRemoveContact(key){
+  cloudFetchDoc().then(function(res){
+    var cur = [];
+    if(res && res.ok && res.fields){
+      var p = parseField(res.fields.sms_contacts);
+      if(Array.isArray(p)) cur = p;
+    }
+    cur = cur.filter(function(c){ return smsDigits(c && c.phone) !== key; });
+    smsContacts = cur; smsContactsLoaded = true;
+    cloudPatchFields({sms_contacts: cur}).then(function(st){
+      if(st !== 'ok') alert(t('cloudOffline'));
+      smsRefreshTab();
+    });
+  });
+}
+function smsDeleteRcpt(key){
+  var now = Date.now();
+  if(!smsDelArm[key] || now - smsDelArm[key] > 4000){
+    smsDelArm[key] = now;
+    smsRefreshTab();
+    setTimeout(function(){
+      if(smsDelArm[key] && Date.now() - smsDelArm[key] >= 4000){ delete smsDelArm[key]; smsRefreshTab(); }
+    }, 4200);
+    return;
+  }
+  delete smsDelArm[key];
+  var inOrders = orders.some(function(o){ return smsDigits(o.phone) === key; });
+  if(inOrders){
+    if(smsHidden.indexOf(key) < 0) smsHidden.push(key);
+    smsSaveHidden();
+    smsRefreshTab();
+  } else {
+    smsRemoveContact(key);
+  }
+}
+/* 새 주문이 들어오면 그 번호의 숨김을 푼다 (읽기-수정-쓰기) */
+function smsUnhidePhone(phone){
+  var k = smsDigits(phone);
+  if(!k) return;
+  if(smsHidden.indexOf(k) >= 0) smsHidden = smsHidden.filter(function(x){ return x !== k; });
+  cloudFetchDoc().then(function(res){
+    if(!res || !res.ok || !res.fields) return;
+    var p = parseField(res.fields.sms_hidden);
+    if(!Array.isArray(p) || p.indexOf(k) < 0) return;
+    cloudPatchFields({sms_hidden: p.filter(function(x){ return x !== k; })});
+  });
+}
 /* 단체 문자 수신 목록: 번호 숫자 키, 이름은 가장 최근 주문의 이름
    (orders가 최신순이라 처음 만난 주문이 가장 최근). 직접 추가
    연락처는 같은 번호가 없을 때만 합쳐진다. */
 function smsRecipients(){
   var byKey = {}, seq = [];
+  var hid = {};
+  smsHidden.forEach(function(k){ hid[k] = true; });
   orders.forEach(function(o){
     var k = smsDigits(o.phone);
-    if(!k || byKey[k]) return;
+    if(!k || byKey[k] || hid[k]) return;
     byKey[k] = {key: k, name: o.name || '', phone: o.phone || '', lastNo: o.no || ''};
     seq.push(byKey[k]);
   });
   smsContacts.forEach(function(c){
     var k = smsDigits(c && c.phone);
-    if(!k || byKey[k]) return;
+    if(!k || byKey[k] || hid[k]) return;
     byKey[k] = {key: k, name: (c && c.name) || '', phone: (c && c.phone) || '', lastNo: ''};
     seq.push(byKey[k]);
   });
@@ -4298,7 +4413,7 @@ function renderAdminSms(){
   if(!rcpts.length) html += '<div class="empty-note">' + esc(t('smsBcEmpty')) + '</div>';
   else html += rcpts.map(function(r){
     var chk = smsChecked[r.key] !== false;
-    return '<div class="sms-rcpt"><input type="checkbox"' + (chk ? ' checked' : '') + ' onchange="smsToggleRcpt(\'' + r.key + '\', this.checked)"><span>' + esc(r.name || r.phone) + '</span><span class="rphone">' + esc(r.phone) + '</span><button type="button" class="sms-btn call" style="flex:0 0 auto;padding:6px 14px" onclick="smsCallRcpt(\'' + r.key + '\')">' + esc(t('smsCallBtn')) + '</button></div>';
+    return '<div class="sms-rcpt"><input type="checkbox"' + (chk ? ' checked' : '') + ' onchange="smsToggleRcpt(\'' + r.key + '\', this.checked)"><span>' + esc(r.name || r.phone) + '</span><span class="rphone">' + esc(r.phone) + '</span><button type="button" class="sms-btn call" style="flex:0 0 auto;padding:6px 14px" onclick="smsCallRcpt(\'' + r.key + '\')">' + esc(t('smsCallBtn')) + '</button><button type="button" class="sms-btn sms-del' + (smsDelArm[r.key] ? ' armed' : '') + '" onclick="smsDeleteRcpt(\'' + r.key + '\')">' + (smsDelArm[r.key] ? '정말 삭제?' : '삭제') + '</button></div>';
   }).join('');
   html += '<div class="sms-row" style="margin-top:12px">' +
     '<input type="text" id="smsAddName" class="sms-inp" placeholder="' + esc(t('smsAddNamePh')) + '">' +
@@ -4535,6 +4650,7 @@ function editorHTML(){
       '<button type="button" class="save" onclick="saveEditor()">' + esc(t('saveBtn')) + '</button>' +
       '<button type="button" class="cancel" onclick="cancelEditor()">' + esc(t('cancelBtn')) + '</button>' +
     '</div>' +
+    (editingId && editingId !== 'new' ? '<button type="button" class="btn-secondary" style="width:100%;margin-top:8px;min-height:44px" onclick="copyMenu()">복사하기</button>' : '') +
   '</div>';
 }
 function draftSet(field, val){ if(editDraft) editDraft[field] = val; if(typeof refreshCostUI === 'function') refreshCostUI(); saveViewState(); }
@@ -4618,6 +4734,44 @@ function saveEditorCommit(data){
   renderMenu(); renderCart(); renderSummary();
   if(focusId){ var row = document.querySelector('[data-mid="' + focusId + '"]'); if(row) row.scrollIntoView({block:'start'}); }
 }
+/* 메뉴 복사 (FIX1215E): 저장된 메뉴를 그대로 복제한다 — 가격·조리법·
+   메모·판매 상태·밀키트·단체 메뉴 체크값까지 전부 포함된다 (객체 전체를
+   깊은 복사하므로 어느 필드도 빠지지 않는다). 사진이 메뉴 id 기준
+   문서(fs:<자기 id>)면 사진 문서도 새 메뉴 id로 복사한다. 목록은
+   가나다순 정렬이라 복사본이 원본 옆에 오고, 복사 후 편집기가
+   복사본으로 열린다 (조리후/조리전 쌍을 만들 때 쓰는 용도). */
+function copyMenu(){
+  if(!editingId || editingId === 'new') return;
+  var src = menuById(editingId); if(!src) return;
+  var copy = JSON.parse(JSON.stringify(src));
+  var nid = 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+  while(menuById(nid)) nid += 'x';
+  copy.id = nid;
+  var finish = function(){
+    menu.push(copy);
+    saveJSON(LS_MENU, menu);
+    renderMenu(); renderCart(); renderSummary();
+    openEditor(nid);
+  };
+  if(typeof copy.photo === 'string' && copy.photo === 'fs:' + src.id){
+    copy.photo = 'fs:' + nid;
+    var cached = (typeof fsPhotoCache !== 'undefined' && fsPhotoCache) ? fsPhotoCache[src.id] : '';
+    if(cached){
+      fsPhotoCache[nid] = cached;
+      uploadPhotoDoc(nid, cached);
+      finish();
+    } else {
+      fetch(fsPhotoDocUrl(src.id)).then(function(r){ return r.ok ? r.json() : null; }).then(function(doc){
+        var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
+        if(v){ fsPhotoCache[nid] = v; uploadPhotoDoc(nid, v); }
+        else copy.photo = '';
+        finish();
+      }).catch(function(){ copy.photo = ''; finish(); });
+    }
+  } else {
+    finish();
+  }
+}
 function deleteMenu(id){
   if(!confirm(t('deleteMenuConfirm'))) return;
   menu = menu.filter(function(m){ return m.id !== id; });
@@ -4692,7 +4846,7 @@ function cloudFetchDoc(){
     return r.json().then(function(doc){
       var f = (doc && doc.fields) || {};
       var out = {};
-      ['menus','orders','settings','recipes','sms_requests','sms_contacts','sms_inbox','story','groupMenus','groupOrder'].forEach(function(k){
+      ['menus','orders','settings','recipes','sms_requests','sms_contacts','sms_inbox','story','groupMenus','groupOrder','sms_hidden'].forEach(function(k){
         if(f[k] && typeof f[k].stringValue === 'string') out[k] = f[k].stringValue;
       });
       return {ok:true, authError:false, fields:out};
@@ -4802,6 +4956,7 @@ window.__hsCloudRefreshOrders = function(){
 };
 /* 주문 접수: 공유 문서를 새로 읽어(읽기-수정-쓰기) 이 주문을 덧붙인 뒤 되쓴다 */
 function placeOrderShared(order){
+  if(typeof smsUnhidePhone === 'function') smsUnhidePhone(order.phone);
   createOrderDoc(order).then(function(res){
     if(res === 'exists'){
       /* 같은 주문번호가 이미 있다 — 새 번호를 뽑아 한 번만 다시 시도 */
@@ -8692,7 +8847,53 @@ function hsGroupSaveOrder(){
 }
 var groupTab = false;
 window.__hsGroupMode = false;
-function groupMin(){ var v = parseFloat(settings && settings.groupMinAmount); return (isNaN(v) || v <= 0) ? 300 : v; }
+function groupMin(){ var v = parseFloat(settings && settings.groupMinAmount); return (isNaN(v) || v <= 0) ? 400 : v; }
+function groupMaxMiles(){ var v = parseFloat(settings && settings.groupMaxMiles); return (isNaN(v) || v <= 0) ? 50 : v; }
+/* 단체 배달 거리 판정 (FIX1215D): 출발지 좌표는 자택 주소를 지오코딩한
+   고정값이다. 주소 문자열 자체는 손님 화면 어디에도 노출하지 않는다. */
+var HS_HOME_LL = [41.7151, -88.1739];
+var hsPickedAddrLabel = '';
+function hsHaversineMi(aLat, aLng, bLat, bLng){
+  var R = 3958.8, dLa = (bLat - aLat) * Math.PI / 180, dLo = (bLng - aLng) * Math.PI / 180;
+  var s = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(aLat * Math.PI / 180) * Math.cos(bLat * Math.PI / 180) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+function hsGroupRoadMiles(lat, lng){
+  /* 도로 거리(OSRM driving, 마일). 응답이 없거나 실패하면 직선거리×1.3 폴백. */
+  var fb = function(){ return hsHaversineMi(HS_HOME_LL[0], HS_HOME_LL[1], lat, lng) * 1.3; };
+  var url = 'https://router.project-osrm.org/route/v1/driving/' + HS_HOME_LL[1] + ',' + HS_HOME_LL[0] + ';' + lng + ',' + lat + '?overview=false';
+  var req = fetch(url).then(function(r){ return r.json(); }).then(function(j){
+    if(j && j.routes && j.routes.length && isFinite(j.routes[0].distance)) return j.routes[0].distance / 1609.344;
+    return fb();
+  }).catch(fb);
+  var slow = new Promise(function(res){ setTimeout(function(){ res(fb()); }, 8000); });
+  return Promise.race([req, slow]);
+}
+function hsGroupAddrPicked(){
+  /* 자동완성 목록에서 고른 주소가 그대로일 때만 true.
+     직접 타이핑했거나 고른 뒤 글자를 바꾸면 false → 단체 배달 결제 차단. */
+  var input = document.getElementById('delivAddr');
+  if(!input) return false;
+  if(typeof delivLat !== 'number' || typeof delivLng !== 'number' || !isFinite(delivLat) || !isFinite(delivLng)) return false;
+  return !!hsPickedAddrLabel && input.value.trim() === hsPickedAddrLabel;
+}
+function hsGroupDistVerdict(fulfill, lat, lng, roadMi){
+  /* 거리 판정만 분리한 순수 함수: {ok:true} 또는 {ok:false, reason} */
+  if(fulfill !== 'delivery') return {ok: true, exempt: true};
+  if(typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) return {ok: false, reason: 'nocoords'};
+  if(roadMi > groupMaxMiles()) return {ok: false, reason: 'toofar', miles: roadMi, max: groupMaxMiles()};
+  return {ok: true, miles: roadMi};
+}
+/* 일반 주문 배달 거리 판정 (FIX1215E): 도로 거리 10마일 고정.
+   거리 계산은 단체와 같은 hsGroupRoadMiles(OSRM driving + 직선×1.3 폴백)를
+   재사용한다. 단체 주문에는 이 판정을 적용하지 않는다. */
+var HS_REG_MAX_MILES = 10;
+function hsRegDistVerdict(fulfill, lat, lng, roadMi){
+  if(fulfill !== 'delivery') return {ok: true, exempt: true};
+  if(typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) return {ok: false, reason: 'nocoords'};
+  if(roadMi > HS_REG_MAX_MILES) return {ok: false, reason: 'toofar', miles: roadMi, max: HS_REG_MAX_MILES};
+  return {ok: true, miles: roadMi};
+}
 function groupById(id){ return menuById(id); }
 function groupVisibleItems(){
   var flagged = menu.filter(function(m){ return !!(m && m.group); });
@@ -8749,7 +8950,7 @@ function groupChangeQty(id, d){
 function renderGroupMenu(){
   var box = document.getElementById('groupMenuBox'); if(!box) return;
   var min = groupMin();
-  var info = '<div class="group-info">단체 주문은 $' + min + ' 이상부터 가능합니다. 배달/픽업은 토요일·일요일만 가능하고, 40마일 이내 배달이 가능합니다. 단체 주문은 상시 접수합니다.</div>';
+  var info = '<div class="group-info">단체 주문은 $' + min + ' 이상부터 가능합니다. 배달/픽업은 토요일·일요일만 가능하고, ' + groupMaxMiles() + '마일 이내 배달이 가능합니다.</div>';
   var vis = groupVisibleItems();
   if(!vis.length){
     box.innerHTML = info + '<div class="empty-menu">단체 메뉴를 준비 중입니다. 단체 주문 문의는 전화로 부탁드립니다.</div>';
@@ -8818,9 +9019,20 @@ function hsGroupSubmit(){
   if(fulfill === 'delivery'){
     var addr = document.getElementById('delivAddr').value.trim();
     if(!addr) return showError(t('errAddr'));
+    if(!hsGroupAddrPicked()) return showError('주소 목록에서 정확한 주소를 선택해 주세요. 주소를 입력하면 아래에 뜨는 목록에서 주소를 눌러 주세요.');
     order.addr = addr; order.lat = delivLat; order.lng = delivLng;
     order.timeRequest = document.getElementById('timeRequest').value.trim();
+    showError('배달 거리를 확인하고 있습니다…');
+    hsGroupRoadMiles(order.lat, order.lng).then(function(mi){
+      var vd = hsGroupDistVerdict('delivery', order.lat, order.lng, mi);
+      if(!vd.ok) return showError('단체 배달은 ' + vd.max + '마일 이내까지 가능합니다. 선택하신 주소는 약 ' + Math.round(vd.miles) + '마일 거리라 단체 배달이 어렵습니다. 픽업으로 주문해 주세요.');
+      hsGroupPlaceOrder(order);
+    });
+    return;
   }
+  hsGroupPlaceOrder(order);
+}
+function hsGroupPlaceOrder(order){
   showError('');
   lastOrder = order;
   renderConfirm(order);
@@ -8871,7 +9083,11 @@ function hsGroupSaveMin(){
   var inp = document.getElementById('groupMinInp');
   var v = inp ? parseFloat(inp.value) : NaN;
   if(isNaN(v) || v < 0) return;
-  settings.groupMinAmount = v; settings._ts = Date.now();
+  settings.groupMinAmount = v;
+  var miInp = document.getElementById('groupMilesInp');
+  var mv = miInp ? parseFloat(miInp.value) : NaN;
+  if(!isNaN(mv) && mv > 0) settings.groupMaxMiles = mv;
+  settings._ts = Date.now();
   saveSettings();
   renderGroupAdmin();
   if(groupTab) renderGroupMenu();
@@ -8912,8 +9128,9 @@ function renderGroupAdmin(){
   el.innerHTML =
     '<h3 class="card-title">단체 주문 설정</h3><div class="card">' +
       '<div class="field"><label class="flabel">단체 주문 최소 금액 ($)</label><input type="number" id="groupMinInp" value="' + groupMin() + '" min="0" step="10" style="width:130px"></div>' +
-      '<button type="button" class="sms-btn" style="flex:none;padding:9px 18px" onclick="hsGroupSaveMin()">최소 금액 저장</button>' +
-      '<p class="hint" style="margin-top:8px">단체 주문은 최소 금액 이상일 때만 접수됩니다. 배달/픽업 날짜는 토요일·일요일만 선택할 수 있습니다.</p></div>' +
+      '<div class="field"><label class="flabel">단체 최대 배달 거리 (마일)</label><input type="number" id="groupMilesInp" value="' + groupMaxMiles() + '" min="0" step="1" style="width:130px"></div>' +
+      '<button type="button" class="sms-btn" style="flex:none;padding:9px 18px" onclick="hsGroupSaveMin()">설정 저장</button>' +
+      '<p class="hint" style="margin-top:8px">단체 주문은 최소 금액 이상일 때만 접수됩니다. 배달/픽업 날짜는 토요일·일요일만 선택할 수 있습니다. 단체 배달은 도로 거리 기준으로 최대 배달 거리 이내의 주소만 가능합니다.</p></div>' +
     '<h3 class="card-title">단체 메뉴 주문 화면 보기</h3>' +
       '<p class="page-sub" style="margin-top:14px">왼쪽 손잡이(⠿)를 잡고 위아래로 끌어서 순서를 바꾸세요. 손을 놓으면 바로 저장됩니다.</p>' +
       '<div id="groupReorderBox">' + (rows || '<div class="empty-note">아직 단체 메뉴로 지정된 메뉴가 없습니다. 메뉴 관리에서 각 메뉴의 단체 메뉴 체크박스를 켜 주세요.</div>') + '</div>' +
@@ -8970,8 +9187,8 @@ function hsGroupOrderCard(o){
   var idx = orders.indexOf(o);
   var min = groupMin();
   var met = (o.total || 0) >= min;
-  return '<div class="order-card' + (o.prepDone ? ' prep-done' : '') + '">' +
-    '<div class="order-head"><div><span class="ono">' + esc(o.no) + '</span><span class="group-badge">단체 주문</span>' + (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') +
+  return '<div class="order-card' + (o.prepDone ? ' prep-done' : '') + (o.fulfillDone ? ' fulfill-done' : '') + '">' +
+    '<div class="order-head"><div><span class="ono">' + esc(o.no) + '</span><span class="group-badge">단체 주문</span>' + (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') + fulfillDoneBadgeHTML(o) +
     '<div class="otime">' + esc(o.createdAt) + '</div></div>' +
     '<button type="button" class="del-btn" onclick="deleteOrder(' + idx + ')">' + esc(t('deleteBtn')) + '</button></div>' +
     '<div class="order-meta">' +
@@ -8993,6 +9210,7 @@ function hsGroupOrderCard(o){
     '<div class="order-total">' + esc(t('total')) + ' ' + money(o.total) +
       '<span class="min-badge ' + (met ? 'ok' : 'no') + '">' + (met ? '최소금액 충족' : '최소금액 미달 (최소 ' + money(min) + ')') + '</span></div>' +
     '<button type="button" class="prep-btn' + (o.prepDone ? ' undo' : '') + '" onclick="togglePrepDone(' + idx + ')">' + esc(t(o.prepDone ? 'prepUndo' : 'prepDone')) + '</button>' +
+    fulfillDoneBtnHTML(o, idx) +
   '</div>';
 }
 function hsRenderGroupOrders(){
@@ -9021,6 +9239,14 @@ function hsRenderGroupOrders(){
   renderAdmin = function(){ _renderAdmin(); hsRenderGroupOrders(); };
   var _showAdminTab = showAdminTab;
   showAdminTab = function(tab){ _showAdminTab(tab); if(tab === 'group') renderGroupAdmin(); var gw = document.getElementById('adminGroupOrdersWrap'); if(gw) gw.classList.toggle('hidden', tab !== 'orders'); if(tab === 'orders') hsRenderGroupOrders(); };
+  var _pickAddr = pickAddr;
+  pickAddr = function(i){
+    _pickAddr(i);
+    var _pa = document.getElementById('delivAddr');
+    hsPickedAddrLabel = _pa ? _pa.value.trim() : '';
+  };
+  var _newOrder = newOrder;
+  newOrder = function(){ hsPickedAddrLabel = ''; _newOrder(); };
   /* FIX1215B: 단체 주문은 별도 목록으로 분리 — '단체 주문만 보기' 필터 체크박스 제거 */
   setTimeout(hsGroupLoadCloud, 1600);
 })();
