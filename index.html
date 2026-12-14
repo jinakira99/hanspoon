@@ -349,7 +349,11 @@
   #adminMenu .menu-tile img{-webkit-user-drag:none;pointer-events:none}
   #adminMenu .menu-tile .mtile-name{pointer-events:none}
   #adminMenu .hs-mtile{background:var(--surface);border:1.5px solid #E7E0D2;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-  #adminMenu .mtile-photo{width:100%;aspect-ratio:1/1;background-size:cover;background-position:center;background-color:#efe7da;border-radius:10px 10px 0 0;flex:none}
+  #adminMenu .mtile-photo{position:relative;overflow:hidden;width:100%;aspect-ratio:1/1;background-size:cover;background-position:center;background-color:#efe7da;border-radius:10px 10px 0 0;flex:none}
+  #adminMenu .mtile-photo .cover-kit-badge{position:absolute;top:6px;left:6px;margin:0;z-index:2;font-size:10.5px;padding:2px 6px;line-height:1.3}
+  .cover-story{position:relative;overflow:visible}
+  .story-new-badge{position:absolute;top:-7px;right:-6px;background:#E8590C;color:#fff;font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 6px;border-radius:999px;line-height:1.2;box-shadow:0 2px 6px rgba(0,0,0,.22);pointer-events:none}
+  .hs-img-ph{background:#efe7da;display:flex;align-items:center;justify-content:center;color:#9b9285;font-size:12px;font-weight:700}
   #adminMenu .mtile-nophoto{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--red);border-bottom:1.5px dashed var(--red);background:#fff;text-align:center;line-height:1.25;padding:2px;box-sizing:border-box}
   #adminMenu .mtile-namebar{margin-top:auto;font-size:13px;font-weight:700;line-height:1.3;color:#fff;text-align:center;padding:8px 4px;border-radius:0 0 10px 10px;word-break:keep-all}
   #adminMenu .mtile-namebar.nb-sale{background:#E8590C}
@@ -747,7 +751,7 @@
     <div class="logo" onclick="goHome()" role="button" tabindex="0" aria-label="HanSpoon Home">
       <img class="header-logo" src="img/logo_t.png" alt="HanSpoon 한스푼">
     </div>
-    <button type="button" class="admin-link" id="custLoginBtn" onclick="custLoginBtnTap()">내 지난 주문 확인하기</button>
+    <button type="button" class="admin-link" id="custLoginBtn" onclick="custLoginBtnTap()" data-i18n="custPastOrders">내 지난 주문 확인하기</button>
     <div class="lang-toggle" role="group" aria-label="Language">
       <button type="button" id="langKo" onclick="setLang('ko')">한글</button>
       <button type="button" id="langEn" onclick="setLang('en')">EN</button>
@@ -793,7 +797,7 @@
       </div>
       <div class="cover-actions">
         <button type="button" class="btn-primary cover-order" id="coverOrderBtn" onclick="showView('menu')" data-i18n="orderBtn">주문하기</button>
-        <button type="button" class="btn-primary cover-story" id="coverStoryBtn" onclick="hsOpenStoryList()" data-i18n="storyBtn">한스푼 이야기</button>
+        <button type="button" class="btn-primary cover-story" id="coverStoryBtn" onclick="hsOpenStoryList()"><span data-i18n="storyBtn">한스푼 이야기</span><span id="storyNewBadge" class="story-new-badge hidden">NEW</span></button>
         <button type="button" class="btn-secondary cover-recipes" id="coverRecipesBtn" onclick="hsOpenRecipeList()" data-i18n="recipesBtn">밀키트 조리법</button>
       </div>
       <div class="cover-week" id="coverWeekStrip">
@@ -870,7 +874,7 @@
   <section id="viewMenu" class="hidden">
     <h2 class="page-title" data-i18n="menuTitle">메뉴</h2>
     <p class="page-sub" data-i18n="menuSub">수량을 골라 담아 주세요. (조리전) 표시는 밀키트입니다.</p>
-    <div class="hs-menu-tabs"><button type="button" id="mtabRegular" class="active" onclick="hsShowMenuTab(false)">메뉴</button><button type="button" id="mtabGroup" onclick="hsShowMenuTab(true)">단체 메뉴</button></div>
+    <div class="hs-menu-tabs"><button type="button" id="mtabRegular" class="active" onclick="hsShowMenuTab(false)" data-i18n="menuTabRegular">메뉴</button><button type="button" id="mtabGroup" onclick="hsShowMenuTab(true)" data-i18n="menuTabGroup">단체 메뉴</button></div>
     <div id="menuList"></div>
     <div id="groupMenuBox" class="hidden"></div>
   </section>
@@ -941,14 +945,14 @@
       </div>
       <div id="groupDateBlock" class="hidden" style="margin-top:16px">
         <div class="field">
-          <label class="flabel" for="groupNameInp">단체 이름 (대표 이름) <span class="req">*</span></label>
-          <input type="text" id="groupNameInp" placeholder="예: ○○아파트 주민모임 (김대표)" autocomplete="organization">
-          <div class="hint">단체 주문 확인 문자와 배달에 사용됩니다.</div>
+          <label class="flabel" for="groupNameInp"><span data-i18n="groupNameLabel">단체 이름 (대표 이름)</span> <span class="req">*</span></label>
+          <input type="text" id="groupNameInp" data-i18n-ph="groupNamePh" placeholder="예: ○○아파트 주민모임 (김대표)" autocomplete="organization">
+          <div class="hint" data-i18n="groupNameHint">단체 주문 확인 문자와 배달에 사용됩니다.</div>
         </div>
         <div class="field">
-          <label class="flabel" for="groupDateSel">단체 주문 날짜 (토요일 · 일요일) <span class="req">*</span></label>
+          <label class="flabel" for="groupDateSel"><span data-i18n="groupDateLabel">단체 주문 날짜 (토요일 · 일요일)</span> <span class="req">*</span></label>
           <select id="groupDateSel" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:15px;background:#fff"></select>
-          <div class="hint">단체 주문은 토요일 또는 일요일 배달/픽업만 가능합니다. 날짜를 골라 주세요.</div>
+          <div class="hint" data-i18n="groupDateHint">단체 주문은 토요일 또는 일요일 배달/픽업만 가능합니다. 날짜를 골라 주세요.</div>
         </div>
       </div>
     </div>
@@ -1140,7 +1144,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1212-1725</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1213-1936</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2683,6 +2687,24 @@ ko:{
   saveBtn:'저장', cancelBtn:'취소',
   deleteMenuConfirm:'이 메뉴를 삭제할까요? 장바구니에서도 함께 빠집니다.',
   errMenuName:'메뉴 이름을 입력해 주세요.',
+  menuTabRegular:'메뉴', menuTabGroup:'단체 메뉴',
+  groupBadge:'단체 주문', groupCheckoutBtn:'단체 주문하기',
+  groupInfoText:'단체 주문은 ${min} 이상부터 가능합니다. 배달/픽업은 토요일·일요일만 가능하고, {miles}마일 이내 배달이 가능합니다.',
+  groupDelivNote:'단체 배달은 {miles}마일 이내 주소만 가능합니다. 주소를 입력하면 아래에 뜨는 목록에서 정확한 주소를 눌러 주세요.',
+  groupNameLabel:'단체 이름 (대표 이름)', groupNamePh:'예: ○○아파트 주민모임 (김대표)',
+  groupNameHint:'단체 주문 확인 문자와 배달에 사용됩니다.',
+  groupDateLabel:'단체 주문 날짜 (토요일 · 일요일)',
+  groupDateHint:'단체 주문은 토요일 또는 일요일 배달/픽업만 가능합니다. 날짜를 골라 주세요.',
+  groupSummaryRule:'단체 주문 · 최소 ${min} · 토요일/일요일 배달 또는 픽업 · 배달 {miles}마일 이내',
+  groupMinWarn:'단체 주문은 최소 ${min} 이상부터 가능합니다. 현재 주문 금액은 ${total}입니다. 메뉴를 더 담아 주세요.',
+  groupEmptyMenu:'단체 메뉴를 준비 중입니다. 단체 주문 문의는 전화로 부탁드립니다.',
+  errGroupItems:'단체 메뉴를 먼저 담아 주세요.', errGroupName:'단체 이름(대표 이름)을 입력해 주세요.',
+  errGroupDate:'배달/픽업 날짜(토요일 또는 일요일)를 선택해 주세요.',
+  errAddrPick:'주소 목록에서 정확한 주소를 선택해 주세요. 주소를 입력하면 아래에 뜨는 목록에서 주소를 눌러 주세요.',
+  checkingDist:'배달 거리를 확인하고 있습니다…',
+  errRegTooFar:'배달은 {max}마일 이내 주소까지 가능합니다. 선택하신 주소는 약 {miles}마일 거리입니다. 픽업으로 주문해 주세요.',
+  errGroupTooFar:'단체 배달은 {max}마일 이내까지 가능합니다. 선택하신 주소는 약 {miles}마일 거리라 단체 배달이 어렵습니다. 픽업으로 주문해 주세요.',
+  groupNameConfirm:'단체 이름', groupDateConfirm:'단체 주문 · 날짜',
   noIngredients:'재료 미등록', servesN:'{n}인분',
   shopNoIng:'주문은 있지만 재료가 등록된 메뉴가 없습니다. 메뉴 관리에서 메뉴별 재료를 입력해 주세요.'
 },
@@ -2795,6 +2817,24 @@ en:{
   saveBtn:'Save', cancelBtn:'Cancel',
   deleteMenuConfirm:'Delete this menu? It will also be removed from the cart.',
   errMenuName:'Please enter a menu name.',
+  menuTabRegular:'Menu', menuTabGroup:'Group Menu',
+  groupBadge:'Group Order', groupCheckoutBtn:'Group Checkout',
+  groupInfoText:'Group orders require a minimum of ${min}. Delivery and pickup are available on Saturdays and Sundays only, with delivery within {miles} miles.',
+  groupDelivNote:'Group delivery is available within {miles} miles only. Please type your address and select the exact match from the dropdown list below.',
+  groupNameLabel:'Group Name (Contact Person)', groupNamePh:'e.g. Oakwood Book Club (Minji Kim)',
+  groupNameHint:'Used for your group order confirmation text and delivery.',
+  groupDateLabel:'Group Order Date (Saturday · Sunday)',
+  groupDateHint:'Group orders are available for Saturday or Sunday delivery/pickup only. Please choose a date.',
+  groupSummaryRule:'Group order · Min ${min} · Sat/Sun delivery or pickup · Within {miles} miles',
+  groupMinWarn:'Group orders require a minimum of ${min}. Your current subtotal is ${total}. Please add more items.',
+  groupEmptyMenu:'Group menu is being prepared. Please call us for group order inquiries.',
+  errGroupItems:'Please add at least one group menu item.', errGroupName:'Please enter a group name (or contact person).',
+  errGroupDate:'Please choose a delivery/pickup date (Saturday or Sunday).',
+  errAddrPick:'Please select an exact address from the dropdown list after typing your address.',
+  checkingDist:'Checking delivery distance…',
+  errRegTooFar:'Delivery is available within {max} miles. Your address is about {miles} miles away. Please choose pickup.',
+  errGroupTooFar:'Group delivery is available within {max} miles. Your address is about {miles} miles away, so please choose pickup.',
+  groupNameConfirm:'Group Name', groupDateConfirm:'Group Order · Date',
   noIngredients:'No ingredients', servesN:'serves {n}',
   shopNoIng:'There are orders, but no menu has ingredients registered yet. Add ingredients in Menu management.'
 }};
@@ -2998,6 +3038,19 @@ function hsNextOpenText(){
   var names = t('owDays').split(',');
   return (names[settings.winOpenDay] || '') + ' ' + (lang === 'en' ? fmtTime(settings.winOpenTime) : hsFmtKoTime(settings.winOpenTime));
 }
+function hsUpdateStoryNewBadge(){
+  var b = document.getElementById('storyNewBadge');
+  if(!b) return;
+  var maxTs = 0;
+  if(typeof storyPosts !== 'undefined' && Array.isArray(storyPosts)){
+    storyPosts.forEach(function(p){
+      var pts = p && typeof p.ts === 'number' ? p.ts : parseInt(p && p.ts, 10) || 0;
+      if(pts > maxTs) maxTs = pts;
+    });
+  }
+  var show = maxTs > 0 && (Date.now() - maxTs) < 4 * 24 * 3600 * 1000;
+  b.classList.toggle('hidden', !show);
+}
 function renderCover(){
   var open = isOrderOpen();
   var weekEl = document.getElementById('coverWeekLine');
@@ -3012,6 +3065,7 @@ function renderCover(){
   var per = document.getElementById('coverPeriod');
   if(per) per.textContent = hsWindowText();
   hsApplyPickupDay();
+  hsUpdateStoryNewBadge();
   var card = document.getElementById('coverStatusCard');
   if(card) card.classList.toggle('closed', !open);
   renderCoverHeroStrip();
@@ -3033,7 +3087,7 @@ function renderCoverHeroStrip(){
     wrap.classList.remove('hidden');
     var tileFn = function(m){
       return '<button type="button" class="cover-strip-item" onclick="showView(\'menu\')">' +
-        '<span class="cover-thumb"><img src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '" loading="lazy">' +
+        '<span class="cover-thumb">' + hsMenuImgHTML(m, '', itemName(m)) +
         (m.kit ? '<span class="menu-badge cover-kit-badge">' + esc(t('kitBadge')) + '</span>' : '') + '</span>' +
         '<span class="cover-strip-name">' + esc(itemName(m)) + '</span>' +
         '<span class="cover-strip-price">' + money(m.price) + '</span>' +
@@ -3044,7 +3098,7 @@ function renderCoverHeroStrip(){
     if(typeof menuSections !== 'undefined' && menuSections && menuSections.length){
       menuSections.forEach(function(s){
         var items = vis.filter(function(m){ return hsEffectiveSec(m) === s.id; });
-        if(items.length) stripHTML += '<div class="cover-sec-title">' + esc(s.title) + '</div>' + items.map(tileFn).join('');
+        if(items.length) stripHTML += '<div class="cover-sec-title">' + esc(hsTrText(s.title, '')) + '</div>' + items.map(tileFn).join('');
       });
     } else {
       stripHTML = vis.map(tileFn).join('');
@@ -3189,7 +3243,7 @@ function hsApplyPickupDay(){
   if(cp){ var cpt = t('coverPickupText').replace('{day}', hsPickupDayName()); var cix = cpt.indexOf(':'); cp.innerHTML = cix > 0 ? '<strong>' + esc(cpt.slice(0, cix)) + '</strong>' + esc(cpt.slice(cix)) : esc(cpt); }
 }
 function fulfillTextOf(o){
-  if(o && o.group && o.deliveryDate && typeof hsGroupDateLabel === 'function') return (o.fulfill === 'delivery' ? '배달' : '픽업') + ' · ' + hsGroupDateLabel(o.deliveryDate) + (o.fulfill === 'delivery' && o.addr ? ' · ' + o.addr : '');
+  if(o && o.group && o.deliveryDate && typeof hsGroupDateLabel === 'function') return (o.fulfill === 'delivery' ? t('delivery') : t('pickup')) + ' · ' + hsGroupDateLabel(o.deliveryDate) + (o.fulfill === 'delivery' && o.addr ? ' · ' + o.addr : '');
   if(o.fulfill === 'pickup') return t('pickupText').replace('{day}', hsPickupDayName()).replace('{slot}', o.slot || '');
   var w = winText(o.win, o.exactTime);
   if(w) return t('deliveryText').replace('{win}', w).replace('{addr}', o.addr || '');
@@ -3209,15 +3263,18 @@ function applyI18n(){
   document.getElementById('adminLink').textContent = view === 'admin' ? t('backToShop') : t('admin');
   updatePayHint();
   applyHeroTitle();
+  if(typeof custRenderAuthUI === 'function') custRenderAuthUI();
   renderCover();
 }
 function setLang(l){
   if(l === lang) return;
   lang = l; saveJSON(LS_LANG, lang);
   applyI18n();
-  if(typeof custRenderAuthUI === 'function') custRenderAuthUI();
   if(typeof custRenderVerifyBox === 'function'){ hsVerifyBoxState = ''; custRenderVerifyBox(); }
-  renderMenu(); renderCart(); renderSummary(); renderPickupSlots();
+  renderMenu(); if(typeof groupTab !== 'undefined' && groupTab && typeof renderGroupMenu === 'function') renderGroupMenu();
+  renderCart();
+  if(typeof hsRefreshGroupDateSel === 'function') hsRefreshGroupDateSel();
+  renderSummary(); renderPickupSlots();
   if(view === 'admin') renderAdmin();
   if(view === 'confirm' && lastOrder) renderConfirm(lastOrder);
   if(view === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
@@ -3227,6 +3284,7 @@ function setLang(l){
 
 /* ================= 화면 전환 ================= */
 var VIEWS = ['cover','menu','cart','checkout','confirm','recipes','story','admin','myorders'];
+var hsViewStack = [];
 function showView(v){
   if((v === 'cart' || v === 'checkout') && !isOrderOpen()) v = 'menu';
   var __prevView = view;
@@ -3251,8 +3309,11 @@ function showView(v){
   window.scrollTo({top:0});
   saveViewState();
   try{
-    if(!window.__hsHistInit){ window.__hsHistInit = true; history.replaceState({hsView:v}, ''); }
-    else if(__prevView !== v && !window.__hsPopNav){ history.pushState({hsView:v}, ''); }
+    if(!window.__hsHistInit){ window.__hsHistInit = true; history.replaceState({hsView:v, hsDepth:0}, ''); }
+    else if(__prevView !== v && !window.__hsPopNav){
+      if(__prevView && VIEWS.indexOf(__prevView) >= 0) hsViewStack.push(__prevView);
+      history.pushState({hsView:v, hsDepth:hsViewStack.length}, '');
+    }
   }catch(e){}
 }
 window.addEventListener('popstate', function(e){
@@ -3266,6 +3327,11 @@ window.addEventListener('popstate', function(e){
     if(!recipeOpenId && e.state && e.state.hsRecipe){ recipeOpenId = e.state.hsRecipe; window.__hsRecipePushed = true; renderRecipes(); window.scrollTo({top:0}); saveViewState(); return; }
   }
   if(!v || VIEWS.indexOf(v) < 0 || v === view) return;
+  if(e.state && typeof e.state.hsDepth === 'number' && hsViewStack.length > e.state.hsDepth){
+    hsViewStack.length = e.state.hsDepth;
+  } else if(hsViewStack.length){
+    hsViewStack.pop();
+  }
   if(v === 'recipes'){ recipeOpenId = (e.state && e.state.hsRecipe) ? e.state.hsRecipe : null; window.__hsRecipePushed = !!(e.state && e.state.hsRecipe); }
   if(v === 'story'){ storyOpenId = (e.state && e.state.hsStory) ? e.state.hsStory : null; window.__hsStoryPushed = !!(e.state && e.state.hsStory); }
   window.__hsPopNav = true;
@@ -3273,8 +3339,24 @@ window.addEventListener('popstate', function(e){
   window.__hsPopNav = false;
 });
 function goBack(){
-  if(view === 'checkout') showView('cart');
-  else showView('menu');
+  if(view === 'story' && typeof storyOpenId !== 'undefined' && storyOpenId){
+    if(typeof storyClosePost === 'function'){ storyClosePost(); return; }
+  }
+  if(view === 'recipes' && typeof recipeOpenId !== 'undefined' && recipeOpenId){
+    if(typeof closeRecipe === 'function'){ closeRecipe(); return; }
+  }
+  if(hsViewStack.length > 0){
+    var prev = hsViewStack.pop();
+    if(history.state && typeof history.state.hsDepth === 'number' && history.state.hsDepth > 0){
+      try{ history.back(); return; }catch(e){}
+    }
+    window.__hsPopNav = true;
+    showView(prev);
+    window.__hsPopNav = false;
+    try{ history.replaceState({hsView:prev, hsDepth:hsViewStack.length}, ''); }catch(e){}
+    return;
+  }
+  showView(view === 'checkout' ? 'cart' : 'cover');
 }
 function toggleAdmin(){
   if(view === 'admin') showView('cover');
@@ -3333,8 +3415,12 @@ function recipeFetchPhoto(did){
   fetch(fsPhotoDocUrl(did)).then(function(res){ return res.ok ? res.json() : null; })
     .then(function(doc){
       var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
-      if(v){ fsPhotoCache[did] = v; if(typeof view !== 'undefined' && view === 'recipes') renderRecipes(); else if(typeof view !== 'undefined' && view === 'admin'){ var rab = document.getElementById('recipeAdminListBox'); if(rab) rab.innerHTML = recipeAdminListHTML(); } }
-    }).catch(function(){});
+      if(v){
+        fsPhotoCache[did] = v;
+        if(typeof view !== 'undefined' && view === 'recipes') renderRecipeList();
+        else if(typeof view !== 'undefined' && view === 'admin'){ var rab = document.getElementById('recipeAdminListBox'); if(rab) rab.innerHTML = recipeAdminListHTML(); }
+      } else { delete __recipePhotoLoading[did]; }
+    }).catch(function(){ delete __recipePhotoLoading[did]; });
 }
 function recipeTitleShow(r){
   if(typeof lang !== 'undefined' && lang === 'en' && r && r.titleEn) return r.titleEn;
@@ -3366,21 +3452,26 @@ function recipePhotoSrc(r){
     var m = (typeof menuById === 'function') ? menuById(r.menuId) : null;
     var ms = m ? photoSrc(m) : '';
     if(ms) return ms;
+    if(m && typeof m.photo === 'string' && m.photo.indexOf('fs:') === 0 && typeof fetchFsPhotos === 'function') fetchFsPhotos();
   }
-  if(r.photo && typeof r.photo === 'string' && r.photo.indexOf('fs:') === 0){
-    var did = r.photo.slice(3);
-    if(fsPhotoCache[did]) return fsPhotoCache[did];
-    recipeFetchPhoto(did);
+  if(r.photo && typeof r.photo === 'string'){
+    if(r.photo.indexOf('fs:') === 0){
+      var did = r.photo.slice(3);
+      if(fsPhotoCache[did]) return fsPhotoCache[did];
+      recipeFetchPhoto(did);
+      return '';
+    }
+    return r.photo;
   }
   return '';
 }
 function recipeCardThumbHtml(r){
   var s = recipePhotoSrc(r);
-  return s ? '<img src="' + s + '" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none">' : '<div style="width:96px;height:96px;border-radius:12px;background:var(--cream-soft);flex:none"></div>';
+  return s ? '<img src="' + esc(s) + '" alt="" onerror="hsImgErr(this)" style="width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none">' : '<div style="width:96px;height:96px;border-radius:12px;background:var(--cream-soft);flex:none"></div>';
 }
 function recipeTileThumbHtml(r){
   var s = recipePhotoSrc(r);
-  return s ? '<img class="mrow-thumb" src="' + s + '" alt="">' : '<div class="mrow-nophoto">사진 없음</div>';
+  return s ? '<img class="mrow-thumb" src="' + esc(s) + '" alt="" onerror="hsImgErr(this)">' : '<div class="mrow-nophoto">' + esc(t('photoNone')) + '</div>';
 }
 function recipeThumbHtml(r){
   var s = recipePhotoSrc(r);
@@ -3634,7 +3725,7 @@ function renderMenu(){
   } else {
     var cardFn = function(m){
       return '<div class="menu-card">' +
-        '<img class="menu-photo" src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '" loading="lazy">' +
+        hsMenuImgHTML(m, 'menu-photo', itemName(m)) +
         '<div class="menu-info">' +
           '<div class="menu-name">' + esc(itemName(m)) +
             (m.kit ? '<span class="menu-badge">' + esc(t('kitBadge')) + '</span>' : '') + '</div>' +
@@ -3651,7 +3742,7 @@ function renderMenu(){
     if(menuSections.length){
       menuSections.forEach(function(s){
         var items = visible.filter(function(m){ return hsEffectiveSec(m) === s.id; });
-        if(items.length) grouped += '<h3 class="menu-sec-title">' + esc(s.title) + '</h3>' + items.map(cardFn).join('');
+        if(items.length) grouped += '<h3 class="menu-sec-title">' + esc(hsTrText(s.title, '')) + '</h3>' + items.map(cardFn).join('');
       });
     } else {
       grouped = visible.map(cardFn).join('');
@@ -3687,7 +3778,7 @@ function renderCart(){
   wrap.innerHTML = entries.map(function(e){
     var m = e.item;
     return '<div class="cart-line">' +
-      '<img class="cart-thumb" src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '">' +
+      hsMenuImgHTML(m, 'cart-thumb', itemName(m)) +
       '<div class="cart-line-info">' +
         '<div class="cart-line-name">' + esc(itemName(m)) + '</div>' +
         '<div class="cart-line-price">' + money(m.price) + '</div>' +
@@ -3716,7 +3807,7 @@ function hsCartGroupHTML(){
   var lines = ge.map(function(e){
     var m = e.item;
     return '<div class="cart-line">' +
-      '<img class="cart-thumb" src="' + esc(photoSrc(m)) + '" alt="' + esc(groupItemName(m)) + '">' +
+      hsMenuImgHTML(m, 'cart-thumb', groupItemName(m)) +
       '<div class="cart-line-info">' +
         '<div class="cart-line-name">' + esc(groupItemName(m)) + '</div>' +
         '<div class="cart-line-price">' + money(m.price) + '</div>' +
@@ -3733,12 +3824,12 @@ function hsCartGroupHTML(){
     '</div>';
   }).join('');
   return '<div class="cart-group-sec">' +
-    '<div class="cart-group-head"><span class="group-badge">단체 주문</span></div>' +
+    '<div class="cart-group-head"><span class="group-badge">' + esc(t('groupBadge')) + '</span></div>' +
     '<div class="group-info">' + esc(hsGroupInfoText()) + '</div>' +
     lines +
     '<div class="cart-group-total"><span>' + esc(t('total')) + '</span><span>' + money(groupTotal()) + '</span></div>' +
     '<div class="error-msg" id="cartGroupError"></div>' +
-    '<button type="button" class="btn-primary cart-group-btn" onclick="hsGroupCheckout()">단체 주문하기</button>' +
+    '<button type="button" class="btn-primary cart-group-btn" onclick="hsGroupCheckout()">' + esc(t('groupCheckoutBtn')) + '</button>' +
   '</div>';
 }
 
@@ -3815,7 +3906,8 @@ function submitOrder(){
     items: entries.map(function(e){ return {id:e.item.id, nameKo:e.item.nameKo, nameEn:e.item.nameEn, price:e.item.price, qty:e.qty}; }),
     total: cartTotal(),
     fulfill: fulfill, slot:'', addr:'', win:'', exactTime:'', lat:null, lng:null, timeRequest:'',
-    pay: payMethod, pday: ['월요일','화요일','수요일','목요일','금요일','토요일','일요일'][hsPickupDayIdx()]
+    pay: payMethod, pday: ['월요일','화요일','수요일','목요일','금요일','토요일','일요일'][hsPickupDayIdx()],
+    lang: (typeof lang !== 'undefined' && lang === 'en') ? 'en' : 'ko'
   };
   order.note = (document.getElementById('custNote') ? document.getElementById('custNote').value.trim() : '');
   if(fulfill === 'pickup'){
@@ -3824,16 +3916,16 @@ function submitOrder(){
   } else {
     var addr = document.getElementById('delivAddr').value.trim();
     if(!addr) return showError(t('errAddr'));
-    if(!hsGroupAddrPicked()) return showError('주소 목록에서 정확한 주소를 선택해 주세요. 주소를 입력하면 아래에 뜨는 목록에서 주소를 눌러 주세요.');
+    if(!hsGroupAddrPicked()) return showError(t('errAddrPick'));
     if(order.total < 100){ var _dwI = document.getElementById('deliveryWarn'); if(_dwI) _dwI.style.display = 'none'; return showError(t('errDeliveryMin')); }
     order.addr = addr; order.win = '';
     order.lat = delivLat; order.lng = delivLng;
     order.exactTime = '';
     order.timeRequest = document.getElementById('timeRequest').value.trim();
-    showError('배달 거리를 확인하고 있습니다…');
+    showError(t('checkingDist'));
     hsGroupRoadMiles(order.lat, order.lng).then(function(mi){
       var vd = hsRegDistVerdict('delivery', order.lat, order.lng, mi);
-      if(!vd.ok) return showError('배달은 ' + vd.max + '마일 이내 주소까지 가능합니다. 선택하신 주소는 약 ' + Math.round(vd.miles) + '마일 거리입니다. 픽업으로 주문해 주세요.');
+      if(!vd.ok) return showError(t('errRegTooFar').replace('{max}', vd.max).replace('{miles}', Math.round(vd.miles)));
       hsRegPlaceOrder(order);
     });
     return;
@@ -3853,7 +3945,7 @@ function renderConfirm(order){
   document.getElementById('confirmDetail').innerHTML =
     '<div class="summary-box">' +
     order.items.map(function(it){
-      var nm = lang === 'en' ? it.nameEn : it.nameKo;
+      var nm = lang === 'en' ? (it.nameEn || (typeof hsTrText === 'function' ? hsTrText(it.nameKo, '') : it.nameKo)) : it.nameKo;
       return '<div class="summary-line"><span>' + esc(nm) + ' × ' + it.qty + '</span><span>' + money(it.price * it.qty) + '</span></div>';
     }).join('') +
     '<div class="summary-line total"><span>' + esc(t('total')) + '</span><span>' + money(order.total) + '</span></div>' +
@@ -3862,8 +3954,8 @@ function renderConfirm(order){
       '<div>' + esc(t('nameLine')) + ': ' + esc(order.name) + ' · ' + esc(order.phone) + '</div>' +
       '<div>' + esc(t('fulfillLine')) + ': ' + esc(fulfillTextOf(order)) + '</div>' +
       '<div>' + esc(t('payLine')) + ': ' + esc(payTextOf(order.pay)) + (order.pay==='Zelle' ? ' (314-809-7666, Yeonjoo Lee)' : '') + '</div>' +
-      (order.group && order.groupName ? '<div>단체 이름: ' + esc(order.groupName) + '</div>' : '') +
-      (order.group && order.deliveryDate && typeof hsGroupDateLabel === 'function' ? '<div>단체 주문 · 날짜: ' + esc(hsGroupDateLabel(order.deliveryDate)) + '</div>' : '') +
+      (order.group && order.groupName ? '<div>' + esc(t('groupNameConfirm')) + ': ' + esc(order.groupName) + '</div>' : '') +
+      (order.group && order.deliveryDate && typeof hsGroupDateLabel === 'function' ? '<div>' + esc(t('groupDateConfirm')) + ': ' + esc(hsGroupDateLabel(order.deliveryDate)) + '</div>' : '') +
     '</div>';
 }
 function newOrder(){
@@ -4312,6 +4404,16 @@ var smsBcBody = '';
 var smsDirectPhone = '';
 var smsDirectBody = '';
 function smsDigits(raw){ return (raw || '').replace(/\D/g, ''); }
+function smsNormKey(raw){
+  var d = smsDigits(raw);
+  if(d.length >= 10) return d.slice(-10);
+  return d;
+}
+function smsFmtPhone(raw){
+  var k = smsNormKey(raw);
+  if(k.length === 10) return k.slice(0,3) + '-' + k.slice(3,6) + '-' + k.slice(6);
+  return (raw || '').trim();
+}
 function smsUuid(){
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
     var r = Math.random() * 16 | 0, v = (c === 'x') ? r : (r & 0x3 | 0x8);
@@ -4382,8 +4484,12 @@ function smsAddContact(){
       var p = parseField(res.fields.sms_contacts);
       if(Array.isArray(p)) cur = p;
     }
-    var k = smsDigits(ph);
-    if(!cur.some(function(c){ return smsDigits(c && c.phone) === k; })) cur.push({name: nm, phone: ph});
+    var k = smsNormKey(ph);
+    var fmt = smsFmtPhone(ph);
+    var existing = null;
+    cur.forEach(function(c){ if(smsNormKey(c && c.phone) === k) existing = c; });
+    if(!existing) cur.push({name: nm, phone: fmt});
+    else { if(nm) existing.name = nm; existing.phone = fmt; }
     smsContacts = cur; smsContactsLoaded = true;
     cloudPatchFields({sms_contacts: cur}).then(function(st){
       if(st !== 'ok') alert(t('cloudOffline'));
@@ -4404,8 +4510,8 @@ function smsSaveHidden(){
       if(Array.isArray(p)) cur = p;
     }
     var set = {};
-    cur.forEach(function(k){ set[k] = true; });
-    smsHidden.forEach(function(k){ set[k] = true; });
+    cur.forEach(function(k){ var nk = smsNormKey(k); if(nk) set[nk] = true; });
+    smsHidden.forEach(function(k){ var nk = smsNormKey(k); if(nk) set[nk] = true; });
     smsHidden = Object.keys(set);
     smsHiddenLoaded = true;
     cloudPatchFields({sms_hidden: smsHidden});
@@ -4418,7 +4524,8 @@ function smsRemoveContact(key){
       var p = parseField(res.fields.sms_contacts);
       if(Array.isArray(p)) cur = p;
     }
-    cur = cur.filter(function(c){ return smsDigits(c && c.phone) !== key; });
+    var nk = smsNormKey(key);
+    cur = cur.filter(function(c){ return smsNormKey(c && c.phone) !== nk; });
     smsContacts = cur; smsContactsLoaded = true;
     cloudPatchFields({sms_contacts: cur}).then(function(st){
       if(st !== 'ok') alert(t('cloudOffline'));
@@ -4437,45 +4544,55 @@ function smsDeleteRcpt(key){
     return;
   }
   delete smsDelArm[key];
-  var inOrders = orders.some(function(o){ return smsDigits(o.phone) === key; });
+  var nk = smsNormKey(key);
+  var inOrders = orders.some(function(o){ return smsNormKey(o.phone) === nk; });
   if(inOrders){
-    if(smsHidden.indexOf(key) < 0) smsHidden.push(key);
+    if(!smsHidden.some(function(x){ return smsNormKey(x) === nk; })) smsHidden.push(nk);
     smsSaveHidden();
     smsRefreshTab();
   } else {
-    smsRemoveContact(key);
+    smsRemoveContact(nk);
   }
 }
 /* 새 주문이 들어오면 그 번호의 숨김을 푼다 (읽기-수정-쓰기) */
 function smsUnhidePhone(phone){
-  var k = smsDigits(phone);
+  var k = smsNormKey(phone);
   if(!k) return;
-  if(smsHidden.indexOf(k) >= 0) smsHidden = smsHidden.filter(function(x){ return x !== k; });
+  smsHidden = smsHidden.filter(function(x){ return smsNormKey(x) !== k; });
   cloudFetchDoc().then(function(res){
     if(!res || !res.ok || !res.fields) return;
     var p = parseField(res.fields.sms_hidden);
-    if(!Array.isArray(p) || p.indexOf(k) < 0) return;
-    cloudPatchFields({sms_hidden: p.filter(function(x){ return x !== k; })});
+    if(!Array.isArray(p) || !p.some(function(x){ return smsNormKey(x) === k; })) return;
+    cloudPatchFields({sms_hidden: p.filter(function(x){ return smsNormKey(x) !== k; })});
   });
 }
-/* 단체 문자 수신 목록: 번호 숫자 키, 이름은 가장 최근 주문의 이름
-   (orders가 최신순이라 처음 만난 주문이 가장 최근). 직접 추가
-   연락처는 같은 번호가 없을 때만 합쳐진다. */
+/* 단체 문자 수신 목록: 끝 10자리 기준 정규화, 표기는 xxx-xxx-xxxx 통일,
+   이름은 가장 최근에 쓴 이름 하나만 표시하며 주문 기록과 직접 추가 연락처를 합친다. */
 function smsRecipients(){
   var byKey = {}, seq = [];
   var hid = {};
-  smsHidden.forEach(function(k){ hid[k] = true; });
+  smsHidden.forEach(function(k){ var nk = smsNormKey(k); if(nk) hid[nk] = true; });
   orders.forEach(function(o){
-    var k = smsDigits(o.phone);
-    if(!k || byKey[k] || hid[k]) return;
-    byKey[k] = {key: k, name: o.name || '', phone: o.phone || '', lastNo: o.no || ''};
-    seq.push(byKey[k]);
+    var k = smsNormKey(o.phone);
+    if(!k || hid[k]) return;
+    var nm = (o.name || '').trim();
+    if(!byKey[k]){
+      byKey[k] = {key: k, name: nm, phone: smsFmtPhone(o.phone), lastNo: o.no || ''};
+      seq.push(byKey[k]);
+    } else if(!byKey[k].name && nm){
+      byKey[k].name = nm;
+    }
   });
   smsContacts.forEach(function(c){
-    var k = smsDigits(c && c.phone);
-    if(!k || byKey[k] || hid[k]) return;
-    byKey[k] = {key: k, name: (c && c.name) || '', phone: (c && c.phone) || '', lastNo: ''};
-    seq.push(byKey[k]);
+    var k = smsNormKey(c && c.phone);
+    if(!k || hid[k]) return;
+    var nm = ((c && c.name) || '').trim();
+    if(!byKey[k]){
+      byKey[k] = {key: k, name: nm, phone: smsFmtPhone(c && c.phone), lastNo: ''};
+      seq.push(byKey[k]);
+    } else if(!byKey[k].name && nm){
+      byKey[k].name = nm;
+    }
   });
   return seq;
 }
@@ -4690,7 +4807,7 @@ function menuMatchesQuery(m, q){
 function menuListHTML(){
   var q = menuQuery.trim();
   var list = adminSortedMenus();
-  if(menuWeekFirst) list = list.slice().sort(function(a, b){ var d = (b.visible ? 1 : 0) - (a.visible ? 1 : 0); return d || koNameCmp(a, b); });
+  if(menuWeekFirst) list = list.slice().sort(function(a, b){ var wa = (a.visible || a.group) ? 1 : 0; var wb = (b.visible || b.group) ? 1 : 0; return (wb - wa) || koNameCmp(a, b); });
   list = list.filter(function(m){ return menuMatchesQuery(m, q); });
   var html = '';
   if(q) html += '<div class="page-sub" style="margin:12px 0 2px">' + esc(t('menuSearchCount').replace('{n}', list.length)) + '</div>';
@@ -5055,6 +5172,7 @@ window.__hsCloudRefreshOrders = function(){
       else if(stRaw2 && Array.isArray(stRaw2.items)){ stp2 = stRaw2.items; stTs2 = stRaw2.__ts || 0; stHas2 = true; }
       if(stHas2 && stTs2 > hsStoryTsGet()){
         storyPosts = stp2; hsStoryTsSet(stTs2); cacheJSON(LS_STORY, storyPosts);
+        hsUpdateStoryNewBadge();
         if(view === 'story') renderStory();
         if(view === 'admin') renderAdmin();
       }
@@ -5095,7 +5213,7 @@ function placeOrderShared(order){
     return res;
   }).then(function(res){
     if(res === 'ok'){
-      hsOrderKick(order.no, order.ts);
+      hsOrderKick(order.no, order.ts, order.lang);
       hsOrderSynced[order.no] = JSON.stringify(order);
       if(typeof custIndexWrite === 'function') custIndexWrite(order);
       if(typeof hsCartMarkConverted === 'function') hsCartMarkConverted(order);
@@ -5212,32 +5330,103 @@ function hasCoords(o){
 }
 var geoAttempted = {};
 var adminRouteLine = null;
-function routeOrder(list){
-  /* 방문 순서: Naperville 중심에서 가장 가까운 정지부터 최근접 이웃으로 연결 */
+function hsParseTimeReq(s){
+  var raw = String(s || '').trim().toLowerCase();
+  if(!raw) return {tier: 2, mins: 9999};
+  var isBefore = /이전|까지|전|before|by|until/.test(raw);
+  var isPm = /오후|저녁|밤|pm/.test(raw);
+  var isAm = /오전|아침|am/.test(raw);
+  var m = /(\d{1,2})\s*(?:시|:)\s*(\d{1,2})?/.exec(raw);
+  var mins = 9999;
+  if(m){
+    var h = parseInt(m[1], 10);
+    var mn = m[2] ? parseInt(m[2], 10) : 0;
+    if(isPm && h < 12) h += 12;
+    else if(isAm && h === 12) h = 0;
+    else if(!isAm && !isPm && h >= 1 && h <= 7) h += 12;
+    mins = h * 60 + mn;
+  }
+  return {tier: isBefore ? 0 : 1, mins: mins};
+}
+function hsDistFallback(aLat, aLng, bLat, bLng){
+  if(typeof hsHaversineMi === 'function') return hsHaversineMi(aLat, aLng, bLat, bLng);
+  return Math.hypot(aLat - bLat, aLng - bLng);
+}
+function routeOrder(list, distMatrix){
+  /* 집(HS_HOME_LL) 출발, 시간 요청 우선 + 도로 거리(없으면 직선 거리) 최근접 이웃 */
   if(list.length <= 1) return list.slice();
-  var start = 0, best = Infinity;
-  list.forEach(function(o, i){
-    var d = Math.pow(o.lat - NAPERVILLE_CENTER[0], 2) + Math.pow(o.lng - NAPERVILLE_CENTER[1], 2);
-    if(d < best){ best = d; start = i; }
-  });
-  var rest = list.slice(), out = [];
-  var cur = rest.splice(start, 1)[0]; out.push(cur);
+  var home = (typeof HS_HOME_LL !== 'undefined' && HS_HOME_LL) ? HS_HOME_LL : NAPERVILLE_CENTER;
+  var indexed = list.map(function(o, i){ return {o: o, idx: i + 1, tr: hsParseTimeReq(o.timeRequest)}; });
+  function distBetween(fromIdx, fromLat, fromLng, toItem){
+    if(distMatrix && distMatrix[fromIdx] && typeof distMatrix[fromIdx][toItem.idx] === 'number' && isFinite(distMatrix[fromIdx][toItem.idx])){
+      return distMatrix[fromIdx][toItem.idx];
+    }
+    return hsDistFallback(fromLat, fromLng, toItem.o.lat, toItem.o.lng);
+  }
+  var out = [], curIdx = 0, curLat = home[0], curLng = home[1];
+  var rest = indexed.slice();
   while(rest.length){
-    var bi = 0, bd = Infinity;
-    rest.forEach(function(o, i){
-      var d = Math.pow(o.lat - cur.lat, 2) + Math.pow(o.lng - cur.lng, 2);
-      if(d < bd){ bd = d; bi = i; }
+    var minTier = Math.min.apply(null, rest.map(function(x){ return x.tr.tier; }));
+    var pool = rest.filter(function(x){ return x.tr.tier === minTier; });
+    if(minTier === 0){
+      var minMins = Math.min.apply(null, pool.map(function(x){ return x.tr.mins; }));
+      pool = pool.filter(function(x){ return x.tr.mins <= minMins + 30; });
+    }
+    var bestItem = pool[0], bestD = Infinity;
+    pool.forEach(function(item){
+      var d = distBetween(curIdx, curLat, curLng, item);
+      if(d < bestD){ bestD = d; bestItem = item; }
     });
-    cur = rest.splice(bi, 1)[0]; out.push(cur);
+    out.push(bestItem.o);
+    curIdx = bestItem.idx; curLat = bestItem.o.lat; curLng = bestItem.o.lng;
+    rest = rest.filter(function(x){ return x !== bestItem; });
   }
   return out;
+}
+var hsOsrmRouteCache = {};
+var hsOsrmPendingKey = '';
+function hsFetchOsrmRoute(coordsList, cacheKey){
+  if(hsOsrmRouteCache[cacheKey]) return Promise.resolve(hsOsrmRouteCache[cacheKey]);
+  if(hsOsrmPendingKey === cacheKey) return Promise.resolve(null);
+  hsOsrmPendingKey = cacheKey;
+  var home = (typeof HS_HOME_LL !== 'undefined' && HS_HOME_LL) ? HS_HOME_LL : NAPERVILLE_CENTER;
+  var allPts = [[home[0], home[1]]].concat(coordsList.map(function(o){ return [o.lat, o.lng]; }));
+  var coordStr = allPts.map(function(p){ return p[1] + ',' + p[0]; }).join(';');
+  return fetch('https://router.project-osrm.org/table/v1/driving/' + coordStr + '?annotations=distance')
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(tbl){
+      var mat = (tbl && tbl.code === 'Ok' && Array.isArray(tbl.distances)) ? tbl.distances : null;
+      var ordered = routeOrder(coordsList, mat);
+      var pathPts = [[home[0], home[1]]].concat(ordered.map(function(o){ return [o.lat, o.lng]; }));
+      var pathStr = pathPts.map(function(p){ return p[1] + ',' + p[0]; }).join(';');
+      return fetch('https://router.project-osrm.org/route/v1/driving/' + pathStr + '?overview=full&geometries=geojson')
+        .then(function(r2){ return r2.ok ? r2.json() : null; })
+        .then(function(rt){
+          var geom = null;
+          if(rt && rt.code === 'Ok' && rt.routes && rt.routes[0] && rt.routes[0].geometry && Array.isArray(rt.routes[0].geometry.coordinates)){
+            geom = rt.routes[0].geometry.coordinates.map(function(c){ return [c[1], c[0]]; });
+          }
+          var res = {ordered: ordered, geom: geom};
+          hsOsrmRouteCache[cacheKey] = res;
+          if(hsOsrmPendingKey === cacheKey) hsOsrmPendingKey = '';
+          return res;
+        }).catch(function(){
+          var res = {ordered: ordered, geom: null};
+          hsOsrmRouteCache[cacheKey] = res;
+          if(hsOsrmPendingKey === cacheKey) hsOsrmPendingKey = '';
+          return res;
+        });
+    }).catch(function(){
+      if(hsOsrmPendingKey === cacheKey) hsOsrmPendingKey = '';
+      return null;
+    });
 }
 function renderAdminMap(){
   var block = document.getElementById('adminMapBlock');
   if(!block) return;
   var ordersEl = document.getElementById('adminOrders');
   var tabActive = ordersEl && !ordersEl.classList.contains('hidden');
-  var deliv = orders.filter(function(o){ return o && o.fulfill === 'delivery' && !o.group; });
+  var deliv = orders.filter(function(o){ return o && o.fulfill === 'delivery' && !o.group && !o.fulfillDone; });
   if(!tabActive || !deliv.length || typeof L === 'undefined'){ block.classList.add('hidden'); return; }
   block.classList.remove('hidden');
   /* 좌표 없는 배달 주문은 주소로 한 번씩 자동 지오코딩하고, 성공하면
@@ -5251,7 +5440,15 @@ function renderAdminMap(){
       }).catch(function(){ renderAdminMap(); });
     }
   });
-  var route = routeOrder(deliv.filter(hasCoords));
+  var withCoords = deliv.filter(hasCoords);
+  var cacheKey = withCoords.map(function(o){ return o.no + ':' + o.lat.toFixed(5) + ',' + o.lng.toFixed(5) + '|' + (o.timeRequest || ''); }).join(';');
+  var cached = hsOsrmRouteCache[cacheKey];
+  var route = cached ? cached.ordered : routeOrder(withCoords);
+  if(withCoords.length && !cached){
+    hsFetchOsrmRoute(withCoords, cacheKey).then(function(res){
+      if(res) renderAdminMap();
+    });
+  }
   var missing = deliv.filter(function(o){ return !hasCoords(o); });
   var listHtml = route.map(function(o, i){
     return '<div class="map-row"><span class="map-num">' + (i + 1) + '</span><span>' +
@@ -5266,21 +5463,27 @@ function renderAdminMap(){
     }).join('');
   }
   document.getElementById('adminMapList').innerHTML = listHtml;
+  var home = (typeof HS_HOME_LL !== 'undefined' && HS_HOME_LL) ? HS_HOME_LL : NAPERVILLE_CENTER;
   if(!adminMap){
-    adminMap = L.map('adminMap').setView(NAPERVILLE_CENTER, 12);
+    adminMap = L.map('adminMap').setView(home, 12);
     L.tileLayer(MAP_TILE_URL, {maxZoom: 19, attribution: MAP_ATTRIBUTION}).addTo(adminMap);
     adminMarkers = L.layerGroup().addTo(adminMap);
   }
   adminMarkers.clearLayers();
   if(adminRouteLine){ adminMap.removeLayer(adminRouteLine); adminRouteLine = null; }
   var bounds = [];
+  if(route.length){
+    L.circleMarker([home[0], home[1]], {radius:6, color:'#24563a', fillColor:'#2f7d4f', fillOpacity:1, weight:2}).addTo(adminMarkers).bindPopup('HanSpoon');
+    bounds.push([home[0], home[1]]);
+  }
   route.forEach(function(o, i){
     var mk = L.marker([o.lat, o.lng], {icon: hsPinIcon(String(i + 1))}).addTo(adminMarkers);
     mk.bindPopup('<strong>' + esc(o.no) + '</strong><br>' + esc(o.name) + '<br>' + esc(o.addr || ''));
     bounds.push([o.lat, o.lng]);
   });
-  if(route.length > 1){
-    adminRouteLine = L.polyline(bounds, {color:'#E8590C', weight:3, opacity:0.75}).addTo(adminMap);
+  if(route.length){
+    var linePts = (cached && cached.geom && cached.geom.length > 1) ? cached.geom : bounds;
+    adminRouteLine = L.polyline(linePts, {color:'#E8590C', weight:3.5, opacity:0.8}).addTo(adminMap);
   }
   if(bounds.length === 1) adminMap.setView(bounds[0], 14);
   else if(bounds.length > 1) adminMap.fitBounds(bounds, {padding: [30, 30]});
@@ -5385,6 +5588,30 @@ function uploadPhotoDoc(id, dataUrl){
     .then(function(r){ return !!(r && r.ok); })
     .catch(function(){ return false; });
 }
+function hsImgErr(img){
+  if(!img) return;
+  var cur = img.getAttribute('src') || '';
+  if(!img.getAttribute('data-hsretry') && /^https?:\/\//i.test(cur)){
+    img.setAttribute('data-hsretry', '1');
+    img.src = cur + (cur.indexOf('?') >= 0 ? '&' : '?') + 'hsr=' + Date.now();
+    return;
+  }
+  img.onerror = null;
+  img.style.visibility = 'hidden';
+}
+function hsMenuImgHTML(m, cls, alt){
+  var src = (typeof photoSrc === 'function') ? photoSrc(m) : '';
+  var cAttr = cls ? ' class="' + cls + '"' : '';
+  var aAttr = ' alt="' + esc(alt || '') + '"';
+  if(src){
+    return '<img' + cAttr + ' data-hsphoto="' + esc(m.id) + '" src="' + esc(src) + '"' + aAttr + ' onerror="hsImgErr(this)">';
+  }
+  if(m && typeof m.photo === 'string' && m.photo.indexOf('fs:') === 0){
+    var blank = (typeof HS_BLANK_IMG !== 'undefined') ? HS_BLANK_IMG : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    return '<img' + cAttr + ' data-hsphoto="' + esc(m.id) + '" src="' + blank + '"' + aAttr + '>';
+  }
+  return '<div class="' + (cls ? cls + ' ' : '') + 'hs-img-ph"></div>';
+}
 function fetchFsPhotos(){
   if(!Array.isArray(menu)) return;
   var need = menu.filter(function(m){
@@ -5398,7 +5625,16 @@ function fetchFsPhotos(){
         var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
         if(v){ fsPhotoCache[m.id] = v; changed = true; }
       }).catch(function(){});
-  })).then(function(){ if(changed){ renderMenu(); renderCart(); renderSummary(); if(typeof refreshAdminPhotoImgs === 'function') refreshAdminPhotoImgs(); } });
+  })).then(function(){
+    if(changed){
+      if(typeof refreshAdminPhotoImgs === 'function') refreshAdminPhotoImgs();
+      if(view === 'cover') renderCover();
+      if(view === 'menu'){ renderMenu(); if(typeof groupTab !== 'undefined' && groupTab && typeof renderGroupMenu === 'function') renderGroupMenu(); }
+      if(view === 'cart') renderCart();
+      if(view === 'checkout') renderSummary();
+      if(view === 'recipes' && typeof renderRecipeList === 'function') renderRecipeList();
+    }
+  });
 }
 window.__hsFetchPhotos = fetchFsPhotos;
 /* ================= 대문 이미지 (관리자 업로드) ================= */
@@ -5886,6 +6122,7 @@ function storyPublish(){
     saveStory();
     storyDraftPhoto = ''; storyDraftMore = []; storyEditDrop = {}; storyEditId = null;
     storyCloseEditor();
+    hsUpdateStoryNewBadge();
     if(view === 'story') renderStory();
     alert(t('storyPosted'));
   });
@@ -5902,6 +6139,7 @@ function storyDelete(id){
   }
   delete storyPhotoCache[id];
   if(storyOpenId === id) storyOpenId = null;
+  hsUpdateStoryNewBadge();
   if(view === 'story') renderStory();
 }
 function storyTogglePin(id){
@@ -6233,11 +6471,12 @@ function adminThumbHTML(m){
 }
 function adminTileThumbHTML(m){
   var src = (typeof photoSrc === 'function') ? photoSrc(m) : '';
-  if(src) return '<div class="mtile-photo" data-hsphoto="' + esc(m.id) + '" style="background-image:url(&quot;' + esc(src) + '&quot;)"></div>';
+  var badge = (m && m.kit) ? '<span class="menu-badge cover-kit-badge">' + esc(t('kitBadge')) + '</span>' : '';
+  if(src) return '<div class="mtile-photo" data-hsphoto="' + esc(m.id) + '" style="background-image:url(&quot;' + esc(src) + '&quot;)">' + badge + '</div>';
   if(m && typeof m.photo === 'string' && m.photo.indexOf('fs:') === 0){
-    return '<div class="mtile-photo" data-hsphoto="' + esc(m.id) + '"></div>';
+    return '<div class="mtile-photo" data-hsphoto="' + esc(m.id) + '">' + badge + '</div>';
   }
-  return '<div class="mtile-photo mtile-nophoto">' + esc(t('photoNone')) + '</div>';
+  return '<div class="mtile-photo mtile-nophoto">' + badge + esc(t('photoNone')) + '</div>';
 }
 function refreshPhotoPreview(){
   var pv = document.getElementById('edPhotoPreview');
@@ -7227,6 +7466,7 @@ function hsCvApplySession(){ var s = hsCvSession(); hsFbUser = s ? {phoneNumber:
 function hsCvSetSession(s){ try{ if(s) localStorage.setItem('hs_cv_session', JSON.stringify(s)); else localStorage.removeItem('hs_cv_session'); }catch(e){} hsCvOrdersCache = null; hsCvApplySession(); }
 function hsCvUuid(){ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){ var r = (Math.random() * 16) | 0; var v = (c === 'x') ? r : ((r & 0x3) | 0x8); return v.toString(16); }); }
 function hsCvCreate(obj){
+  if(obj && !obj.lang) obj.lang = (typeof lang !== 'undefined' && lang === 'en') ? 'en' : 'ko';
   var id = hsCvUuid();
   var body = {fields: {data: {stringValue: JSON.stringify(obj)}}};
   return fetch(FS_VERIFY_BASE + '?documentId=' + encodeURIComponent(id) + '&key=' + hsApiKey(), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
@@ -8609,8 +8849,10 @@ function hsTrRerender(){
   clearTimeout(hsTrTimer);
   hsTrTimer = setTimeout(function(){
     try{ renderMenu(); }catch(e){}
+    try{ if(typeof groupTab !== 'undefined' && groupTab && typeof renderGroupMenu === 'function') renderGroupMenu(); }catch(e){}
     try{ renderCover(); }catch(e){}
     try{ renderCart(); }catch(e){}
+    try{ if(view === 'checkout') renderSummary(); }catch(e){}
     try{ renderRecipeList(); }catch(e){}
     try{ renderRecipes(); }catch(e){}
   }, 250);
@@ -8960,9 +9202,10 @@ function hsAdminKick(id){
     fetch('https://hanspoon-9244.twil.io/hs-admin-action?id=' + encodeURIComponent(id), {method:'POST', mode:'no-cors'}).catch(function(){});
   }catch(e){}
 }
-function hsOrderKick(no, ts){
+function hsOrderKick(no, ts, ordLang){
   try{
-    fetch('https://hanspoon-9244.twil.io/hs-order-notify?no=' + encodeURIComponent(no) + '&ts=' + encodeURIComponent(ts || ''), {method:'POST', mode:'no-cors'}).catch(function(){});
+    var lq = ordLang ? ('&lang=' + encodeURIComponent(ordLang)) : '';
+    fetch('https://hanspoon-9244.twil.io/hs-order-notify?no=' + encodeURIComponent(no) + '&ts=' + encodeURIComponent(ts || '') + lq, {method:'POST', mode:'no-cors'}).catch(function(){});
   }catch(e){}
 }
 function hsVerifyKick(id){
@@ -9096,20 +9339,35 @@ function groupCount(){ return groupEntries().reduce(function(s, e){ return s + e
 function groupItemName(m){ return (lang === 'en' && typeof hsTrText === 'function') ? hsTrText(m.nameKo, '') : m.nameKo; }
 function groupItemDesc(m){ return (lang === 'en' && typeof hsTrText === 'function') ? hsTrText(m.descKo || '', '') : (m.descKo || ''); }
 function hsGroupPad(n){ return (n < 10 ? '0' : '') + n; }
-function hsGroupDateOptions(){
-  var out = []; var base = new Date(); base.setHours(12, 0, 0, 0);
-  for(var i = 0; i < 42 && out.length < 8; i++){
-    var c = new Date(base.getTime() + i * 86400000); var w = c.getDay();
-    if(w === 6 || w === 0) out.push({v: c.getFullYear() + '-' + hsGroupPad(c.getMonth() + 1) + '-' + hsGroupPad(c.getDate()), label: (c.getMonth() + 1) + '월 ' + c.getDate() + '일 (' + (w === 6 ? '토' : '일') + ')'});
-  }
-  return out;
-}
 function hsGroupDateLabel(v){
   if(!v) return '';
   var p = String(v).split('-'); if(p.length < 3) return v;
   var c = new Date(+p[0], +p[1] - 1, +p[2]);
+  if(typeof lang !== 'undefined' && lang === 'en'){
+    var wEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][c.getDay()];
+    var mEn = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][c.getMonth()];
+    return wEn + ', ' + mEn + ' ' + (+p[2]);
+  }
   var w = ['일','월','화','수','목','금','토'][c.getDay()];
   return (+p[1]) + '월 ' + (+p[2]) + '일 (' + w + ')';
+}
+function hsGroupDateOptions(){
+  var out = []; var base = new Date(); base.setHours(12, 0, 0, 0);
+  for(var i = 0; i < 42 && out.length < 8; i++){
+    var c = new Date(base.getTime() + i * 86400000); var w = c.getDay();
+    if(w === 6 || w === 0){
+      var v = c.getFullYear() + '-' + hsGroupPad(c.getMonth() + 1) + '-' + hsGroupPad(c.getDate());
+      out.push({v: v, label: hsGroupDateLabel(v)});
+    }
+  }
+  return out;
+}
+function hsRefreshGroupDateSel(){
+  var sel = document.getElementById('groupDateSel');
+  if(!sel || !sel.options.length) return;
+  var cur = sel.value;
+  sel.innerHTML = hsGroupDateOptions().map(function(o){ return '<option value="' + o.v + '">' + esc(o.label) + '</option>'; }).join('');
+  if(cur) sel.value = cur;
 }
 function hsShowMenuTab(g){
   groupTab = !!g;
@@ -9146,12 +9404,12 @@ function renderGroupMenu(){
   var seq = groupSequence();
   var hasItems = seq.some(function(en){ return !!en.item; });
   if(!hasItems){
-    box.innerHTML = info + '<div class="empty-menu">단체 메뉴를 준비 중입니다. 단체 주문 문의는 전화로 부탁드립니다.</div>';
+    box.innerHTML = info + '<div class="empty-menu">' + esc(t('groupEmptyMenu')) + '</div>';
     return;
   }
   var cardFn = function(m){
     return '<div class="menu-card">' +
-      '<img class="menu-photo" src="' + esc(photoSrc(m)) + '" alt="' + esc(groupItemName(m)) + '" loading="lazy">' +
+      hsMenuImgHTML(m, 'menu-photo', groupItemName(m)) +
       '<div class="menu-info">' +
         '<div class="menu-name">' + esc(groupItemName(m)) + '</div>' +
         '<div class="menu-desc">' + esc(groupItemDesc(m)) + '</div>' +
@@ -9162,7 +9420,7 @@ function renderGroupMenu(){
   seq.forEach(function(en){
     if(en.head !== undefined){
       if(gridOpen){ body += '</div>'; gridOpen = false; }
-      body += '<h3 class="menu-sec-title">' + esc(en.head) + '</h3>';
+      body += '<h3 class="menu-sec-title">' + esc(typeof hsTrText === 'function' ? hsTrText(en.head, '') : en.head) + '</h3>';
     } else {
       if(!gridOpen){ body += '<div class="group-grid">'; gridOpen = true; }
       body += cardFn(en.item);
@@ -9209,7 +9467,11 @@ function hsGroupCheckout(){
 }
 function hsGroupCheckoutUI(){
   var sel = document.getElementById('groupDateSel');
-  if(sel && !sel.options.length) sel.innerHTML = hsGroupDateOptions().map(function(o){ return '<option value="' + o.v + '">' + o.label + '</option>'; }).join('');
+  if(sel){
+    var cur = sel.value;
+    sel.innerHTML = hsGroupDateOptions().map(function(o){ return '<option value="' + o.v + '">' + esc(o.label) + '</option>'; }).join('');
+    if(cur) sel.value = cur;
+  }
   var gb = document.getElementById('groupDateBlock'); if(gb) gb.classList.remove('hidden');
   var pb = document.getElementById('pickupBlock'); if(pb) pb.classList.add('hidden');
   var w = document.getElementById('deliveryWarn'); if(w) w.style.display = 'none';
@@ -9218,13 +9480,13 @@ function hsGroupCheckoutUI(){
     sb.innerHTML = groupEntries().map(function(e){
       return '<div class="summary-line"><span>' + esc(groupItemName(e.item)) + ' × ' + e.qty + '</span><span>' + money(e.item.price * e.qty) + '</span></div>';
     }).join('') + '<div class="summary-line total"><span>' + esc(t('total')) + '</span><span>' + money(groupTotal()) + '</span></div>' +
-    '<div class="hint" style="margin-top:8px">단체 주문 · 최소 $' + groupMin() + ' · 토요일/일요일 배달 또는 픽업 · 배달 ' + groupMaxMiles() + '마일 이내</div>' +
-    (groupTotal() > 0 && groupTotal() < groupMin() ? '<div class="warn" style="display:block;margin-top:8px">단체 주문은 최소 $' + groupMin() + ' 이상부터 가능합니다. 현재 주문 금액은 $' + groupTotal() + '입니다. 메뉴를 더 담아 주세요.</div>' : '');
+    '<div class="hint" style="margin-top:8px">' + esc(t('groupSummaryRule').replace('{min}', groupMin()).replace('{miles}', groupMaxMiles())) + '</div>' +
+    (groupTotal() > 0 && groupTotal() < groupMin() ? '<div class="warn" id="groupMinWarnBox" style="display:block;margin-top:8px">' + esc(t('groupMinWarn').replace('{min}', groupMin()).replace('{total}', groupTotal())) + '</div>' : '');
   }
   hsGroupCheckoutHints();
 }
 function hsGroupInfoText(){
-  return '단체 주문은 $' + groupMin() + ' 이상부터 가능합니다. 배달/픽업은 토요일·일요일만 가능하고, ' + groupMaxMiles() + '마일 이내 배달이 가능합니다.';
+  return t('groupInfoText').replace('{min}', groupMin()).replace('{miles}', groupMaxMiles());
 }
 function hsGroupCheckoutHints(){
   var g = !!window.__hsGroupMode;
@@ -9233,45 +9495,54 @@ function hsGroupCheckoutHints(){
   var fn = document.querySelector('#deliveryBlock [data-i18n="freeDelivNote"]');
   if(fn) fn.style.display = g ? 'none' : '';
   var gd = document.getElementById('groupDelivNote');
-  if(gd){ gd.textContent = '단체 배달은 ' + groupMaxMiles() + '마일 이내 주소만 가능합니다. 주소를 입력하면 아래에 뜨는 목록에서 정확한 주소를 눌러 주세요.'; gd.classList.toggle('hidden', !g); }
+  if(gd){ gd.textContent = t('groupDelivNote').replace('{miles}', groupMaxMiles()); gd.classList.toggle('hidden', !g); }
 }
 function hsGroupSubmit(){
   var name = document.getElementById('custName').value.trim();
   var phone = document.getElementById('custPhone').value.trim();
   var entries = groupEntries();
-  if(!entries.length) return showError('단체 메뉴를 먼저 담아 주세요.');
+  if(!entries.length) return showError(t('errGroupItems'));
   if(!name) return showError(t('errName'));
   if(!phone || phone.replace(/\D/g, '').length < 7) return showError(t('errPhone'));
   var total = groupTotal(), min = groupMin();
-  if(total < min) return showError('단체 주문은 최소 $' + min + ' 이상부터 가능합니다. 현재 주문 금액은 $' + total + '입니다. 메뉴를 더 담아 주세요.');
+  if(total < min){
+    showError('');
+    var warnBox = document.getElementById('groupMinWarnBox');
+    if(warnBox){ warnBox.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+    return showError(t('groupMinWarn').replace('{min}', min).replace('{total}', total));
+  }
   var gnameEl = document.getElementById('groupNameInp');
   var gname = gnameEl ? gnameEl.value.trim() : '';
-  if(!gname) return showError('단체 이름(대표 이름)을 입력해 주세요.');
+  if(!gname) return showError(t('errGroupName'));
   var sel = document.getElementById('groupDateSel');
   var dval = sel ? sel.value : '';
-  if(!dval) return showError('배달/픽업 날짜(토요일 또는 일요일)를 선택해 주세요.');
+  if(!dval) return showError(t('errGroupDate'));
   var order = {
     no: nextOrderNo(),
     createdAt: new Date().toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR'),
     ts: Date.now(),
     name: name, phone: phone,
-    items: entries.map(function(e){ return {id: e.item.id, nameKo: e.item.nameKo, nameEn: '', price: e.item.price, qty: e.qty}; }),
+    items: entries.map(function(e){
+      var enNm = (typeof hsTrCache !== 'undefined' && hsTrCache[e.item.nameKo]) ? hsTrCache[e.item.nameKo] : (e.item.nameEn || '');
+      return {id: e.item.id, nameKo: e.item.nameKo, nameEn: enNm, price: e.item.price, qty: e.qty};
+    }),
     total: total,
     fulfill: fulfill, slot: '', addr: '', win: '', exactTime: '', lat: null, lng: null, timeRequest: '',
     pay: payMethod, pday: hsGroupDateLabel(dval),
+    lang: (typeof lang !== 'undefined' && lang === 'en') ? 'en' : 'ko',
     group: true, orderType: 'group', deliveryDate: dval, groupName: gname
   };
   order.note = (document.getElementById('custNote') ? document.getElementById('custNote').value.trim() : '');
   if(fulfill === 'delivery'){
     var addr = document.getElementById('delivAddr').value.trim();
     if(!addr) return showError(t('errAddr'));
-    if(!hsGroupAddrPicked()) return showError('주소 목록에서 정확한 주소를 선택해 주세요. 주소를 입력하면 아래에 뜨는 목록에서 주소를 눌러 주세요.');
+    if(!hsGroupAddrPicked()) return showError(t('errAddrPick'));
     order.addr = addr; order.lat = delivLat; order.lng = delivLng;
     order.timeRequest = document.getElementById('timeRequest').value.trim();
-    showError('배달 거리를 확인하고 있습니다…');
+    showError(t('checkingDist'));
     hsGroupRoadMiles(order.lat, order.lng).then(function(mi){
       var vd = hsGroupDistVerdict('delivery', order.lat, order.lng, mi);
-      if(!vd.ok) return showError('단체 배달은 ' + vd.max + '마일 이내까지 가능합니다. 선택하신 주소는 약 ' + Math.round(vd.miles) + '마일 거리라 단체 배달이 어렵습니다. 픽업으로 주문해 주세요.');
+      if(!vd.ok) return showError(t('errGroupTooFar').replace('{max}', vd.max).replace('{miles}', Math.round(vd.miles)));
       hsGroupPlaceOrder(order);
     });
     return;
