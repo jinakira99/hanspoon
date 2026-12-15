@@ -329,6 +329,10 @@
     background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
     padding:16px;margin-top:12px;
   }
+  .ord-tag{display:block;text-align:center;font-size:15.5px;font-weight:800;color:#fff;border-radius:9px;padding:6px 10px;margin:0 0 10px;letter-spacing:.02em}
+  .ord-tag-deliv{background:#E8590C}
+  .ord-tag-pick{background:#2f7d4f}
+  .ord-tag-noloc{background:#8a8175;font-size:13.5px}
   .order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
   .order-head .ono{font-weight:800;color:var(--green);font-size:16px}
   .order-head .otime{font-size:12.5px;color:var(--muted)}
@@ -1140,7 +1144,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1215-0337</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1215-0406</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4128,25 +4132,69 @@ function hsAdminSplitInit(){
   bar.addEventListener('mousedown', startDrag);
   bar.addEventListener('touchstart', startDrag, {passive:false});
 }
-function renderAdmin(){
-  try{ hsAdminSplitInit(); }catch(e){}
-  if(!hsHasSession()){ renderAdminLogin(); return; }
-  var hsSec = document.getElementById('viewAdmin');
-  if(hsSec) hsSec.classList.remove('hs-locked');
-  var hsLb = document.getElementById('adminLogin');
-  if(hsLb){ hsLb.classList.add('hidden'); hsLb.innerHTML = ''; hsLb.removeAttribute('data-built'); }
-  renderAdminWindow();
+/* FIX1215ORD (Lee 2026-12-15): 관리자 주문 목록 정렬·태그 헬퍼.
+   배달 순서는 배달 지도와 같은 정지 집합·같은 경로 계산(hsRoutePlan)을
+   그대로 쓰므로 지도 핀 번호와 카드의 "배달 N" 태그가 항상 일치한다.
+   전부 표시 계산이며 주문 데이터는 읽기만 하고 쓰지 않는다. */
+function hsOrdRouteList(){
+  var stops = periodOrders().filter(function(o){ return o && o.fulfill === 'delivery' && !o.group && !o.fulfillDone; }).filter(hasCoords);
+  return hsRoutePlan(stops).stops || [];
+}
+function hsOrdPickupMin(o){
+  var s = String((o && o.slot) || '');
+  var m = s.match(/(\d{1,2}):(\d{2})/);
+  if(m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  m = s.match(/(오전|오후)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
+  if(m){ var h = parseInt(m[2], 10) % 12; if(m[1] === '오후') h += 12; return h * 60 + parseInt(m[3] || '0', 10); }
+  return null;
+}
+function hsOrdSortList(list, routeList){
+  var dec = list.map(function(o, i){
+    var tier, key;
+    if(o && o.fulfill === 'delivery'){
+      var ri = routeList.indexOf(o);
+      if(ri >= 0){ tier = 0; key = ri; }
+      else if(!o.fulfillDone){ tier = 1; key = i; }
+      else { tier = 2; key = i; }
+    } else {
+      var pm = hsOrdPickupMin(o);
+      if(pm !== null){ tier = 3; key = pm; }
+      else { tier = 4; key = i; }
+    }
+    return {o: o, i: i, tier: tier, key: key};
+  });
+  dec.sort(function(a, b){ return (a.tier - b.tier) || (a.key - b.key) || (a.i - b.i); });
+  return dec.map(function(d){ return d.o; });
+}
+function hsOrdTagHtml(o, routeList){
+  if(!o) return '';
+  if(o.fulfill === 'delivery'){
+    var ri = routeList.indexOf(o);
+    if(ri >= 0) return '<div class="ord-tag ord-tag-deliv">배달 ' + (ri + 1) + '</div>';
+    if(!o.fulfillDone) return '<div class="ord-tag ord-tag-noloc">거리 확인 불가</div>';
+    return '';
+  }
+  var s = String(o.slot || '');
+  if(hsOrdPickupMin(o) === null) return '';
+  var label = /^\d{1,2}:\d{2}/.test(s) ? fmtTime(s) : s;
+  return '<div class="ord-tag ord-tag-pick">픽업 ' + esc(label) + '</div>';
+}
+function hsRenderOrderList(){
   var ow = document.getElementById('adminOrders');
+  if(!ow) return;
   var pList = periodOrders().filter(function(o){ return !(o && o.group); });
-  /* FIX1215Q (Lee 2026-12-15): 주문 목록은 배달 먼저, 픽업은 아래 — 묶음 안 순서는 기존 그대로 */
-  pList = pList.filter(function(o){ return o && o.fulfill === 'delivery'; }).concat(pList.filter(function(o){ return !(o && o.fulfill === 'delivery'); }));
-  syncPeriodBar();
+  /* FIX1215ORD (Lee 2026-12-15): 배달은 지도와 같은 경로 순서(집 출발 OSRM
+     도로거리), 픽업은 픽업 시간 순으로 자동 정렬하고 카드 위에 태그를 단다 */
+  var routeList = hsOrdRouteList();
+  pList = hsOrdSortList(pList, routeList);
   if(!pList.length){
     ow.innerHTML = '<div class="empty-note">' + esc(t(orders.length ? 'periodEmpty' : 'emptyOrders')) + '</div>';
   } else {
     ow.innerHTML = pList.map(function(o){
       var idx = orders.indexOf(o);
+      var ordTag = hsOrdTagHtml(o, routeList);
       return '<div class="order-card' + (o.prepDone ? ' prep-done' : '') + (o.fulfillDone ? ' fulfill-done' : '') + '">' +
+        ordTag +
         '<div class="order-head"><div><span class="ono">' + esc(o.no) + '</span>' + (o.group ? '<span class="group-badge">단체 주문</span>' : '') + (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') + fulfillDoneBadgeHTML(o) +
         '<div class="otime">' + esc(o.createdAt) + '</div></div>' +
         '<button type="button" class="del-btn" onclick="deleteOrder(' + idx + ')">' + esc(t('deleteBtn')) + '</button></div>' +
@@ -4170,6 +4218,17 @@ function renderAdmin(){
       '</div>';
     }).join('');
   }
+}
+function renderAdmin(){
+  try{ hsAdminSplitInit(); }catch(e){}
+  if(!hsHasSession()){ renderAdminLogin(); return; }
+  var hsSec = document.getElementById('viewAdmin');
+  if(hsSec) hsSec.classList.remove('hs-locked');
+  var hsLb = document.getElementById('adminLogin');
+  if(hsLb){ hsLb.classList.add('hidden'); hsLb.innerHTML = ''; hsLb.removeAttribute('data-built'); }
+  renderAdminWindow();
+  hsRenderOrderList();
+  syncPeriodBar();
   var aggPo = periodOrders();
   var agg = aggregateFrom(aggPo.filter(function(o){ return !(o && o.group); }));
   var gAgg = aggregateFrom(aggPo.filter(function(o){ return !!(o && o.group); }));
@@ -5283,6 +5342,7 @@ function hsFetchRoutePlan(sig, stops){
     if(hsRouteCache.sig !== sig) return;
     hsRouteCache = {sig: sig, state: 'fail', stops: ordered, legs: null, total: null, geom: null};
     renderAdminMap();
+    if(typeof hsRenderOrderList === 'function') hsRenderOrderList();
   };
   var coords = [h[1] + ',' + h[0]].concat(stops.map(function(o){ return o.lng + ',' + o.lat; })).join(';');
   fetch('https://router.project-osrm.org/table/v1/driving/' + coords + '?sources=0&annotations=distance')
@@ -5311,6 +5371,7 @@ function hsFetchRoutePlan(sig, stops){
             total: {distance: rt.distance, duration: rt.duration},
             geom: geom.length ? geom : null};
           renderAdminMap();
+          if(typeof hsRenderOrderList === 'function') hsRenderOrderList();
         }).catch(function(){ fail(ordered); });
     }).catch(function(){ fail(routeOrder(stops)); });
 }
