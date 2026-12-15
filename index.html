@@ -1140,7 +1140,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1215-0315</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1215-0328</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3041,7 +3041,7 @@ function renderCoverHeroStrip(){
     wrap.classList.remove('hidden');
     var tileFn = function(m){
       return '<button type="button" class="cover-strip-item" onclick="showView(\'menu\')">' +
-        '<span class="cover-thumb"><img src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '" loading="lazy">' +
+        '<span class="cover-thumb"><img data-hsphoto="' + esc(m.id) + '" src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '" loading="lazy">' +
         (m.kit ? '<span class="menu-badge cover-kit-badge">' + esc(t('kitBadge')) + '</span>' : '') + '</span>' +
         '<span class="cover-strip-name">' + esc(itemName(m)) + '</span>' +
         '<span class="cover-strip-price">' + money(m.price) + '</span>' +
@@ -3644,7 +3644,7 @@ function renderMenu(){
   } else {
     var cardFn = function(m){
       return '<div class="menu-card">' +
-        '<img class="menu-photo" src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '" loading="lazy">' +
+        '<img class="menu-photo" data-hsphoto="' + esc(m.id) + '" src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '" loading="lazy">' +
         '<div class="menu-info">' +
           '<div class="menu-name">' + esc(itemName(m)) +
             (m.kit ? '<span class="menu-badge">' + esc(t('kitBadge')) + '</span>' : '') + '</div>' +
@@ -3697,7 +3697,7 @@ function renderCart(){
   wrap.innerHTML = entries.map(function(e){
     var m = e.item;
     return '<div class="cart-line">' +
-      '<img class="cart-thumb" src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '">' +
+      '<img class="cart-thumb" data-hsphoto="' + esc(m.id) + '" src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '">' +
       '<div class="cart-line-info">' +
         '<div class="cart-line-name">' + esc(itemName(m)) + '</div>' +
         '<div class="cart-line-price">' + money(m.price) + '</div>' +
@@ -3726,7 +3726,7 @@ function hsCartGroupHTML(){
   var lines = ge.map(function(e){
     var m = e.item;
     return '<div class="cart-line">' +
-      '<img class="cart-thumb" src="' + esc(photoSrc(m)) + '" alt="' + esc(groupItemName(m)) + '">' +
+      '<img class="cart-thumb" data-hsphoto="' + esc(m.id) + '" src="' + esc(photoSrc(m)) + '" alt="' + esc(groupItemName(m)) + '">' +
       '<div class="cart-line-info">' +
         '<div class="cart-line-name">' + esc(groupItemName(m)) + '</div>' +
         '<div class="cart-line-price">' + money(m.price) + '</div>' +
@@ -5399,22 +5399,65 @@ function uploadPhotoDoc(id, dataUrl){
     .then(function(r){ return !!(r && r.ok); })
     .catch(function(){ return false; });
 }
+/* FIX1215PX: fs: 사진을 사진마다 독립적으로 해결한다 — 도착 즉시 제자리 교체, 실패하면 타임아웃+백오프로 재시도한다 */
+var hsPhotoInflight = {};
+var hsPhotoLastTry = {};
+var hsPhotoDirtyFull = false;
+function hsPhotoPatchInPlace(){
+  if(typeof refreshAdminPhotoImgs === 'function') refreshAdminPhotoImgs();
+}
+function hsPhotoFullRender(){
+  renderMenu(); renderCart(); renderSummary(); hsPhotoPatchInPlace();
+}
+function hsFetchPhotoOne(id, attempt){
+  var finish = function(ok){
+    delete hsPhotoInflight[id];
+    if(ok){ hsPhotoDirtyFull = true; hsPhotoPatchInPlace(); }
+    if(hsPhotoDirtyFull && !Object.keys(hsPhotoInflight).length){ hsPhotoDirtyFull = false; hsPhotoFullRender(); }
+  };
+  if(fsPhotoCache[id]){ finish(true); return; }
+  var retry = function(){
+    if(attempt < 3){
+      var delays = [1200, 3500, 8000];
+      setTimeout(function(){ hsFetchPhotoOne(id, attempt + 1); }, delays[attempt] || 8000);
+    } else finish(false);
+  };
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 15000) : null;
+  fetch(fsPhotoDocUrl(id), ctrl ? {signal: ctrl.signal} : undefined)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(doc){
+      if(timer) clearTimeout(timer);
+      var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
+      if(v){ fsPhotoCache[id] = v; finish(true); }
+      else retry();
+    })
+    .catch(function(){ if(timer) clearTimeout(timer); retry(); });
+}
+function hsResolvePhoto(id){
+  if(!id || fsPhotoCache[id] || hsPhotoInflight[id]) return;
+  var now = Date.now();
+  if(hsPhotoLastTry[id] && now - hsPhotoLastTry[id] < 20000) return;
+  hsPhotoLastTry[id] = now;
+  hsPhotoInflight[id] = 1;
+  hsFetchPhotoOne(id, 0);
+}
 function fetchFsPhotos(){
   if(!Array.isArray(menu)) return;
-  var need = menu.filter(function(m){
-    return m && typeof m.photo === 'string' && m.photo.indexOf('fs:') === 0 && !fsPhotoCache[m.id];
+  hsPhotoPatchInPlace();
+  menu.forEach(function(m){
+    if(m && typeof m.photo === 'string' && m.photo.indexOf('fs:') === 0 && !fsPhotoCache[m.id]) hsResolvePhoto(m.id);
   });
-  if(!need.length) return;
-  var changed = false;
-  Promise.all(need.map(function(m){
-    return fetch(fsPhotoDocUrl(m.id)).then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(doc){
-        var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
-        if(v){ fsPhotoCache[m.id] = v; changed = true; }
-      }).catch(function(){});
-  })).then(function(){ if(changed){ renderMenu(); renderCart(); renderSummary(); if(typeof refreshAdminPhotoImgs === 'function') refreshAdminPhotoImgs(); } });
 }
 window.__hsFetchPhotos = fetchFsPhotos;
+document.addEventListener('error', function(e){
+  var el = e && e.target;
+  if(!el || el.tagName !== 'IMG') return;
+  var id = el.getAttribute && el.getAttribute('data-hsphoto');
+  if(!id || fsPhotoCache[id]) return;
+  var m = (typeof menuById === 'function') ? menuById(id) : null;
+  if(m && typeof m.photo === 'string' && m.photo.indexOf('fs:') === 0) hsResolvePhoto(id);
+}, true);
 /* ================= 대문 이미지 (관리자 업로드) ================= */
 var hsHeroPhoto = '';
 /* ================= 한스푼 이야기 화면/관리 ================= */
@@ -9177,7 +9220,7 @@ function renderGroupMenu(){
   }
   var cardFn = function(m){
     return '<div class="menu-card">' +
-      '<img class="menu-photo" src="' + esc(photoSrc(m)) + '" alt="' + esc(groupItemName(m)) + '" loading="lazy">' +
+      '<img class="menu-photo" data-hsphoto="' + esc(m.id) + '" src="' + esc(photoSrc(m)) + '" alt="' + esc(groupItemName(m)) + '" loading="lazy">' +
       '<div class="menu-info">' +
         '<div class="menu-name">' + esc(groupItemName(m)) + '</div>' +
         '<div class="menu-desc">' + esc(groupItemDesc(m)) + '</div>' +
