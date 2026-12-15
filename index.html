@@ -1140,7 +1140,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1215-0328</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1215-0337</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4138,6 +4138,8 @@ function renderAdmin(){
   renderAdminWindow();
   var ow = document.getElementById('adminOrders');
   var pList = periodOrders().filter(function(o){ return !(o && o.group); });
+  /* FIX1215Q (Lee 2026-12-15): 주문 목록은 배달 먼저, 픽업은 아래 — 묶음 안 순서는 기존 그대로 */
+  pList = pList.filter(function(o){ return o && o.fulfill === 'delivery'; }).concat(pList.filter(function(o){ return !(o && o.fulfill === 'delivery'); }));
   syncPeriodBar();
   if(!pList.length){
     ow.innerHTML = '<div class="empty-note">' + esc(t(orders.length ? 'periodEmpty' : 'emptyOrders')) + '</div>';
@@ -5246,6 +5248,72 @@ function routeOrder(list){
   }
   return out;
 }
+/* FIX1215Q: 배달 경로 일정표 — 출발은 집(HS_HOME_LL, 핀 0).
+   정지 순서는 OSRM Table의 집→각 정지 도로거리 오름차순, 선과 구간
+   거리·시간은 OSRM Route의 geometry/legs를 쓴다. 결과는 정지 집합
+   서명으로 캐시하고, 실패하면 직선 폴백 + 구간 '거리 확인 불가'. */
+var hsRouteCache = {sig: '', state: 'idle', stops: null, legs: null, total: null, geom: null};
+var hsMapBounds = null;
+function hsMiText(m){ return (m / 1609.344).toFixed(1) + ' mi'; }
+function hsMinText(s){ return '약 ' + Math.max(1, Math.round(s / 60)) + '분'; }
+function hsMapRefit(){
+  if(!adminMap) return;
+  try{ adminMap.invalidateSize(); }catch(e){}
+  if(hsMapBounds && hsMapBounds.length === 1) adminMap.setView(hsMapBounds[0], 14);
+  else if(hsMapBounds && hsMapBounds.length > 1) adminMap.fitBounds(hsMapBounds, {padding: [30, 30]});
+}
+function hsRouteSig(stops){
+  var h = (typeof HS_HOME_LL !== 'undefined' && HS_HOME_LL) ? HS_HOME_LL : NAPERVILLE_CENTER;
+  return h.join(',') + '|' + stops.map(function(o){ return o.no + '@' + o.lat + ',' + o.lng; }).join('|');
+}
+function hsRoutePlan(stops){
+  if(!stops.length) return {stops: [], legs: null, total: null, geom: null, state: 'ok'};
+  var sig = hsRouteSig(stops);
+  if(hsRouteCache.sig === sig && hsRouteCache.state !== 'idle'){
+    if(hsRouteCache.state === 'loading') return {stops: routeOrder(stops), legs: null, total: null, geom: null, state: 'loading'};
+    return {stops: hsRouteCache.stops, legs: hsRouteCache.legs, total: hsRouteCache.total, geom: hsRouteCache.geom, state: hsRouteCache.state};
+  }
+  hsRouteCache = {sig: sig, state: 'loading', stops: null, legs: null, total: null, geom: null};
+  hsFetchRoutePlan(sig, stops.slice());
+  return {stops: routeOrder(stops), legs: null, total: null, geom: null, state: 'loading'};
+}
+function hsFetchRoutePlan(sig, stops){
+  var h = (typeof HS_HOME_LL !== 'undefined' && HS_HOME_LL) ? HS_HOME_LL : NAPERVILLE_CENTER;
+  var fail = function(ordered){
+    if(hsRouteCache.sig !== sig) return;
+    hsRouteCache = {sig: sig, state: 'fail', stops: ordered, legs: null, total: null, geom: null};
+    renderAdminMap();
+  };
+  var coords = [h[1] + ',' + h[0]].concat(stops.map(function(o){ return o.lng + ',' + o.lat; })).join(';');
+  fetch('https://router.project-osrm.org/table/v1/driving/' + coords + '?sources=0&annotations=distance')
+    .then(function(r){ return r.json(); })
+    .then(function(tj){
+      var dists = (tj && tj.distances && tj.distances[0]) || [];
+      var tagged = stops.map(function(o, i){
+        var d = (i + 1 < dists.length) ? dists[i + 1] : null;
+        return {o: o, d: (typeof d === 'number' && isFinite(d)) ? d : null, i: i};
+      });
+      var reach = tagged.filter(function(x){ return x.d !== null; }).sort(function(a, b){ return (a.d - b.d) || (a.i - b.i); });
+      var unreach = tagged.filter(function(x){ return x.d === null; });
+      var ordered = reach.concat(unreach).map(function(x){ return x.o; });
+      var reachStops = reach.map(function(x){ return x.o; });
+      if(!reachStops.length){ fail(ordered); return; }
+      var rcoords = [h[1] + ',' + h[0]].concat(reachStops.map(function(o){ return o.lng + ',' + o.lat; })).join(';');
+      fetch('https://router.project-osrm.org/route/v1/driving/' + rcoords + '?overview=full&geometries=geojson')
+        .then(function(r){ return r.json(); })
+        .then(function(rj){
+          var rt = rj && rj.routes && rj.routes[0];
+          if(!rt || !rt.legs){ fail(ordered); return; }
+          if(hsRouteCache.sig !== sig) return;
+          var geom = ((rt.geometry && rt.geometry.coordinates) || []).map(function(c){ return [c[1], c[0]]; });
+          hsRouteCache = {sig: sig, state: 'ok', stops: ordered,
+            legs: rt.legs.map(function(l){ return {distance: l.distance, duration: l.duration}; }),
+            total: {distance: rt.distance, duration: rt.duration},
+            geom: geom.length ? geom : null};
+          renderAdminMap();
+        }).catch(function(){ fail(ordered); });
+    }).catch(function(){ fail(routeOrder(stops)); });
+}
 function renderAdminMap(){
   var block = document.getElementById('adminMapBlock');
   if(!block) return;
@@ -5265,13 +5333,21 @@ function renderAdminMap(){
       }).catch(function(){ renderAdminMap(); });
     }
   });
-  var route = routeOrder(deliv.filter(hasCoords));
+  var plan = hsRoutePlan(deliv.filter(hasCoords));
+  var route = plan.stops;
   var missing = deliv.filter(function(o){ return !hasCoords(o); });
-  var listHtml = route.map(function(o, i){
+  var listHtml = '<div class="map-row"><span class="map-num">0</span><span>출발 · 한스푼 (집)</span></div>';
+  listHtml += route.map(function(o, i){
+    var leg = plan.legs ? plan.legs[i] : null;
+    var legTxt = plan.state === 'loading' ? '경로 계산 중…' : (leg ? hsMiText(leg.distance) + ' · ' + hsMinText(leg.duration) : '거리 확인 불가');
     return '<div class="map-row"><span class="map-num">' + (i + 1) + '</span><span>' +
       esc(o.no) + ' · ' + esc(o.name) + ' · ' + esc(o.addr || '') +
-      (o.timeRequest ? ' · ' + esc(t('timeReqAdmin')) + ': ' + esc(o.timeRequest) : '') + '</span></div>';
+      (o.timeRequest ? ' · ' + esc(t('timeReqAdmin')) + ': ' + esc(o.timeRequest) : '') +
+      '<br><span style="color:#8a8175;font-size:12.5px">이전 지점부터 ' + legTxt + '</span></span></div>';
   }).join('');
+  if(route.length){
+    listHtml += '<div class="map-row" style="font-weight:800"><span>전체 ' + (plan.total ? hsMiText(plan.total.distance) + ' · ' + hsMinText(plan.total.duration) : (plan.state === 'loading' ? '경로 계산 중…' : '거리 확인 불가')) + '</span></div>';
+  }
   if(missing.length){
     listHtml += missing.map(function(o){
       return '<div class="map-row"><span class="map-missing">' + esc(t('mapNeedLoc')) + '</span><span>' +
@@ -5280,6 +5356,13 @@ function renderAdminMap(){
     }).join('');
   }
   document.getElementById('adminMapList').innerHTML = listHtml;
+  var mapEl = document.getElementById('adminMap');
+  if(!adminMap && mapEl && !mapEl.offsetWidth && !mapEl.offsetHeight){
+    /* FIX1215Q: 컨테이너가 아직 레이아웃되지 않은 상태(숨은 탭 등)에서
+       0 크기로 지도를 만들면 타일·뷰가 깨진 채 고정된다 — 잠시 뒤 다시 그린다 */
+    if(!renderAdminMap._hsRetry){ renderAdminMap._hsRetry = 1; setTimeout(function(){ renderAdminMap._hsRetry = 0; renderAdminMap(); }, 250); }
+    return;
+  }
   if(!adminMap){
     adminMap = L.map('adminMap').setView(NAPERVILLE_CENTER, 12);
     L.tileLayer(MAP_TILE_URL, {maxZoom: 19, attribution: MAP_ATTRIBUTION}).addTo(adminMap);
@@ -5287,18 +5370,25 @@ function renderAdminMap(){
   }
   adminMarkers.clearLayers();
   if(adminRouteLine){ adminMap.removeLayer(adminRouteLine); adminRouteLine = null; }
-  var bounds = [];
+  var homeLL = (typeof HS_HOME_LL !== 'undefined' && HS_HOME_LL) ? HS_HOME_LL : NAPERVILLE_CENTER;
+  var bounds = [[homeLL[0], homeLL[1]]];
+  var homeMk = L.marker([homeLL[0], homeLL[1]], {icon: hsPinIcon('0')}).addTo(adminMarkers);
+  homeMk.bindPopup('<strong>0 · 출발</strong><br>한스푼 (집)');
   route.forEach(function(o, i){
     var mk = L.marker([o.lat, o.lng], {icon: hsPinIcon(String(i + 1))}).addTo(adminMarkers);
     mk.bindPopup('<strong>' + esc(o.no) + '</strong><br>' + esc(o.name) + '<br>' + esc(o.addr || ''));
     bounds.push([o.lat, o.lng]);
   });
-  if(route.length > 1){
-    adminRouteLine = L.polyline(bounds, {color:'#E8590C', weight:3, opacity:0.75}).addTo(adminMap);
+  var linePts = plan.geom || bounds;
+  if(linePts.length > 1){
+    adminRouteLine = L.polyline(linePts, {color:'#E8590C', weight:3, opacity:0.75}).addTo(adminMap);
   }
-  if(bounds.length === 1) adminMap.setView(bounds[0], 14);
-  else if(bounds.length > 1) adminMap.fitBounds(bounds, {padding: [30, 30]});
-  setTimeout(function(){ if(adminMap) adminMap.invalidateSize(); }, 80);
+  /* FIX1215Q: 크기 확정(invalidateSize) 뒤에 뷰를 다시 맞춘다 — 순서가
+     반대면 잘못된 화면 크기로 맞춘 뷰가 그대로 남는다. 레이아웃이 늦게
+     잡히는 경우까지 몇 차례 다시 맞춘다 */
+  hsMapBounds = bounds;
+  hsMapRefit();
+  [120, 400, 1000].forEach(function(ms){ setTimeout(hsMapRefit, ms); });
 }
 /*__HS_PHASE2_END__*/
 
@@ -7268,11 +7358,19 @@ function hsAdminDeleteCart(sid){
   if(!c) return;
   var who = c.name || c.phone || '손님';
   var when = c.updatedAt ? new Date(c.updatedAt).toLocaleString('ko-KR') : '';
-  if(!confirm(who + '님의 장바구니를 삭제할까요?\n담은 시각: ' + when + '\n삭제하면 손님 쪽 장바구니도 비워집니다.')) return;
-  hsFetch(FS_CARTS_BASE + '/' + encodeURIComponent(sid), {method: 'DELETE'}).then(function(r){
-    if(r && (r.ok || r.status === 404)){ hsCarts = (hsCarts || []).filter(function(x){ return x.sid !== sid; }); renderAdmin(); }
-    else alert('장바구니를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.');
-  }).catch(function(){ alert('장바구니를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.'); });
+  var itemsTxt = (c.items || []).map(function(it){ return (it.nameKo || it.nameEn || '') + ' ×' + it.qty; });
+  var itemsSum = itemsTxt.slice(0, 4).join(', ') + (itemsTxt.length > 4 ? ' 외 ' + (itemsTxt.length - 4) + '개' : '');
+  var msg = who + '님의 장바구니를 삭제할까요? 담은 시각: ' + when + (itemsSum ? ' · 내용: ' + itemsSum : '') + ' · 합계 ' + money(c.total);
+  var doDelete = function(){
+    hsFetch(FS_CARTS_BASE + '/' + encodeURIComponent(sid), {method: 'DELETE'}).then(function(r){
+      if(r && (r.ok || r.status === 404)){ hsCarts = (hsCarts || []).filter(function(x){ return x.sid !== sid; }); renderAdmin(); }
+      else alert('장바구니를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    }).catch(function(){ alert('장바구니를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.'); });
+  };
+  /* FIX1215Q: 네이티브 confirm()은 인앱 브라우저에서 조용히 막히는 사례가 있어
+     (눌러도 창이 안 뜨고 삭제도 안 됨) 사이트 공용 인페이지 확인 바(hsConfirmAsk)를 쓴다 */
+  if(typeof hsConfirmAsk === 'function') hsConfirmAsk(msg, doDelete);
+  else if(confirm(msg)) doDelete();
 }
 /*__HS_CARTS_END__*/
 /* ================= 장바구니 현황 자동 새로고침 (2026-12-09) ================= */
