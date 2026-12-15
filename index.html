@@ -180,7 +180,7 @@
     display:flex;gap:14px;align-items:flex-start;
   }
   .menu-photo{
-    width:96px;height:96px;border-radius:12px;object-fit:cover;flex-shrink:0;
+    width:96px;height:72px;border-radius:12px;object-fit:cover;flex-shrink:0;
     background:var(--cream-soft);border:1px solid var(--line);
   }
   .menu-info{flex:1;min-width:0}
@@ -233,7 +233,7 @@
     background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
     padding:12px 14px;margin-bottom:10px;
   }
-  .cart-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--cream-soft);border:1px solid var(--line)}
+  .cart-thumb{width:56px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--cream-soft);border:1px solid var(--line)}
   .cart-line-info{flex:1;min-width:0}
   .cart-line-name{font-size:15px;font-weight:700;line-height:1.35}
   .cart-line-price{font-size:13px;color:var(--muted);margin-top:2px}
@@ -679,7 +679,7 @@
     #viewCart>h2,#viewCart>p{grid-column:1/-1}
     #cartList{display:block}
     #cartList>.cart-line{box-shadow:0 1px 5px rgba(62,42,32,.07);padding:16px 18px;margin-bottom:12px}
-    #cartList .cart-thumb{width:76px;height:76px}
+    #cartList .cart-thumb{width:76px;height:57px}
     #cartFooter{grid-column:2;grid-row:3;position:sticky;top:76px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;box-shadow:0 1px 5px rgba(62,42,32,.07)}
     .co-side h3.card-title{font-size:20px}
     .co-side .summary-box{padding:18px 20px}
@@ -1144,7 +1144,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1215-0420</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1215-0429</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -9812,6 +9812,16 @@ function hsRenderGroupOrders(){
     }
   }catch(e){}
   setTimeout(hsGroupLoadCloud, 1600);
+})();
+</script>
+<script>
+/* FIX1215INSP-04: 이야기 관리자 액션 게이트 (렌더 게이트와 동일 기준) */
+(function(){
+  if(typeof storyIsAdmin !== 'function') return;
+  var pinB = window.storyTogglePin, delB = window.storyDelete, edB = window.storyOpenEditor;
+  if(typeof pinB === 'function') window.storyTogglePin = function(id){ if(!storyIsAdmin()) return; return pinB(id); };
+  if(typeof delB === 'function') window.storyDelete = function(id){ if(!storyIsAdmin()) return; return delB(id); };
+  if(typeof edB === 'function') window.storyOpenEditor = function(id){ if(!storyIsAdmin()) return; return edB(id); };
 })();
 </script>
 </body>
