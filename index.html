@@ -1175,7 +1175,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2123</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2136</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3759,6 +3759,8 @@ function renderCartBar(){
 
 /* ================= 장바구니 화면 ================= */
 function renderCart(){
+  /* FIX1220E: 장바구니를 그릴 때마다 배달 안내 문구도 토글 상태에 맞춘다 */
+  hsDelivNoteSync();
   var wrap = document.getElementById('cartList');
   var entries = cartEntries();
   var footer = document.getElementById('cartFooter');
@@ -3867,9 +3869,14 @@ function hsDelivFeeFor(subtotal, ff){
   return (subtotal > 0 && subtotal < 100) ? hsSmallDelivFee() : 0;
 }
 function hsDelivNoteSync(){
+  var txt = hsSmallDelivOn() ? t('smallDelivNote').replace('{fee}', money(hsSmallDelivFee())) : t('freeDelivNote');
   var fn = document.querySelector('#deliveryBlock [data-i18n="freeDelivNote"]');
-  if(!fn || window.__hsGroupMode) return;
-  fn.textContent = hsSmallDelivOn() ? t('smallDelivNote').replace('{fee}', money(hsSmallDelivFee())) : t('freeDelivNote');
+  if(fn && !window.__hsGroupMode) fn.textContent = txt;
+  /* FIX1220E: 장바구니 화면의 배달 안내 문구도 같은 토글을 따라간다
+     (FIX1220A는 결제 화면 문구만 맞췄다). 이 문구는 일반 배달
+     안내라 단체 모드에서도 같은 문구로 동기화한다. */
+  var cn = document.querySelector('#viewCart [data-i18n="freeDelivNote"]');
+  if(cn) cn.textContent = txt;
 }
 function renderSummary(){
   var box = document.getElementById('summaryBox');
@@ -5282,6 +5289,8 @@ window.__hsCloudRefreshOrders = function(){
           if(ps.orderMode !== settings.orderMode || (ps._ts || 0) !== (settings._ts || 0)){
             settings = hsSettingsDefaults(ps); cacheJSON(LS_SETTINGS, settings);
             renderCover(); renderAdminWindow(); renderMenu();
+            /* FIX1220E: 서버 설정이 새로 도착하면 배달 안내 문구도 다시 맞춘다 */
+            hsDelivNoteSync();
           }
         } else {
           /* 이 기기의 토글이 서버 값보다 최신이다 — 오래된 서버 값으로
