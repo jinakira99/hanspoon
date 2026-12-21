@@ -1175,7 +1175,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2221</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2232</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2686,7 +2686,7 @@ ko:{
   resetBtn:'데이터 초기화',
   resetConfirm:'주문과 메뉴 설정을 모두 지우고 처음 상태로 되돌릴까요?',
   backToShop:'주문 화면으로',
-  aggItem:'메뉴', aggQty:'총 수량', aggAmt:'금액', aggTotal:'전체', qtyUnit:'개',
+  aggItem:'메뉴', aggQty:'총 수량', aggAmt:'금액', aggTotal:'전체', qtyUnit:'개', compTitle:'구성 메뉴', compHint:'세트 메뉴에 들어가는 메뉴와 수량입니다. 주문 집계의 준비 합계와 장보기 리스트에 자동으로 풀려서 계산됩니다.', compAddRow:'+ 구성 메뉴 추가', compPick:'메뉴 선택', prepTitle:'준비 합계', prepDirect:'단품', prepViaSet:'세트', prepColNote:'구성',
   customerLbl:'주문자', fulfillLbl:'수령', payLbl:'결제',
   addMenuBtn:'새 메뉴 추가', editBtn:'편집',
   recipesBtn:'밀키트 조리법', recipesTitle:'밀키트 조리법', recipesSub:'밀키트 조리법을 모아 두었습니다. 메뉴를 눌러 밀키트 조리법을 확인하세요.',
@@ -2798,7 +2798,7 @@ en:{
   resetBtn:'Reset Data',
   resetConfirm:'Delete all orders and menu settings and start over?',
   backToShop:'Back to Ordering',
-  aggItem:'Item', aggQty:'Total Qty', aggAmt:'Amount', aggTotal:'Total', qtyUnit:'',
+  aggItem:'Item', aggQty:'Total Qty', aggAmt:'Amount', aggTotal:'Total', qtyUnit:'', compTitle:'Set Contents', compHint:'Menus included in this set, with quantities. They are expanded automatically in the Prep Totals and the shopping list.', compAddRow:'+ Add Component', compPick:'Select a menu', prepTitle:'Prep Totals', prepDirect:'direct', prepViaSet:'via set', prepColNote:'Breakdown',
   customerLbl:'Customer', fulfillLbl:'Fulfillment', payLbl:'Payment',
   addMenuBtn:'Add Menu', editBtn:'Edit',
   recipesBtn:'Meal-Kit Recipes', recipesTitle:'Meal-Kit Recipes', recipesSub:'Cooking instructions for the meal kits, all in one place. Tap a dish to see how to cook it.',
@@ -4160,6 +4160,68 @@ function syncPeriodBar(){
   ['this', 'last', 'all'].forEach(function(k){ var b = document.getElementById('pbar-' + k); if(b) b.classList.toggle('active', adminPeriod === k); });
 }
 function setAdminPeriod(p){ adminPeriod = p; renderAdmin(); }
+/* FIX1220G: 구성 메뉴 펼침 — 주문 목록을 요리해야 할 메뉴별
+   수량으로 바꾼다. direct = 그 메뉴 자체의 주문 수량, viaSet =
+   세트 구성을 통해 들어온 수량. 세트 안의 세트도 재귀로 풀고,
+   순환 참조는 경로(path)에 이미 있는 메뉴를 다시 풀지 않아 막으며
+   깊이는 10단계로 제한한다. 삭제된 메뉴 id는 조용히 건너뛴다. */
+function hsExplodeDish(totals, id, qty, path, depth){
+  var m = menuById(id);
+  if(!m || !Array.isArray(m.components) || !m.components.length) return;
+  if(depth >= 10) return;
+  m.components.forEach(function(c){
+    if(!c || !c.id) return;
+    var cq = parseFloat(c.qty);
+    if(isNaN(cq) || cq <= 0) return;
+    if(!menuById(c.id)) return;
+    if(path.indexOf(c.id) >= 0) return;
+    if(!totals[c.id]) totals[c.id] = {direct:0, viaSet:0, nameKo:'', nameEn:''};
+    totals[c.id].viaSet += qty * cq;
+    hsExplodeDish(totals, c.id, qty * cq, path.concat(c.id), depth + 1);
+  });
+}
+function hsDishQuantities(list){
+  var totals = {};
+  (list || []).forEach(function(o){
+    (o.items || []).forEach(function(it){
+      if(!it || !it.id) return;
+      var q = parseFloat(it.qty);
+      if(isNaN(q) || q <= 0) return;
+      if(!totals[it.id]) totals[it.id] = {direct:0, viaSet:0, nameKo:it.nameKo || '', nameEn:it.nameEn || ''};
+      totals[it.id].direct += q;
+    });
+  });
+  Object.keys(totals).forEach(function(id){
+    hsExplodeDish(totals, id, totals[id].direct, [id], 0);
+  });
+  return totals;
+}
+function prepTotalsFrom(list){
+  var totals = hsDishQuantities(list);
+  var rows = menu.map(function(m){
+    var tt = totals[m.id]; if(!tt) return null;
+    return {id:m.id, nameKo:m.nameKo, nameEn:m.nameEn, direct:tt.direct, viaSet:tt.viaSet, qty:tt.direct + tt.viaSet};
+  }).filter(Boolean);
+  Object.keys(totals).forEach(function(id){
+    if(menuById(id)) return;
+    var tt = totals[id];
+    rows.push({id:id, nameKo:tt.nameKo, nameEn:tt.nameEn, direct:tt.direct, viaSet:tt.viaSet, qty:tt.direct + tt.viaSet});
+  });
+  return rows.filter(function(r){ return r.qty > 0; });
+}
+function prepTableHTML(rows){
+  return '<table class="agg"><tr><th>' + esc(t('aggItem')) + '</th><th class="num">' + esc(t('aggQty')) + '</th><th>' + esc(t('prepColNote')) + '</th></tr>' +
+    rows.map(function(r){
+      var note = '';
+      if(r.viaSet > 0) note = '(' + esc(t('prepDirect')) + ' ' + fmtQty(r.direct) + ' + ' + esc(t('prepViaSet')) + ' ' + fmtQty(r.viaSet) + ')';
+      return '<tr><td>' + esc(aggName(r)) + '</td><td class="num">' + fmtQty(r.qty) + esc(t('qtyUnit')) + '</td><td>' + note + '</td></tr>';
+    }).join('') + '</table>';
+}
+function prepSectionHTML(list){
+  var rows = prepTotalsFrom(list);
+  if(!rows.length) return '';
+  return '<h3 class="card-title">' + esc(t('prepTitle')) + '</h3>' + prepTableHTML(rows);
+}
 function aggregate(){
   var agg = {};
   periodOrders().forEach(function(o){
@@ -4384,7 +4446,8 @@ function renderAdmin(){
   document.getElementById('adminAgg').innerHTML =
     (!agg.length ? '<div class="empty-note">' + esc(t('emptyAgg')) + '</div>' : aggTableHTML(agg)) +
     '<h3 class="card-title">단체 주문 집계</h3>' +
-    (!gAgg.length ? '<div class="empty-note">선택한 기간에 단체 주문이 없습니다.</div>' : aggTableHTML(gAgg));
+    (!gAgg.length ? '<div class="empty-note">선택한 기간에 단체 주문이 없습니다.</div>' : aggTableHTML(gAgg)) +
+    prepSectionHTML(aggPo);
   document.getElementById('adminShop').innerHTML = renderShopHTML();
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
   document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
@@ -4843,9 +4906,14 @@ function fmtQty(q){
 }
 function computeShopping(){
   var totals = {};
-  orders.forEach(function(o){
-    (o.items || []).forEach(function(it){
-      var m = menuById(it.id);
+  /* FIX1220G: 장보기 리스트도 집계와 같은 기간(periodOrders)을 따르고,
+     세트 메뉴는 구성 메뉴로 펼친 수량 기준으로 재료를 합산한다.
+     (기존에는 기간과 무관하게 전체 주문을 합산했다) */
+  var dishQty = hsDishQuantities(periodOrders());
+  Object.keys(dishQty).forEach(function(id){
+    var it = {id:id, qty:dishQty[id].direct + dishQty[id].viaSet};
+    if(!(it.qty > 0)) return;
+    var m = menuById(it.id);
       if(!m || !Array.isArray(m.ingredients) || !m.ingredients.length) return;
       var servings = parseFloat(m.servings) > 0 ? parseFloat(m.servings) : 1;
       m.ingredients.forEach(function(ing){
@@ -4859,7 +4927,6 @@ function computeShopping(){
         if(!totals[key]) totals[key] = {name:ing.name, base:base, qty:0};
         totals[key].qty += q * factor * servings * it.qty;
       });
-    });
   });
   return Object.keys(totals).map(function(k){
     var r = totals[k];
@@ -4990,6 +5057,7 @@ function editorHTML(){
       '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<div class="ing-scroll-hint">' + esc(t('scrollHint')) + '</div>' +
       '<button type="button" class="ing-add" onclick="addIngRow()">' + esc(t('ingAddRow')) + '</button></div>' +
+    compSectionHTML(d) +
     costSummaryHTML(d) +
     edField(t('fPrice'), '<input type="number" id="edPriceInput" value="' + esc(d.price) + '" min="0" step="any" oninput="draftSet(\'price\',this.value)">' +
       '<div class="hint">' + esc(t('finalPriceHint')) + '</div>') +
@@ -5005,6 +5073,39 @@ function editorHTML(){
     '</div>' +
     (editingId && editingId !== 'new' ? '<button type="button" class="btn-secondary" style="width:100%;margin-top:8px;min-height:44px" onclick="copyMenu()">복사하기</button>' : '') +
   '</div>';
+}
+/* FIX1220G: 구성 메뉴 편집 — 재료 편집 행과 같은 방식이다.
+   행 입력은 editDraft.components를 직접 고치고, 추가/삭제 때만
+   편집기를 다시 그린다. 선택지는 자기 자신을 뺀 전체 메뉴. */
+function compSectionHTML(d){
+  var rows = (d.components || []).map(function(c, i){
+    var opts = '<option value="">' + esc(t('compPick')) + '</option>';
+    if(c.id && !menuById(c.id)) opts += '<option value="' + esc(c.id) + '" selected>' + esc(c.id) + '</option>';
+    opts += menu.filter(function(mm){ return mm.id !== editingId; }).map(function(mm){
+      return '<option value="' + esc(mm.id) + '"' + (c.id === mm.id ? ' selected' : '') + '>' + esc(mm.nameKo || mm.nameEn || mm.id) + '</option>';
+    }).join('');
+    return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">' +
+      '<select style="flex:1;min-width:0" onchange="draftComp(' + i + ',\'id\',this.value)">' + opts + '</select>' +
+      '<input type="number" style="width:76px;flex:none" value="' + esc(c.qty == null ? '' : c.qty) + '" min="0" step="any" oninput="draftComp(' + i + ',\'qty\',this.value)">' +
+      '<button type="button" class="ing-del" onclick="removeCompRow(' + i + ')" aria-label="remove">×</button>' +
+    '</div>';
+  }).join('');
+  return '<div class="field"><label class="flabel">' + esc(t('compTitle')) + '</label>' +
+    rows +
+    '<button type="button" class="ing-add" onclick="addCompRow()">' + esc(t('compAddRow')) + '</button>' +
+    '<div class="hint">' + esc(t('compHint')) + '</div></div>';
+}
+function draftComp(i, field, val){ if(editDraft && Array.isArray(editDraft.components) && editDraft.components[i]) editDraft.components[i][field] = val; saveViewState(); }
+function addCompRow(){
+  if(!editDraft) return;
+  if(!Array.isArray(editDraft.components)) editDraft.components = [];
+  editDraft.components.push({id:'', qty:1});
+  renderAdmin(); showAdminTab('menu');
+}
+function removeCompRow(i){
+  if(!editDraft || !Array.isArray(editDraft.components)) return;
+  editDraft.components.splice(i, 1);
+  renderAdmin(); showAdminTab('menu');
 }
 function draftSet(field, val){ if(editDraft) editDraft[field] = val; if(typeof refreshCostUI === 'function') refreshCostUI(); saveViewState(); }
 function draftIng(i, field, val){ if(editDraft && editDraft.ingredients[i]) editDraft.ingredients[i][field] = val; if(typeof refreshCostUI === 'function') refreshCostUI(); saveViewState(); }
@@ -5022,13 +5123,14 @@ function openEditor(id){
   photoLocalPreview = null;
   if(id === 'new'){
     editingId = 'new';
-    editDraft = {nameKo:'', nameEn:'', price:'', origPrice:null, descKo:'', descEn:'', photo:'', kit:false, visible:true, group:false, servings:1, ingredients:[], recipe:'', cautions:'', notes:'', cost_total:null, cost_ratio:null, usage:null, variant_group:null, kind:'menu', multiplier:null};
+    editDraft = {nameKo:'', nameEn:'', price:'', origPrice:null, descKo:'', descEn:'', photo:'', kit:false, visible:true, group:false, servings:1, ingredients:[], components:[], recipe:'', cautions:'', notes:'', cost_total:null, cost_ratio:null, usage:null, variant_group:null, kind:'menu', multiplier:null};
   } else {
     var m = menuById(id); if(!m) return;
     editingId = id;
     editDraft = JSON.parse(JSON.stringify(m));
     if(editDraft.servings === undefined || editDraft.servings === null) editDraft.servings = 1;
     if(!Array.isArray(editDraft.ingredients)) editDraft.ingredients = [];
+    if(!Array.isArray(editDraft.components)) editDraft.components = [];
   }
   renderAdmin(); showAdminTab('menu');
   var el = document.querySelector('.editor-card');
@@ -5056,11 +5158,24 @@ function saveEditor(){
       buyQty:(r.buyQty === '' || r.buyQty == null || isNaN(parseFloat(r.buyQty)) ? null : parseFloat(r.buyQty)),
       buyUnit:r.buyUnit || r.unit || 'g'};
   }).filter(function(r){ return r.name && !isNaN(r.qty) && r.qty > 0; });
+  /* FIX1220G: 구성 메뉴 정리 — 메뉴를 고르고 수량이 양수인 행만
+     남긴다. 자기 자신과 삭제된 메뉴는 버리고, 같은 메뉴가 여러
+     행이면 수량을 합쳐 하나로 정리한다 (dedupe = 합산). */
+  var comps = [], compById = {};
+  (d.components || []).forEach(function(r){
+    if(!r || !r.id) return;
+    if(editingId && editingId !== 'new' && r.id === editingId) return;
+    if(!menuById(r.id)) return;
+    var q = parseFloat(r.qty);
+    if(isNaN(q) || q <= 0) return;
+    if(compById[r.id]) compById[r.id].qty += q;
+    else { var e = {id:r.id, qty:q}; compById[r.id] = e; comps.push(e); }
+  });
   var data = {
     nameKo:nameKo, nameEn:nameEn, price:price, origPrice:origPrice,
     descKo:(d.descKo || '').trim(), descEn:(d.descEn || '').trim(),
     photo:(d.photo || '').trim(), kit:!!d.kit, group:!!d.group,
-    servings:servings, ingredients:ings,
+    servings:servings, ingredients:ings, components:comps,
     multiplier:(d.multiplier === '' || d.multiplier == null || isNaN(parseFloat(d.multiplier)) ? null : parseFloat(d.multiplier)),
     recipe:(d.recipe || '').trim(), cautions:(d.cautions || '').trim(), notes:(d.notes || '').trim(),
     cost_total:(d.cost_total === undefined ? null : d.cost_total),
