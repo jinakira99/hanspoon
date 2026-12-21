@@ -194,6 +194,7 @@
   .menu-desc{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
   .menu-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}
   .menu-price{font-size:16px;font-weight:700;color:var(--green)}
+  .menu-price-was{font-size:13px;color:var(--muted);text-decoration:line-through}
   .qty{
     display:flex;align-items:center;gap:2px;flex-shrink:0;
     border:1px solid var(--line);border-radius:999px;padding:3px;background:#fff;
@@ -1174,7 +1175,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2021</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2051</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3697,6 +3698,14 @@ function qtyHTML(id, small){
   '</div>';
 }
 
+/* FIX1220C: 정가(비교가) 표시 헬퍼 — origPrice가 판매가보다 클 때만
+   취소선 정가를 함께 보여준다. 표시 전용 필드라 어떤 금액 계산에도
+   쓰지 않는다 (장바구니·주문 합계는 언제나 price만 쓴다). */
+function priceHTML(m){
+  var op = parseFloat(m && m.origPrice);
+  if(!isNaN(op) && op > 0 && op > parseFloat(m.price)) return '<span class="menu-price-was">' + money(op) + '</span> <span class="menu-price">' + money(m.price) + '</span>';
+  return '<span class="menu-price">' + money(m.price) + '</span>';
+}
 /* ================= 메뉴 화면 ================= */
 function renderMenu(){
   var wrap = document.getElementById('menuList');
@@ -3718,7 +3727,7 @@ function renderMenu(){
           (itemNameSub(m) ? '<div class="menu-name-sub">' + esc(itemNameSub(m)) + '</div>' : '') +
           '<div class="menu-desc">' + esc(itemDesc(m)) + '</div>' +
           '<div class="menu-bottom">' +
-            '<span class="menu-price">' + money(m.price) + '</span>' +
+            priceHTML(m) +
             (openNow ? qtyHTML(m.id, false) : '') +
           '</div>' +
         '</div>' +
@@ -4965,6 +4974,8 @@ function editorHTML(){
     costSummaryHTML(d) +
     edField(t('fPrice'), '<input type="number" id="edPriceInput" value="' + esc(d.price) + '" min="0" step="any" oninput="draftSet(\'price\',this.value)">' +
       '<div class="hint">' + esc(t('finalPriceHint')) + '</div>') +
+    edField('정가 ($, 할인 표시용 — 비우면 표시 안 함)', '<input type="number" id="edOrigPriceInput" value="' + esc(d.origPrice == null ? '' : d.origPrice) + '" min="0" step="any" oninput="draftSet(\'origPrice\',this.value)">' +
+      '<div class="hint">판매가보다 클 때만 메뉴 카드에 취소선 정가로 함께 표시됩니다. 금액 계산에는 쓰이지 않는 표시 전용 값입니다.</div>') +
     edField(t('fRecipe'), '<textarea class="ed-ta ta-big" id="ed-recipe" onclick="openNoteEditor(\'recipe\')" oninput="draftSet(\'recipe\',this.value)">' + esc(d.recipe || '') + '</textarea>') +
     edField(t('fCautions'), '<textarea class="ed-ta ta-big" id="ed-cautions" onclick="openNoteEditor(\'cautions\')" oninput="draftSet(\'cautions\',this.value)">' + esc(d.cautions || '') + '</textarea>') +
     edField(t('fNotes'), '<textarea class="ed-ta ta-big" id="ed-notes" onclick="openNoteEditor(\'notes\')" oninput="draftSet(\'notes\',this.value)">' + esc(d.notes || '') + '</textarea>') +
@@ -4992,7 +5003,7 @@ function openEditor(id){
   photoLocalPreview = null;
   if(id === 'new'){
     editingId = 'new';
-    editDraft = {nameKo:'', nameEn:'', price:'', descKo:'', descEn:'', photo:'', kit:false, visible:true, group:false, servings:1, ingredients:[], recipe:'', cautions:'', notes:'', cost_total:null, cost_ratio:null, usage:null, variant_group:null, kind:'menu', multiplier:null};
+    editDraft = {nameKo:'', nameEn:'', price:'', origPrice:null, descKo:'', descEn:'', photo:'', kit:false, visible:true, group:false, servings:1, ingredients:[], recipe:'', cautions:'', notes:'', cost_total:null, cost_ratio:null, usage:null, variant_group:null, kind:'menu', multiplier:null};
   } else {
     var m = menuById(id); if(!m) return;
     editingId = id;
@@ -5018,6 +5029,7 @@ function saveEditor(){
   if(!nameKo) nameKo = nameEn;
   if(!nameEn) nameEn = nameKo;
   var price = parseFloat(d.price); if(isNaN(price) || price < 0) price = 0;
+  var origPrice = parseFloat(d.origPrice); if(isNaN(origPrice) || origPrice <= 0) origPrice = null;
   var servings = parseFloat(d.servings); if(isNaN(servings) || servings <= 0) servings = 1;
   var ings = (d.ingredients || []).map(function(r){
     return {name:(r.name || '').trim(), qty:parseFloat(r.qty), unit:r.unit || 'g',
@@ -5026,7 +5038,7 @@ function saveEditor(){
       buyUnit:r.buyUnit || r.unit || 'g'};
   }).filter(function(r){ return r.name && !isNaN(r.qty) && r.qty > 0; });
   var data = {
-    nameKo:nameKo, nameEn:nameEn, price:price,
+    nameKo:nameKo, nameEn:nameEn, price:price, origPrice:origPrice,
     descKo:(d.descKo || '').trim(), descEn:(d.descEn || '').trim(),
     photo:(d.photo || '').trim(), kit:!!d.kit, group:!!d.group,
     servings:servings, ingredients:ings,
@@ -9721,7 +9733,7 @@ function renderGroupMenu(){
       '<div class="menu-info">' +
         '<div class="menu-name">' + esc(groupItemName(m)) + '</div>' +
         '<div class="menu-desc">' + esc(groupItemDesc(m)) + '</div>' +
-        '<div class="menu-bottom"><span class="menu-price">' + money(m.price) + '</span>' + (openNow ? groupQtyHTML(m.id) : '') + '</div>' +
+        '<div class="menu-bottom">' + priceHTML(m) + (openNow ? groupQtyHTML(m.id) : '') + '</div>' +
       '</div></div>';
   };
   var body = '', gridOpen = false;
