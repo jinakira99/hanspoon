@@ -1175,7 +1175,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2051</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2123</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3323,7 +3323,7 @@ function showView(v){
   if(v === 'cart') renderCart();
   if(v === 'checkout'){ renderSummary(); if(typeof custOnCheckout === 'function') custOnCheckout(); }
   if(v === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
-  if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); if(typeof showAdminTab === 'function'){ var __t2 = null; try{ __t2 = localStorage.getItem('hs_admin_tab'); }catch(e){} showAdminTab(['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','group'].indexOf(__t2) >= 0 ? __t2 : adminTab); } }
+  if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); if(typeof showAdminTab === 'function'){ var __t2 = null; try{ __t2 = localStorage.getItem('hs_admin_tab'); }catch(e){} showAdminTab(['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].indexOf(__t2) >= 0 ? __t2 : adminTab); } }
   window.scrollTo({top:0});
   saveViewState();
   try{
@@ -7127,7 +7127,7 @@ function finishDrag(st, save){
    - 헤더 로고 = 홈: 저장 상태를 지우고 표지로 간다. */
 var LS_VIEW = 'hanspoon_view_v1';
 var adminTab = 'orders';
-try{ var __hsSavedTab = localStorage.getItem('hs_admin_tab'); if(['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(__hsSavedTab) >= 0) adminTab = __hsSavedTab; }catch(e){}
+try{ var __hsSavedTab = localStorage.getItem('hs_admin_tab'); if(['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].indexOf(__hsSavedTab) >= 0) adminTab = __hsSavedTab; }catch(e){}
 var __viewRestored = false;
 var __scrollSaveTimer = null;
 function saveViewState(){
@@ -7173,6 +7173,9 @@ function restoreViewState(){
   var st = loadViewState();
   __viewRestored = true;
   if(!st || VIEWS.indexOf(st.v) < 0 || st.v === 'confirm'){ saveViewState(); return; }
+  /* FIX1220D: 저장된 화면이 복원된 부팅 — 부팅 해시 라우터가
+     낡은 해시로 이 복원을 뒤집지 못하게 표시해 둔다 */
+  window.__hsRestoredView = st.v;
   /* 작성 중이던 메뉴 편집이 있으면 먼저 물어본다 — 다른 기기에서 그
      메뉴가 지워졌으면 초안은 조용히 버린다 */
   if(st.draft && typeof st.draft === 'object' && st.editingId !== null && st.editingId !== undefined &&
@@ -7193,7 +7196,7 @@ function restoreViewState(){
   }
   if(st.v === 'admin'){
     var __prefTab = null; try{ __prefTab = localStorage.getItem('hs_admin_tab'); }catch(e){}
-    adminTab = ['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(__prefTab) >= 0 ? __prefTab : (['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(st.tab) >= 0 ? st.tab : 'orders');
+    adminTab = ['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].indexOf(__prefTab) >= 0 ? __prefTab : (['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].indexOf(st.tab) >= 0 ? st.tab : 'orders');
     if(typeof st.mq === 'string') menuQuery = st.mq;
     if(typeof st.raq === 'string') recipeAdminQuery = st.raq;
     if(st.reorder && adminTab === 'menu') reorderMode = true;
@@ -7233,10 +7236,10 @@ if(window.__hsBootErr && !window.__hsBootRetried){
 }
 window.addEventListener('load', function(){ setTimeout(function(){
   try{
-    if(location.hash === '#story' && typeof view !== 'undefined' && view !== 'story' && view !== 'admin'){ showView('story'); }
+    if(location.hash === '#story' && typeof view !== 'undefined' && view !== 'story' && view !== 'admin' && !window.__hsRestoredView){ showView('story'); }
     if(typeof view !== 'undefined' && view === 'admin'){
       var __lt = null; try{ __lt = localStorage.getItem('hs_admin_tab'); }catch(e){}
-      if(['orders','agg','shop','menu','recipes','order','cust','carts','sms'].indexOf(__lt) >= 0) showAdminTab(__lt);
+      if(['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].indexOf(__lt) >= 0) showAdminTab(__lt);
     }
     if(typeof hsDbgRender === 'function') hsDbgRender();
   }catch(e){}
@@ -9337,7 +9340,13 @@ function hsUrlForView(v){
 function hsSyncUrl(){
   try{
     var v = (typeof view !== 'undefined') ? view : 'cover';
-    if(v === 'admin' || v === 'confirm') return;
+    if(v === 'admin' || v === 'confirm'){
+      /* FIX1220D: 관리자/주문완료 화면에서는 이전 화면의 해시를
+         남기지 않는다 (남으면 다음 새로고침 때 부팅 해시 라우터가
+         그 화면으로 던진다 — 예: 주문완료에서 새로고침 → 주문 확인) */
+      if(location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+      return;
+    }
     var h = hsUrlForView(v);
     if(h){ if(location.hash !== h) history.replaceState(history.state, '', h); }
     else if(location.hash){ history.replaceState(history.state, '', location.pathname + location.search); }
@@ -9463,6 +9472,10 @@ window.addEventListener('load', function(){
           else if(t2 > 30){ clearInterval(iv2); }
         }, 300);
       }
+      /* FIX1220D: 저장된 화면이 복원된 부팅에서는 일반 화면 해시를
+         따르지 않는다 (낡은 해시가 복원을 뒤집던 문제). 주소만 지금
+         화면에 맞게 다시 맞추고, ID 딥링크는 위에서 그대로 처리된다 */
+      else if(window.__hsRestoredView){ try{ hsSyncUrl(); }catch(e){} }
       else if(h === '#menu'){ showView('menu'); }
       else if(h === '#recipes'){ showView('recipes'); }
       else if(h === '#myorders'){ showView('myorders'); }
