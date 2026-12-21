@@ -1175,7 +1175,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2232</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2235</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -8022,13 +8022,16 @@ function custLogout(){
    검증하고 주문 문서(hanspoon_orders + hanspoon_cust_orders)를 고친
    뒤 손님 확인 문자와 연주 알람 문자를 보낸다. */
 function hsMarkWinDirty(){ var b = document.getElementById('owSaveBtn'); if(b) b.classList.remove('saved'); }
+/* FIX1220H: 수정 가능 여부의 '이번 주' 경계도 관리자 기간과 같은
+   hsWeekStart(주문창 열리는 요일 기준)를 쓴다. 서버 hs-verify의
+   modWeekStartUtcMs와 같은 규칙이다. */
 function hsCvCanModify(o){
   try{
     if(!o || o.prepDone) return false;
     if(typeof isOrderOpen !== 'function' || !isOrderOpen()) return false;
     var ots = (typeof orderTs === 'function') ? orderTs(o) : null;
     if(ots == null) return false;
-    return ots >= hsMondayStart(new Date());
+    return ots >= hsWeekStart(new Date());
   }catch(e){ return false; }
 }
 function hsCvModifyHTML(o){
@@ -8037,7 +8040,7 @@ function hsCvModifyHTML(o){
   }
   try{
     var ots = (typeof orderTs === 'function') ? orderTs(o) : null;
-    if(o && !o.prepDone && ots != null && ots >= hsMondayStart(new Date()))
+    if(o && !o.prepDone && ots != null && ots >= hsWeekStart(new Date()))
       return '<div class="cmod"><div class="cmod-note">' + esc(t('cvModifyClosed')) + '</div></div>';
   }catch(e){}
   return '';
