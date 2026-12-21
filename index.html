@@ -1175,7 +1175,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2136</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2221</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4134,9 +4134,21 @@ function orderTs(o){
   var t = Date.parse(s); return isNaN(t) ? null : t;
 }
 function hsMondayStart(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); }
+/* FIX1220F: 관리자 기간의 주 시작 — 고정 월요일이 아니라 주문창이 열리는
+   요일(settings.winOpenDay, 월=0..일=6)의 가장 최근 00:00. 설정이
+   없거나 잘못됐으면 월요일(기존 동작과 동일). 호출할 때마다 현재
+   설정을 읽으므로 세션 중 설정이 바뀌어도 다음 렌더부터 따라간다. */
+function hsWeekStart(d){
+  var wd = 0;
+  try{ var v = parseInt(settings && settings.winOpenDay, 10); if(!isNaN(v) && v >= 0 && v <= 6) wd = v; }catch(e){}
+  var jsDay = (wd + 1) % 7;
+  var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() - jsDay + 7) % 7));
+  return x.getTime();
+}
 function periodOrders(){
   if(adminPeriod === 'all') return orders.slice();
-  var thisStart = hsMondayStart(new Date());
+  var thisStart = hsWeekStart(new Date());
   var from = adminPeriod === 'this' ? thisStart : thisStart - 7 * 864e5;
   var to = from + 7 * 864e5;
   return orders.filter(function(o){ var ts = orderTs(o); return ts !== null && ts >= from && ts < to; });
@@ -4431,7 +4443,7 @@ function custKeyOf(o){
 var custPeriod = 'this';
 function custPeriodOrders(){
   if(custPeriod === 'all') return orders.slice();
-  var thisStart = hsMondayStart(new Date());
+  var thisStart = hsWeekStart(new Date());
   var from = custPeriod === 'this' ? thisStart : thisStart - 7 * 864e5;
   var to = from + 7 * 864e5;
   return orders.filter(function(o){ var ts = orderTs(o); return ts !== null && ts >= from && ts < to; });
