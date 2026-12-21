@@ -1178,7 +1178,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2312</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2348</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2689,7 +2689,7 @@ ko:{
   resetBtn:'데이터 초기화',
   resetConfirm:'주문과 메뉴 설정을 모두 지우고 처음 상태로 되돌릴까요?',
   backToShop:'주문 화면으로',
-  aggItem:'메뉴', aggQty:'총 수량', aggAmt:'금액', aggTotal:'전체', qtyUnit:'개', compTitle:'구성 메뉴', compHint:'세트 메뉴에 들어가는 메뉴와 수량입니다. 주문 집계의 준비 합계와 장보기 리스트에 자동으로 풀려서 계산됩니다.', compAddRow:'+ 구성 메뉴 추가', compPick:'메뉴 선택', prepTitle:'준비 합계', prepDirect:'단품', prepViaSet:'세트', prepColNote:'구성', compView:'구성 보기', compHide:'구성 닫기',
+  aggItem:'메뉴', aggQty:'총 수량', aggAmt:'금액', aggTotal:'전체', qtyUnit:'개', compTitle:'구성 메뉴', compHint:'세트 메뉴에 들어가는 메뉴와 수량입니다. 주문 집계의 준비 합계와 장보기 리스트에 자동으로 풀려서 계산됩니다.', compAddRow:'+ 구성 메뉴 추가', compPick:'메뉴 선택', prepTitle:'준비 합계', prepDirect:'단품', prepViaSet:'세트', prepColNote:'구성', compView:'구성 보기', compHide:'구성 닫기', aggModeSales:'판매 기준', aggModePrep:'준비 기준',
   customerLbl:'주문자', fulfillLbl:'수령', payLbl:'결제',
   addMenuBtn:'새 메뉴 추가', editBtn:'편집',
   recipesBtn:'밀키트 조리법', recipesTitle:'밀키트 조리법', recipesSub:'밀키트 조리법을 모아 두었습니다. 메뉴를 눌러 밀키트 조리법을 확인하세요.',
@@ -2801,7 +2801,7 @@ en:{
   resetBtn:'Reset Data',
   resetConfirm:'Delete all orders and menu settings and start over?',
   backToShop:'Back to Ordering',
-  aggItem:'Item', aggQty:'Total Qty', aggAmt:'Amount', aggTotal:'Total', qtyUnit:'', compTitle:'Set Contents', compHint:'Menus included in this set, with quantities. They are expanded automatically in the Prep Totals and the shopping list.', compAddRow:'+ Add Component', compPick:'Select a menu', prepTitle:'Prep Totals', prepDirect:'direct', prepViaSet:'via set', prepColNote:'Breakdown', compView:'View contents', compHide:'Hide contents',
+  aggItem:'Item', aggQty:'Total Qty', aggAmt:'Amount', aggTotal:'Total', qtyUnit:'', compTitle:'Set Contents', compHint:'Menus included in this set, with quantities. They are expanded automatically in the Prep Totals and the shopping list.', compAddRow:'+ Add Component', compPick:'Select a menu', prepTitle:'Prep Totals', prepDirect:'direct', prepViaSet:'via set', prepColNote:'Breakdown', compView:'View contents', compHide:'Hide contents', aggModeSales:'Sales', aggModePrep:'Prep',
   customerLbl:'Customer', fulfillLbl:'Fulfillment', payLbl:'Payment',
   addMenuBtn:'Add Menu', editBtn:'Edit',
   recipesBtn:'Meal-Kit Recipes', recipesTitle:'Meal-Kit Recipes', recipesSub:'Cooking instructions for the meal kits, all in one place. Tap a dish to see how to cook it.',
@@ -4225,6 +4225,32 @@ function prepSectionHTML(list){
   if(!rows.length) return '';
   return '<h3 class="card-title">' + esc(t('prepTitle')) + '</h3>' + prepTableHTML(rows);
 }
+/* FIX1220J: 주문 집계 보기 전환 — 판매 기준(기존 표) / 준비 기준
+   (준비 합계만 본 표로). 선택은 기기별 localStorage(hs_agg_mode)에
+   저장되고, 잘못된 값이면 판매 기준이다. */
+var aggMode = 'sales';
+try{ if(localStorage.getItem('hs_agg_mode') === 'prep') aggMode = 'prep'; }catch(e){}
+function setAggMode(m){
+  aggMode = (m === 'prep') ? 'prep' : 'sales';
+  try{ localStorage.setItem('hs_agg_mode', aggMode); }catch(e){}
+  renderAdmin();
+}
+function aggModeBarHTML(){
+  return '<div class="pbar">' +
+    '<button type="button" value="sales" class="' + (aggMode === 'sales' ? 'active' : '') + '" onclick="setAggMode(this.value)">' + esc(t('aggModeSales')) + '</button>' +
+    '<button type="button" value="prep" class="' + (aggMode === 'prep' ? 'active' : '') + '" onclick="setAggMode(this.value)">' + esc(t('aggModePrep')) + '</button>' +
+    '</div>';
+}
+function aggViewHTML(aggPo, agg, gAgg){
+  if(aggMode === 'prep'){
+    var rows = prepTotalsFrom(aggPo);
+    return aggModeBarHTML() + (rows.length ? prepTableHTML(rows) : '<div class="empty-note">' + esc(t('emptyAgg')) + '</div>');
+  }
+  return aggModeBarHTML() +
+    (!agg.length ? '<div class="empty-note">' + esc(t('emptyAgg')) + '</div>' : aggTableHTML(agg, 'agg')) +
+    '<h3 class="card-title">단체 주문 집계</h3>' +
+    (!gAgg.length ? '<div class="empty-note">선택한 기간에 단체 주문이 없습니다.</div>' : aggTableHTML(gAgg, 'gagg'));
+}
 function aggregate(){
   var agg = {};
   periodOrders().forEach(function(o){
@@ -4505,11 +4531,7 @@ function renderAdmin(){
   var aggPo = periodOrders();
   var agg = aggregateFrom(aggPo.filter(function(o){ return !(o && o.group); }));
   var gAgg = aggregateFrom(aggPo.filter(function(o){ return !!(o && o.group); }));
-  document.getElementById('adminAgg').innerHTML =
-    (!agg.length ? '<div class="empty-note">' + esc(t('emptyAgg')) + '</div>' : aggTableHTML(agg, 'agg')) +
-    '<h3 class="card-title">단체 주문 집계</h3>' +
-    (!gAgg.length ? '<div class="empty-note">선택한 기간에 단체 주문이 없습니다.</div>' : aggTableHTML(gAgg, 'gagg')) +
-    prepSectionHTML(aggPo);
+  document.getElementById('adminAgg').innerHTML = aggViewHTML(aggPo, agg, gAgg);
   document.getElementById('adminShop').innerHTML = renderShopHTML();
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
   document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
