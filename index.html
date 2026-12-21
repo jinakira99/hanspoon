@@ -130,6 +130,10 @@
   .pbar.hidden{display:none}
   .pbar button{flex:1;padding:9px 6px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--brown);cursor:pointer;font-family:inherit}
   .pbar button.active{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+  .aggpill{display:flex;justify-content:flex-end;margin:10px 0 2px}
+  .aggpill .track{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--cream-soft)}
+  .aggpill button{border:0;background:transparent;padding:4px 12px;border-radius:999px;font-size:12px;line-height:1.5;color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap}
+  .aggpill button.active{background:#2f7d4f;color:#fff;font-weight:700}
   .map-box{height:300px;border:1px solid var(--line);border-radius:12px;margin-top:10px;
     position:relative;z-index:0;background:var(--cream-soft)}
   .map-list{margin-top:10px}
@@ -1178,7 +1182,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1220-2348</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1221-0001</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4236,14 +4240,22 @@ function setAggMode(m){
   renderAdmin();
 }
 function aggModeBarHTML(){
-  return '<div class="pbar">' +
+  return '<div class="aggpill"><span class="track">' +
     '<button type="button" value="sales" class="' + (aggMode === 'sales' ? 'active' : '') + '" onclick="setAggMode(this.value)">' + esc(t('aggModeSales')) + '</button>' +
     '<button type="button" value="prep" class="' + (aggMode === 'prep' ? 'active' : '') + '" onclick="setAggMode(this.value)">' + esc(t('aggModePrep')) + '</button>' +
-    '</div>';
+    '</span></div>';
+}
+/* FIX1220K: 준비 기준에서는 세트(구성 메뉴가 있는 메뉴) 자체의
+   행을 빼고, 실제로 요리하는 잎 메뉴만 남긴다. */
+function prepCookRows(rows){
+  return rows.filter(function(r){
+    var m = menuById(r.id);
+    return !(m && Array.isArray(m.components) && m.components.length);
+  });
 }
 function aggViewHTML(aggPo, agg, gAgg){
   if(aggMode === 'prep'){
-    var rows = prepTotalsFrom(aggPo);
+    var rows = prepCookRows(prepTotalsFrom(aggPo));
     return aggModeBarHTML() + (rows.length ? prepTableHTML(rows) : '<div class="empty-note">' + esc(t('emptyAgg')) + '</div>');
   }
   return aggModeBarHTML() +
