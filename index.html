@@ -1182,7 +1182,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1221-2115</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1221-2123</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -5553,7 +5553,7 @@ window.__hsCloudRefreshOrders = function(){
 function placeOrderShared(order){
   if(typeof smsUnhidePhone === 'function') smsUnhidePhone(order.phone);
   /* FIX1221A: 주문번호가 겹치면(exists) 될 때까지 새 번호로 다시
-     시도한다 (최대 40회). 예전에는 한 번만 재시도해서, 주문이 몰리는
+     시도한다 (무작위 건너뜀, 최대 200회). 예전에는 한 번만 재시도해서, 주문이 몰리는
      날 두 번 연속 겹치면 주문이 서버에 접수되지 않고 손님 폰에만
      남았다 (2026-12-21 유실 2건). 최종 결과('ok' 또는 실패 사유)를
      Promise로 돌려주므로, 호출부는 그 결과를 보고 주문 완료 화면을
@@ -5561,9 +5561,13 @@ function placeOrderShared(order){
   var tries = 0;
   function attempt(){
     return createOrderDoc(order).then(function(res){
-      if(res === 'exists' && tries < 40){
+      if(res === 'exists' && tries < 200){
         tries++;
-        order.no = nextOrderNo();
+        /* FIX1221B: 한 칸씩이 아니라 무작위로 크게 건너뛰어 빈 번호를
+           찾는다 — 신규 폰은 모두 1001번부터 시작하므로, 주문이 많은
+           날 앞번호가 길게 차 있어도 몇 번의 시도로 빠져나간다 */
+        var jump = 1 + Math.floor(Math.random() * 30);
+        for(var j = 0; j < jump; j++) order.no = nextOrderNo();
         if(typeof lastOrder !== 'undefined' && lastOrder === order) renderConfirm(order);
         return attempt();
       }
@@ -5590,6 +5594,55 @@ function placeOrderShared(order){
     return res;
   });
 }
+/* FIX1221B: 자동 새로고침 — 손님들이 새로고침을 안 해서, 관리자가
+   강제 열기/닫기를 바꿔도, 또 주문 시간이 열리고 닫혀도 예전 화면을
+   그대로 보는 문제를 막는다. 1분마다(그리고 탭이 다시 보일 때)
+   서버 설정을 확인해, 열림 상태나 주문 관련 설정이 이 페이지가 뜰
+   때와 달라졌으면 손님 화면(대문/메뉴/장바구니)에서만 새로고침한다.
+   주문서 작성 중·주문 완료·관리자 화면에서는 새로고침하지 않는다. */
+function hsOpenWith(s, now){
+  if(s.orderMode === 'open') return true;
+  if(s.orderMode === 'closed') return false;
+  var c = chicagoParts(now);
+  return hsWindowOpen(c.day, c.minutes,
+    s.winOpenDay, hsTimeToMin(s.winOpenTime),
+    s.winCloseDay, hsTimeToMin(s.winCloseTime));
+}
+function hsSettingsSig(s){
+  var sd = s.smallDelivery || {};
+  return [s.orderMode, s.winOpenDay, s.winOpenTime, s.winCloseDay, s.winCloseTime,
+    s.pickupDay, s.coverFlyerOn ? 1 : 0, s.groupMinAmount,
+    sd.enabled ? 1 : 0, sd.fee].join('|');
+}
+var __hsBaseSig = hsSettingsSig(settings);
+var __hsBaseOpen = hsOpenWith(settings, new Date());
+function hsAutoRefreshCheck(){
+  if(document.hidden) return;
+  if(window.__hsPlacing) return;
+  if(['cover', 'menu', 'cart'].indexOf(view) < 0) return;
+  if(typeof cloudFetchDoc !== 'function') return;
+  cloudFetchDoc().then(function(res){
+    if(!res || !res.ok) return;
+    var ps = parseField((res.fields || {}).settings);
+    var cand = settings;
+    if(ps && ['auto', 'open', 'closed'].indexOf(ps.orderMode) >= 0 && (ps._ts || 0) >= (settings._ts || 0)){
+      cand = hsSettingsDefaults(ps);
+    }
+    var sig = hsSettingsSig(cand);
+    var open = hsOpenWith(cand, new Date());
+    if(sig === __hsBaseSig && open === __hsBaseOpen) return;
+    /* 방금 자동 새로고침을 했는데도 계속 다르면 반복하지 않는다 */
+    var last = 0;
+    try{ last = parseInt(sessionStorage.getItem('hs_auto_reload_ts') || '0', 10) || 0; }catch(e){}
+    if(Date.now() - last < 90000) return;
+    try{ sessionStorage.setItem('hs_auto_reload_ts', String(Date.now())); }catch(e){}
+    location.reload();
+  }).catch(function(){});
+}
+setInterval(hsAutoRefreshCheck, 60000);
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) hsAutoRefreshCheck();
+});
 function cloudInit(){
   cloudFetchDoc().then(function(res){
     if(!res.ok){ cloudReady = true; cloudShowOffline(true); return; }
