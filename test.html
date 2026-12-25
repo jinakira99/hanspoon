@@ -514,6 +514,13 @@
 .pset-kind{font-size:12.5px;color:#8A8175;font-weight:700}
 .pset-del{margin-left:auto;flex:none;padding:6px 12px;border-radius:8px;border:1.5px solid #E03131;background:#fff;color:#E03131;font-weight:800;font-size:13px;cursor:pointer}
 .pset-sub{margin-top:2px;font-size:13px;color:#8A4B12;font-weight:700}
+.planner-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:640px){.planner-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.planner-grid>.planner-card{min-width:0}
+.planner-card .mtile-namebar{overflow-wrap:anywhere}
+#adminPlan .hs-mtile,#adminPsets .hs-mtile{min-width:0}
+.pset-hidden{opacity:.38}
+.pset-hint{margin-top:8px;font-size:12.5px;color:#9A917F;font-weight:600}
 .planner-empty{font-size:12.5px;color:#9A917F;padding:2px 0 4px}
 .planner-box-head{display:flex;align-items:center;justify-content:space-between}
 .planner-addbtn{flex:none;padding:6px 12px;border-radius:8px;border:1.5px solid #E8590C;background:#fff;color:#E8590C;font-weight:700;font-size:13px;cursor:pointer}
@@ -1238,7 +1245,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225F</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225G</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4677,7 +4684,8 @@ function renderAdmin(){
   document.getElementById('adminAgg').innerHTML = aggViewHTML(aggPo, agg, gAgg);
   document.getElementById('adminShop').innerHTML = renderShopHTML();
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
-  plannerBindTap();
+  plannerBindMove();
+  plannerBindPsets();
   var _hsPlanEl = document.getElementById('adminPlan'); if(_hsPlanEl) _hsPlanEl.innerHTML = plannerWeeksHTML();
   var _hsPsetsEl = document.getElementById('adminPsets'); if(_hsPsetsEl) _hsPsetsEl.innerHTML = plannerSetsHTML();
   document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
@@ -5251,8 +5259,8 @@ function plannerAddMenu(cycle){
   plannerPendingCat = '';
   plannerPendingCycle = '';
 }
-/* FIX1225F: 탭-투-무브 — 카드의 [이동] 버튼으로 이동 모드를 켜고,
-   옮길 순환 박스를 누르면 cycle이 저장된다. 카드 본문 탭은 편집기를 연다. */
+/* FIX1225G: 길게 누르기 이동 — 카드를 길게 누르면 이동 모드를 켜고,
+   옮길 순환 박스를 누르면 cycle이 저장된다. 짧게 누르면 편집기를 연다. */
 var plannerMoveId = '';
 function plannerRefreshList(){
   var box = document.getElementById('menuListBox');
@@ -5277,7 +5285,7 @@ function plannerDoMove(cycle){
 function plannerMenuHTML(){
   var q = menuQuery.trim();
   var all = adminSortedMenus();
-  var html = '<div class="planner-banner">시험 중인 새 메뉴 관리 화면입니다. 분류 버튼을 누르고, 카드의 [이동] 버튼을 누른 뒤 옮길 박스를 누르면 순환이 바뀝니다. 카드를 누르면 편집기가 열립니다. 문제가 있으면 평소 주소(hanspoonkitchen.com)를 그대로 쓰세요.</div>';
+  var html = '<div class="planner-banner">시험 중인 새 메뉴 관리 화면입니다. 분류 버튼을 누르고, 카드를 길게 누르면 이동 모드가 켜지고, 옮길 박스를 누르면 순환이 바뀝니다. 카드를 누르면 편집기가 열립니다. 문제가 있으면 평소 주소(hanspoonkitchen.com)를 그대로 쓰세요.</div>';
   html += '<div class="planner-cats">';
   PLANNER_CATS.forEach(function(c){
     var n = all.filter(function(m){ return plannerCatOf(m) === c && menuMatchesQuery(m, q); }).length;
@@ -5301,37 +5309,61 @@ function plannerMenuHTML(){
     list.forEach(function(m){
       var nbCls = (m.visible && m.group) ? 'nb-both' : (m.visible ? 'nb-sale' : (m.group ? 'nb-group' : 'nb-none'));
       var moving = plannerMoveId === m.id;
-      html += '<div class="hs-mtile planner-card' + (moving ? ' planner-moving' : '') + '" data-mid="' + m.id + '" data-cycle="' + cy + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar ' + nbCls + '">' + esc(itemName(m)) + '</div><button type="button" class="planner-movebtn" data-move="' + m.id + '">' + (moving ? '취소' : '이동') + '</button></div>';
+      html += '<div class="hs-mtile planner-card' + (moving ? ' planner-moving' : '') + '" data-mid="' + m.id + '" data-cycle="' + cy + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar ' + nbCls + '">' + esc(itemName(m)) + '</div></div>';
       if(editingId === m.id && editDraft) html += '<div class="mtile-editor">' + editorHTML() + '</div>';
     });
     html += '</div></div>';
   });
   return html;
 }
-function plannerBindTap(){
+function plannerBindMove(){
   var box = document.getElementById('menuListBox');
-  if(!box || box.__plannerTapBound) return;
-  box.__plannerTapBound = true;
-  box.addEventListener('click', function(e){
-    var t = e.target;
-    if(!t || !t.closest) return;
-    var mvBtn = t.closest('[data-move]');
-    if(mvBtn){ e.preventDefault(); e.stopPropagation(); plannerToggleMove(mvBtn.getAttribute('data-move')); return; }
-    if(!plannerMoveId) return;
-    if(t.closest('.mtile-editor')) return;
-    if(t.closest('button,select,input,textarea,a')){ plannerMoveId = ''; return; }
-    var bx = t.closest('.planner-box');
-    if(bx){ e.preventDefault(); e.stopPropagation(); plannerDoMove(bx.getAttribute('data-cycle')); }
-  }, true);
-  box.addEventListener('click', function(e){
-    if(plannerMoveId) return;
+  if(!box || box.__plannerMoveBound) return;
+  box.__plannerMoveBound = true;
+  var lpTimer = null, lpFired = false, lpSx = 0, lpSy = 0;
+  function lpClear(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } }
+  box.addEventListener('pointerdown', function(e){
+    if(e.button !== undefined && e.button !== 0) return;
     var t = e.target;
     if(!t || !t.closest) return;
     if(t.closest('.mtile-editor') || t.closest('button,select,input,textarea,a')) return;
     var card = t.closest('.planner-card');
-    if(card) openEditor(card.getAttribute('data-mid'));
+    if(!card) return;
+    lpSx = e.clientX; lpSy = e.clientY;
+    lpClear();
+    var mid = card.getAttribute('data-mid');
+    lpTimer = setTimeout(function(){
+      lpTimer = null; lpFired = true;
+      if(navigator.vibrate){ try{ navigator.vibrate(50); }catch(_e){} }
+      plannerToggleMove(mid);
+    }, 500);
   });
+  box.addEventListener('pointermove', function(e){
+    if(lpTimer && (Math.abs(e.clientX - lpSx) > 10 || Math.abs(e.clientY - lpSy) > 10)) lpClear();
+  });
+  box.addEventListener('pointerup', lpClear);
+  box.addEventListener('pointercancel', lpClear);
+  box.addEventListener('contextmenu', function(e){
+    var t = e.target;
+    if(t && t.closest && t.closest('.planner-card')) e.preventDefault();
+  });
+  box.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(lpFired){ lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
+    if(t.closest('.mtile-editor')) return;
+    if(plannerMoveId){
+      if(t.closest('button,select,input,textarea,a')){ plannerMoveId = ''; return; }
+      var bx = t.closest('.planner-box');
+      if(bx){ e.preventDefault(); e.stopPropagation(); plannerDoMove(bx.getAttribute('data-cycle')); }
+      return;
+    }
+    if(t.closest('button,select,input,textarea,a')) return;
+    var card = t.closest('.planner-card');
+    if(card) openEditor(card.getAttribute('data-mid'));
+  }, true);
 }
+
 /* ================= FIX1225F: 메뉴 구성 (8주 자동 생성) ================= */
 function plannerFmtDate(ts){ var d = new Date(ts); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
 function plannerAnchorMonday(){
@@ -5415,7 +5447,7 @@ function plannerAddSet(kind){
   settings.plannerSetSeq[kind] = idx + 1;
   var label = (kind === 'banchan' ? '반찬 세트 ' : '도시락 세트 ') + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.charAt(idx % 26);
   if(!Array.isArray(settings.plannerSets)) settings.plannerSets = [];
-  settings.plannerSets.push({ id: 'ps' + Date.now().toString(36) + idx, kind: kind, label: label, createdAt: Date.now() });
+  settings.plannerSets.push({ id: 'ps' + Date.now().toString(36) + idx, kind: kind, label: label, createdAt: Date.now(), excludeIds: [] });
   saveSettings();
   renderAdmin(); showAdminTab('psets');
 }
@@ -5451,15 +5483,79 @@ function plannerSetsHTML(){
   if(!sets.length) html += '<div class="empty-note" style="margin-top:14px">아직 만든 세트가 없습니다. 위 버튼으로 추가하세요.</div>';
   sets.forEach(function(st){
     var comps = plannerSetComponents(st, selWeek);
-    html += '<div class="pset-card" data-setid="' + st.id + '">';
+    html += '<div class="pset-card" data-setid="' + st.id + '" data-kind="' + st.kind + '">';
     html += '<div class="pset-head"><span class="pset-label">' + esc(st.label) + '</span><span class="pset-kind">' + (st.kind === 'banchan' ? '반찬 세트' : '도시락 세트') + '</span><button type="button" class="pset-del" onclick="plannerDelSet(\'' + st.id + '\')">삭제</button></div>';
-    html += '<div class="pset-sub">' + selWeek + '주차 구성품 ' + comps.length + '개 (그 주 메뉴에서 자동)</div>';
-    html += plannerCatGroupsHTML(comps);
+    var exN = (st.kind === 'dosirak' && Array.isArray(st.excludeIds)) ? comps.filter(function(m){ return st.excludeIds.indexOf(m.id) >= 0; }).length : 0;
+    html += '<div class="pset-sub">' + selWeek + '주차 구성품 ' + (comps.length - exN) + '개 (그 주 메뉴에서 자동)' + (exN ? ' · 숨김 ' + exN + '개' : '') + '</div>';
+    html += plannerSetCompHTML(st, comps);
     html += '</div>';
   });
   return html;
 }
 
+/* ================= FIX1225G: 도시락 세트 구성품 숨김 ================= */
+function plannerSetCompHTML(st, comps){
+  if(st.kind !== 'dosirak') return plannerCatGroupsHTML(comps);
+  var ex = Array.isArray(st.excludeIds) ? st.excludeIds : [];
+  var html = '';
+  ['일품', '반찬', '국'].forEach(function(cat){
+    var list = comps.filter(function(m){ return plannerCatOf(m) === cat; });
+    html += '<div class="plan-cat"><div class="plan-cat-name">' + esc(cat) + ' ' + list.length + '</div>';
+    if(list.length){
+      html += '<div class="planner-grid">' + list.map(function(m){
+        var hid = ex.indexOf(m.id) >= 0;
+        return '<div class="hs-mtile planner-card pset-comp' + (hid ? ' pset-hidden' : '') + '" data-mid="' + m.id + '" data-setid="' + st.id + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar">' + esc(itemName(m)) + (hid ? ' (숨김)' : '') + '</div></div>';
+      }).join('') + '</div>';
+    }
+    html += '</div>';
+  });
+  html += '<div class="pset-hint">구성품을 길게 누르면 숨기고, 다시 길게 누르면 되돌립니다.</div>';
+  return html;
+}
+function plannerToggleCompHide(setId, mid){
+  var st = plannerSetsList().find(function(s){ return s.id === setId; });
+  if(!st || st.kind !== 'dosirak') return;
+  if(!Array.isArray(st.excludeIds)) st.excludeIds = [];
+  var i = st.excludeIds.indexOf(mid);
+  if(i >= 0) st.excludeIds.splice(i, 1); else st.excludeIds.push(mid);
+  saveSettings();
+  var el = document.getElementById('adminPsets');
+  if(el) el.innerHTML = plannerSetsHTML();
+}
+function plannerBindPsets(){
+  var panel = document.getElementById('adminPsets');
+  if(!panel || panel.__plannerPsetsBound) return;
+  panel.__plannerPsetsBound = true;
+  var lpTimer = null, lpFired = false, lpSx = 0, lpSy = 0;
+  function lpClear(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } }
+  panel.addEventListener('pointerdown', function(e){
+    if(e.button !== undefined && e.button !== 0) return;
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var tl = t.closest('.pset-card[data-kind="dosirak"] .pset-comp');
+    if(!tl) return;
+    lpSx = e.clientX; lpSy = e.clientY;
+    lpClear();
+    var sid = tl.getAttribute('data-setid'), mid = tl.getAttribute('data-mid');
+    lpTimer = setTimeout(function(){
+      lpTimer = null; lpFired = true;
+      if(navigator.vibrate){ try{ navigator.vibrate(50); }catch(_e){} }
+      plannerToggleCompHide(sid, mid);
+    }, 500);
+  });
+  panel.addEventListener('pointermove', function(e){
+    if(lpTimer && (Math.abs(e.clientX - lpSx) > 10 || Math.abs(e.clientY - lpSy) > 10)) lpClear();
+  });
+  panel.addEventListener('pointerup', lpClear);
+  panel.addEventListener('pointercancel', lpClear);
+  panel.addEventListener('contextmenu', function(e){
+    var t = e.target;
+    if(t && t.closest && t.closest('.pset-comp')) e.preventDefault();
+  });
+  panel.addEventListener('click', function(e){
+    if(lpFired){ lpFired = false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+}
 function plannerFlavorOpts(d){
   var vals = ['', '매운맛', '간장·순한', '된장', '담백'];
   return vals.map(function(v){
