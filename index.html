@@ -1185,7 +1185,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1225-0909</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1225-0940</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -10608,7 +10608,10 @@ var storyViewMap = {};
    svCount 표시를 더한다 */
 var HS_STORY_VIEWS_PUBLIC = false;
 /* 항목 38: 소셜 계정 주소는 이 한 곳에서만 바꾼다 */
-var HS_SOCIAL_LINKS = { instagram: 'https://www.instagram.com/hanspoonkitchen', threads: 'https://www.threads.net/@hanspoonkitchen' };
+/* FIX1225D (2026-12-25): 스레드 주소 도메인을 threads.net → threads.com 으로 교체.
+   threads.net 은 폐기된 도메인이라 리다이렉트를 거치며 스레드 앱이 보는 사람의
+   본인 프로필로 보내 버리는 문제가 실폰에서 확인됨 (계정 정본 주소는 threads.com) */
+var HS_SOCIAL_LINKS = { instagram: 'https://www.instagram.com/hanspoonkitchen', threads: 'https://www.threads.com/@hanspoonkitchen' };
 (function(){
   var box = document.getElementById('sfSocial');
   if(!box) return;
