@@ -483,6 +483,37 @@
 .planner-src{opacity:.35}
 .planner-over{outline:2.5px solid #E8590C;outline-offset:-2.5px;background:#FFF4E8}
 .planner-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.92;box-shadow:0 10px 24px rgba(0,0,0,.3);margin:0}
+.planner-card{touch-action:auto;position:relative}
+.planner-movebtn{position:absolute;top:6px;right:6px;z-index:3;padding:5px 11px;border-radius:999px;border:1.5px solid #E8590C;background:#fff;color:#E8590C;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.planner-moving{outline:3px solid #E8590C;outline-offset:-3px}
+.planner-movebar{position:sticky;top:8px;z-index:50;margin-top:12px;background:#333;color:#fff;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.planner-movecancel{margin-left:auto;flex:none;padding:7px 14px;border-radius:999px;border:none;background:#E8590C;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+.planner-box.planner-droppable{outline:2px dashed #E8590C;outline-offset:-2px}
+#adminPlan .hs-mtile,#adminPsets .hs-mtile{background:var(--surface);border:1.5px solid #E7E0D2;border-radius:12px;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+#adminPlan .mtile-photo,#adminPsets .mtile-photo{width:100%;aspect-ratio:4/3;background-size:cover;background-position:center;background-color:#efe7da;border-radius:10px 10px 0 0;flex:none}
+#adminPlan .mtile-nophoto,#adminPsets .mtile-nophoto{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--red);border-bottom:1.5px dashed var(--red);background:#fff;text-align:center;line-height:1.25;padding:2px;box-sizing:border-box}
+#adminPlan .mtile-namebar,#adminPsets .mtile-namebar{margin-top:auto;font-size:12px;font-weight:700;line-height:1.3;color:#fff;text-align:center;padding:7px 3px;border-radius:0 0 10px 10px;word-break:keep-all;background:#8A8378}
+.planner-basebar{margin-top:12px;background:#FFF4E8;border:1.5px solid #E8590C;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.7}
+.planner-basebar select{padding:6px 8px;border-radius:8px;border:1.5px solid #D8D2C4;font-size:14px;font-weight:700}
+.planner-basebar button{padding:7px 14px;border-radius:8px;border:none;background:#E8590C;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer}
+.plan-week{border:1.5px solid #E7E0D2;border-radius:12px;padding:12px;margin-top:14px;background:#FBF8F2}
+.plan-week-head{font-weight:800;font-size:17px}
+.plan-now{background:#E8590C;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;vertical-align:2px;margin-left:6px}
+.plan-week-dates{color:#8A8175;font-size:13px;font-weight:600;margin-left:6px}
+.plan-week-letters{margin-top:2px;font-size:13.5px;color:#8A4B12;font-weight:700}
+.plan-cat{margin-top:10px}
+.plan-cat-name{font-weight:800;font-size:14px;margin-bottom:6px;color:#5A5348}
+.pset-addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pset-addrow button{flex:1;min-width:140px;padding:12px 0;border-radius:10px;border:1.5px dashed #E8590C;background:#FFF4E8;color:#8A4B12;font-weight:800;font-size:14.5px;cursor:pointer}
+.pset-weekrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.pset-weekbtn{padding:8px 12px;border-radius:999px;border:1.5px solid #D8D2C4;background:#fff;font-weight:700;font-size:13.5px;cursor:pointer;color:#5A5348}
+.pset-weekbtn.on{background:#E8590C;border-color:#E8590C;color:#fff}
+.pset-card{border:1.5px solid #E7E0D2;border-radius:12px;padding:12px;margin-top:14px;background:#FBF8F2}
+.pset-head{display:flex;align-items:center;gap:8px}
+.pset-label{font-weight:800;font-size:16.5px}
+.pset-kind{font-size:12.5px;color:#8A8175;font-weight:700}
+.pset-del{margin-left:auto;flex:none;padding:6px 12px;border-radius:8px;border:1.5px solid #E03131;background:#fff;color:#E03131;font-weight:800;font-size:13px;cursor:pointer}
+.pset-sub{margin-top:2px;font-size:13px;color:#8A4B12;font-weight:700}
 .planner-empty{font-size:12.5px;color:#9A917F;padding:2px 0 4px}
 .planner-box-head{display:flex;align-items:center;justify-content:space-between}
 .planner-addbtn{flex:none;padding:6px 12px;border-radius:8px;border:1.5px solid #E8590C;background:#fff;color:#E8590C;font-weight:700;font-size:13px;cursor:pointer}
@@ -1074,6 +1105,8 @@
       <button type="button" id="atabShop" data-tabkey="shop" onclick="showAdminTab('shop')" data-i18n="tabShop">장보기 리스트</button>
       <button type="button" id="atabMenu" data-tabkey="menu" onclick="showAdminTab('menu')" data-i18n="tabMenu">메뉴 관리</button>
       <button type="button" id="atabRecipes" data-tabkey="recipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">밀키트 조리법 관리</button>
+      <button type="button" id="atabPlan" data-tabkey="plan" onclick="showAdminTab('plan')">메뉴 구성</button>
+      <button type="button" id="atabPsets" data-tabkey="psets" onclick="showAdminTab('psets')">세트 메뉴 구성</button>
       <button type="button" id="atabOrder" data-tabkey="order" onclick="showAdminTab('order')" data-i18n="tabOrder">손님 화면 순서</button>
       <button type="button" id="atabCust" data-tabkey="cust" onclick="showAdminTab('cust')" data-i18n="tabCust">고객별 주문</button>
       <button type="button" id="atabCarts" data-tabkey="carts" onclick="showAdminTab('carts')" data-i18n="tabCarts">장바구니 현황</button>
@@ -1107,6 +1140,8 @@
     <div id="adminShop" class="hidden"></div>
     <div id="adminMenu" class="hidden"></div>
     <div id="adminRecipes" class="hidden"></div>
+    <div id="adminPlan" class="hidden"></div>
+    <div id="adminPsets" class="hidden"></div>
     <div id="adminOrder" class="hidden"></div>
     <div id="adminCust" class="hidden"></div>
     <div id="adminCarts" class="hidden"></div>
@@ -1203,7 +1238,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225E</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225F</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3390,7 +3425,7 @@ function showView(v){
   if(v === 'cart') renderCart();
   if(v === 'checkout'){ renderSummary(); if(typeof custOnCheckout === 'function') custOnCheckout(); }
   if(v === 'myorders' && typeof renderMyOrders === 'function') renderMyOrders();
-  if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); if(typeof showAdminTab === 'function'){ var __t2 = null; try{ __t2 = localStorage.getItem('hs_admin_tab'); }catch(e){} showAdminTab(['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].indexOf(__t2) >= 0 ? __t2 : adminTab); } }
+  if(v === 'admin'){ renderAdmin(); if(window.__hsCloudRefreshOrders) window.__hsCloudRefreshOrders(); if(typeof showAdminTab === 'function'){ var __t2 = null; try{ __t2 = localStorage.getItem('hs_admin_tab'); }catch(e){} showAdminTab(['orders','gorders','agg','shop','menu','recipes','plan','psets','order','cust','carts','sms','hero','story','group','window'].indexOf(__t2) >= 0 ? __t2 : adminTab); } }
   window.scrollTo({top:0});
   saveViewState();
   try{
@@ -4105,7 +4140,7 @@ function newOrder(){
 }
 
 /* ================= 관리자 ================= */
-var HS_TAB_KEYS = ['orders', 'gorders', 'agg', 'shop', 'menu', 'recipes', 'order', 'cust', 'carts', 'sms', 'hero', 'group', 'window'];
+var HS_TAB_KEYS = ['orders', 'gorders', 'agg', 'shop', 'menu', 'recipes', 'plan', 'psets', 'order', 'cust', 'carts', 'sms', 'hero', 'group', 'window'];
 function hsTabKeyOf(btn){ return btn.getAttribute('data-tabkey'); }
 function applyTabOrder(){
   var grid = document.getElementById('adminTabGrid'); if(!grid) return;
@@ -4207,7 +4242,7 @@ function showAdminTab(tab){
   try{ localStorage.setItem('hs_admin_tab', tab); }catch(e){}
   saveViewState();
   if(typeof hsDbgRender === 'function') hsDbgRender();
-  ['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].forEach(function(k){
+  ['orders','gorders','agg','shop','menu','recipes','plan','psets','order','cust','carts','sms','hero','story','group','window'].forEach(function(k){
     var _pEl = document.getElementById('admin' + k.charAt(0).toUpperCase() + k.slice(1));
     if(_pEl) _pEl.classList.toggle('hidden', k !== tab);
     var _tEl = document.getElementById('atab' + k.charAt(0).toUpperCase() + k.slice(1));
@@ -4642,7 +4677,9 @@ function renderAdmin(){
   document.getElementById('adminAgg').innerHTML = aggViewHTML(aggPo, agg, gAgg);
   document.getElementById('adminShop').innerHTML = renderShopHTML();
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
-  plannerBindDrag();
+  plannerBindTap();
+  var _hsPlanEl = document.getElementById('adminPlan'); if(_hsPlanEl) _hsPlanEl.innerHTML = plannerWeeksHTML();
+  var _hsPsetsEl = document.getElementById('adminPsets'); if(_hsPsetsEl) _hsPsetsEl.innerHTML = plannerSetsHTML();
   document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
   document.getElementById('adminOrder').innerHTML = renderAdminOrder();
   document.getElementById('adminCust').innerHTML = renderAdminCustomers();
@@ -5200,6 +5237,7 @@ function plannerCatOf(m){
 }
 function plannerCycleOf(m){ return PLANNER_CYCLES.indexOf(m.cycle) >= 0 ? m.cycle : '미배정'; }
 function plannerSetCat(c){
+  plannerMoveId = '';
   plannerCat = c;
   var box = document.getElementById('menuListBox');
   if(box) box.innerHTML = plannerMenuHTML();
@@ -5213,10 +5251,33 @@ function plannerAddMenu(cycle){
   plannerPendingCat = '';
   plannerPendingCycle = '';
 }
+/* FIX1225F: 탭-투-무브 — 카드의 [이동] 버튼으로 이동 모드를 켜고,
+   옮길 순환 박스를 누르면 cycle이 저장된다. 카드 본문 탭은 편집기를 연다. */
+var plannerMoveId = '';
+function plannerRefreshList(){
+  var box = document.getElementById('menuListBox');
+  if(box) box.innerHTML = plannerMenuHTML();
+}
+function plannerToggleMove(mid){
+  plannerMoveId = (plannerMoveId === mid) ? '' : mid;
+  plannerRefreshList();
+}
+function plannerCancelMove(){
+  plannerMoveId = '';
+  plannerRefreshList();
+}
+function plannerDoMove(cycle){
+  var mid = plannerMoveId;
+  if(!mid) return;
+  plannerMoveId = '';
+  var m = menuById(mid);
+  if(m && plannerCycleOf(m) !== cycle){ m.cycle = cycle; saveJSON(LS_MENU, menu); }
+  renderAdmin(); showAdminTab('menu');
+}
 function plannerMenuHTML(){
   var q = menuQuery.trim();
   var all = adminSortedMenus();
-  var html = '<div class="planner-banner">시험 중인 새 메뉴 관리 화면입니다. 분류 버튼을 누르고, 메뉴를 길게 눌러 끌면 순환 박스를 옮길 수 있습니다. 문제가 있으면 평소 주소(hanspoonkitchen.com)를 그대로 쓰세요.</div>';
+  var html = '<div class="planner-banner">시험 중인 새 메뉴 관리 화면입니다. 분류 버튼을 누르고, 카드의 [이동] 버튼을 누른 뒤 옮길 박스를 누르면 순환이 바뀝니다. 카드를 누르면 편집기가 열립니다. 문제가 있으면 평소 주소(hanspoonkitchen.com)를 그대로 쓰세요.</div>';
   html += '<div class="planner-cats">';
   PLANNER_CATS.forEach(function(c){
     var n = all.filter(function(m){ return plannerCatOf(m) === c && menuMatchesQuery(m, q); }).length;
@@ -5224,105 +5285,181 @@ function plannerMenuHTML(){
   });
   html += '</div>';
   html += '<button type="button" class="planner-catadd" onclick="plannerAddMenu(null)">+ ' + esc(plannerCat) + ' 메뉴 추가</button>';
+  if(plannerMoveId){
+    var mm = menuById(plannerMoveId);
+    html += '<div class="planner-movebar"><span>\'' + esc(mm ? itemName(mm) : '') + '\' 이동 중 — 옮길 박스를 누르세요</span><button type="button" class="planner-movecancel" onclick="plannerCancelMove()">취소</button></div>';
+  }
   var inCat = all.filter(function(m){ return plannerCatOf(m) === plannerCat && menuMatchesQuery(m, q); });
   if(q) html += '<div class="page-sub" style="margin:12px 0 2px">' + esc(t('menuSearchCount').replace('{n}', inCat.length)) + '</div>';
   if(q && !inCat.length) html += '<div class="empty-note">' + esc(t('menuNoMatch')) + '</div>';
   PLANNER_CYCLES.forEach(function(cy){
     var list = inCat.filter(function(m){ return plannerCycleOf(m) === cy; });
-    html += '<div class="planner-box" data-cycle="' + cy + '">';
+    html += '<div class="planner-box' + (plannerMoveId ? ' planner-droppable' : '') + '" data-cycle="' + cy + '">';
     html += '<div class="planner-box-head"><span>' + esc(PLANNER_CYCLE_LABELS[cy]) + ' <span class="planner-box-count">' + list.length + '</span></span><button type="button" class="planner-addbtn" data-addcycle="' + cy + '" onclick="plannerAddMenu(\'' + cy + '\')">+ 추가</button></div>';
-    if(!list.length) html += '<div class="planner-empty">비어 있음 — 메뉴를 끌어서 여기에 놓으세요</div>';
+    if(!list.length) html += '<div class="planner-empty">비어 있음' + (plannerMoveId ? ' — 여기를 누르면 이동합니다' : '') + '</div>';
     html += '<div class="planner-grid">';
     list.forEach(function(m){
       var nbCls = (m.visible && m.group) ? 'nb-both' : (m.visible ? 'nb-sale' : (m.group ? 'nb-group' : 'nb-none'));
-      html += '<div class="hs-mtile planner-card" data-mid="' + m.id + '" data-cycle="' + cy + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar ' + nbCls + '">' + esc(itemName(m)) + '</div></div>';
+      var moving = plannerMoveId === m.id;
+      html += '<div class="hs-mtile planner-card' + (moving ? ' planner-moving' : '') + '" data-mid="' + m.id + '" data-cycle="' + cy + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar ' + nbCls + '">' + esc(itemName(m)) + '</div><button type="button" class="planner-movebtn" data-move="' + m.id + '">' + (moving ? '취소' : '이동') + '</button></div>';
       if(editingId === m.id && editDraft) html += '<div class="mtile-editor">' + editorHTML() + '</div>';
     });
     html += '</div></div>';
   });
   return html;
 }
-function plannerBindDrag(){
+function plannerBindTap(){
   var box = document.getElementById('menuListBox');
-  if(!box || box.__plannerBound) return;
-  box.__plannerBound = true;
-  box.addEventListener('pointerdown', plannerPointerDown);
+  if(!box || box.__plannerTapBound) return;
+  box.__plannerTapBound = true;
   box.addEventListener('click', function(e){
-    if(plannerSwallowClick && Date.now() - plannerSwallowAt < 500){ plannerSwallowClick = false; e.preventDefault(); e.stopPropagation(); }
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var mvBtn = t.closest('[data-move]');
+    if(mvBtn){ e.preventDefault(); e.stopPropagation(); plannerToggleMove(mvBtn.getAttribute('data-move')); return; }
+    if(!plannerMoveId) return;
+    if(t.closest('.mtile-editor')) return;
+    if(t.closest('button,select,input,textarea,a')){ plannerMoveId = ''; return; }
+    var bx = t.closest('.planner-box');
+    if(bx){ e.preventDefault(); e.stopPropagation(); plannerDoMove(bx.getAttribute('data-cycle')); }
   }, true);
+  box.addEventListener('click', function(e){
+    if(plannerMoveId) return;
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('.mtile-editor') || t.closest('button,select,input,textarea,a')) return;
+    var card = t.closest('.planner-card');
+    if(card) openEditor(card.getAttribute('data-mid'));
+  });
 }
-function plannerPointerDown(e){
-  plannerSwallowClick = false;
-  if(e.button !== undefined && e.button !== 0) return;
-  var card = e.target;
-  while(card && !(card.classList && card.classList.contains('planner-card'))) card = card.parentNode;
-  if(!card) return;
-  var mid = card.getAttribute('data-mid');
-  var sx = e.clientX, sy = e.clientY;
-  var active = false, dead = false, ghost = null, overBox = null;
-  var timer = setTimeout(function(){
-    if(dead) return;
-    active = true;
-    var r = card.getBoundingClientRect();
-    ghost = card.cloneNode(true);
-    ghost.classList.add('planner-ghost');
-    ghost.style.width = r.width + 'px';
-    ghost.style.left = r.left + 'px';
-    ghost.style.top = r.top + 'px';
-    document.body.appendChild(ghost);
-    card.classList.add('planner-src');
-    if(navigator.vibrate){ try{ navigator.vibrate(15); }catch(_e){} }
-  }, 220);
-  function cleanup(){
-    document.removeEventListener('pointermove', onMove);
-    document.removeEventListener('pointerup', onUp);
-    document.removeEventListener('pointercancel', onCancel);
-  }
-  function teardown(){
-    if(ghost){ ghost.remove(); ghost = null; }
-    card.classList.remove('planner-src');
-    if(overBox){ overBox.classList.remove('planner-over'); overBox = null; }
-  }
-  function onMove(ev){
-    if(dead) return;
-    var dx = ev.clientX - sx, dy = ev.clientY - sy;
-    if(!active){
-      if(Math.abs(dx) > 10 || Math.abs(dy) > 10){ dead = true; clearTimeout(timer); cleanup(); }
-      return;
-    }
-    if(ghost) ghost.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-    var el = document.elementFromPoint(ev.clientX, ev.clientY);
-    var b = el;
-    while(b && !(b.classList && b.classList.contains('planner-box'))) b = b.parentNode;
-    if(overBox && overBox !== b) overBox.classList.remove('planner-over');
-    overBox = b;
-    if(overBox) overBox.classList.add('planner-over');
-    if(ev.clientY < 80) window.scrollBy(0, -14);
-    else if(ev.clientY > window.innerHeight - 80) window.scrollBy(0, 14);
-  }
-  function onUp(ev){
-    clearTimeout(timer);
-    cleanup();
-    if(dead || !active){ if(!dead) openEditor(mid); return; }
-    plannerSwallowClick = true;
-    plannerSwallowAt = Date.now();
-    var target = overBox ? overBox.getAttribute('data-cycle') : null;
-    teardown();
-    if(target){
-      var m = menuById(mid);
-      if(m && plannerCycleOf(m) !== target){ m.cycle = target; saveJSON(LS_MENU, menu); }
-    }
-    renderAdmin(); showAdminTab('menu');
-  }
-  function onCancel(){
-    clearTimeout(timer);
-    cleanup();
-    teardown();
-  }
-  document.addEventListener('pointermove', onMove);
-  document.addEventListener('pointerup', onUp);
-  document.addEventListener('pointercancel', onCancel);
+/* ================= FIX1225F: 메뉴 구성 (8주 자동 생성) ================= */
+function plannerFmtDate(ts){ var d = new Date(ts); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+function plannerAnchorMonday(){
+  var now = new Date();
+  var day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  var m = hsMondayStart(now);
+  if(m < day0) m += 7 * 864e5;
+  return m;
 }
+function plannerBase(){
+  var b = (typeof settings !== 'undefined' && settings) ? settings.plannerWeekBase : null;
+  if(b && b.week >= 1 && b.week <= 8 && b.monday) return { week: b.week, monday: b.monday };
+  return { week: 1, monday: plannerAnchorMonday() };
+}
+function plannerWeekNumberFor(mondayTs){
+  var b = plannerBase();
+  var diff = Math.round((mondayTs - b.monday) / (7 * 864e5));
+  return (((b.week - 1 + diff) % 8) + 8) % 8 + 1;
+}
+function plannerWeekLetters(wn){
+  return { w2: (wn % 2 === 1) ? '2A' : '2B', w4: '4' + 'ABCD'.charAt((wn - 1) % 4), w8: '8' + 'ABCDEFGH'.charAt((wn - 1) % 8) };
+}
+function plannerWeekMenus(wn){
+  var L = plannerWeekLetters(wn);
+  var s = {}; s['고정'] = 1; s[L.w2] = 1; s[L.w4] = 1; s[L.w8] = 1;
+  return adminSortedMenus().filter(function(m){ return s[plannerCycleOf(m)] && plannerCatOf(m) !== '세트'; });
+}
+function plannerTileHTML(m){
+  return '<div class="hs-mtile planner-card plan-card" data-mid="' + m.id + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar">' + esc(itemName(m)) + '</div></div>';
+}
+function plannerCatGroupsHTML(ms){
+  var html = '';
+  ['일품', '반찬', '국'].forEach(function(cat){
+    var list = ms.filter(function(m){ return plannerCatOf(m) === cat; });
+    html += '<div class="plan-cat"><div class="plan-cat-name">' + esc(cat) + ' ' + list.length + '</div>';
+    if(list.length) html += '<div class="planner-grid">' + list.map(plannerTileHTML).join('') + '</div>';
+    html += '</div>';
+  });
+  return html;
+}
+function plannerSaveBase(){
+  var sel = document.getElementById('plannerBaseSel');
+  if(!sel || typeof settings === 'undefined' || !settings) return;
+  settings.plannerWeekBase = { week: parseInt(sel.value, 10) || 1, monday: plannerAnchorMonday() };
+  saveSettings();
+  renderAdmin(); showAdminTab('plan');
+}
+function plannerWeeksHTML(){
+  var anchor = plannerAnchorMonday();
+  var anchorNum = plannerWeekNumberFor(anchor);
+  var stored = (typeof settings !== 'undefined' && settings) ? settings.plannerWeekBase : null;
+  var html = '<p class="page-sub" style="margin-top:14px">메뉴 관리에서 정한 순환 태그로 8주치 메뉴를 자동으로 구성합니다. (시험 기능)</p>';
+  html += '<div class="planner-basebar">다가오는 주문 주(' + plannerFmtDate(anchor) + ' 시작)를 <select id="plannerBaseSel">';
+  for(var oi = 1; oi <= 8; oi++) html += '<option value="' + oi + '"' + (oi === anchorNum ? ' selected' : '') + '>' + oi + '주차</option>';
+  html += '</select> 로 <button type="button" onclick="plannerSaveBase()">기준 저장</button>';
+  html += '<div>' + (stored ? '저장된 기준: ' + plannerFmtDate(stored.monday) + ' 주가 ' + stored.week + '주차입니다.' : '기준이 없어 다가오는 주문 주를 1주차로 봅니다.') + '</div></div>';
+  for(var k = 0; k < 8; k++){
+    var mon = anchor + k * 7 * 864e5;
+    var wn = plannerWeekNumberFor(mon);
+    var L = plannerWeekLetters(wn);
+    var ms = plannerWeekMenus(wn);
+    html += '<div class="plan-week" data-week="' + wn + '">';
+    html += '<div class="plan-week-head">' + wn + '주차' + (k === 0 ? '<span class="plan-now">다가오는 주문 주</span>' : '') + '<span class="plan-week-dates">' + plannerFmtDate(mon) + ' ~ ' + plannerFmtDate(mon + 6 * 864e5) + '</span></div>';
+    html += '<div class="plan-week-letters">고정 + 2주 ' + L.w2.charAt(1) + ' + 4주 ' + L.w4.charAt(1) + ' + 8주 ' + L.w8.charAt(1) + ' · 총 ' + ms.length + '개</div>';
+    html += plannerCatGroupsHTML(ms);
+    html += '</div>';
+  }
+  return html;
+}
+/* ================= FIX1225F: 세트 메뉴 구성 ================= */
+var plannerSetsWeekSel = 0;
+function plannerSetsList(){
+  var s = (typeof settings !== 'undefined' && settings) ? settings.plannerSets : null;
+  return Array.isArray(s) ? s : [];
+}
+function plannerAddSet(kind){
+  if(typeof settings === 'undefined' || !settings) return;
+  if(!settings.plannerSetSeq || typeof settings.plannerSetSeq !== 'object') settings.plannerSetSeq = { banchan: 0, dosirak: 0 };
+  var idx = parseInt(settings.plannerSetSeq[kind], 10);
+  if(isNaN(idx) || idx < 0) idx = 0;
+  settings.plannerSetSeq[kind] = idx + 1;
+  var label = (kind === 'banchan' ? '반찬 세트 ' : '도시락 세트 ') + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.charAt(idx % 26);
+  if(!Array.isArray(settings.plannerSets)) settings.plannerSets = [];
+  settings.plannerSets.push({ id: 'ps' + Date.now().toString(36) + idx, kind: kind, label: label, createdAt: Date.now() });
+  saveSettings();
+  renderAdmin(); showAdminTab('psets');
+}
+function plannerDelSet(id){
+  hsConfirmAsk('이 세트를 삭제할까요?', function(){
+    settings.plannerSets = plannerSetsList().filter(function(s){ return s.id !== id; });
+    saveSettings();
+    renderAdmin(); showAdminTab('psets');
+  });
+}
+function plannerSetComponents(st, wn){
+  var ms = plannerWeekMenus(wn);
+  if(st.kind === 'banchan') return ms.filter(function(m){ return plannerCatOf(m) === '반찬'; });
+  return ms.filter(function(m){ var c = plannerCatOf(m); return c === '일품' || c === '국' || c === '반찬'; });
+}
+function plannerSetsSetWeek(n){
+  plannerSetsWeekSel = n;
+  var el = document.getElementById('adminPsets');
+  if(el) el.innerHTML = plannerSetsHTML();
+}
+function plannerSetsHTML(){
+  var anchorNum = plannerWeekNumberFor(plannerAnchorMonday());
+  var selWeek = plannerSetsWeekSel || anchorNum;
+  var sets = plannerSetsList();
+  var html = '<p class="page-sub" style="margin-top:14px">세트 상품을 추가하면, 그 주에 나가는 메뉴가 구성품으로 자동 채워집니다. (시험 기능 — 아직 주문에는 나가지 않습니다)</p>';
+  html += '<div class="pset-addrow"><button type="button" onclick="plannerAddSet(\'banchan\')">+ 반찬 세트 추가</button><button type="button" onclick="plannerAddSet(\'dosirak\')">+ 도시락 세트 추가</button></div>';
+  html += '<div class="pset-weekrow"><span style="font-weight:700;font-size:13.5px">구성품 볼 주:</span>';
+  for(var k = 0; k < 8; k++){
+    var wn = ((anchorNum - 1 + k) % 8) + 1;
+    html += '<button type="button" class="pset-weekbtn' + (wn === selWeek ? ' on' : '') + '" onclick="plannerSetsSetWeek(' + wn + ')">' + wn + '주차' + (k === 0 ? ' (이번 주)' : '') + '</button>';
+  }
+  html += '</div>';
+  if(!sets.length) html += '<div class="empty-note" style="margin-top:14px">아직 만든 세트가 없습니다. 위 버튼으로 추가하세요.</div>';
+  sets.forEach(function(st){
+    var comps = plannerSetComponents(st, selWeek);
+    html += '<div class="pset-card" data-setid="' + st.id + '">';
+    html += '<div class="pset-head"><span class="pset-label">' + esc(st.label) + '</span><span class="pset-kind">' + (st.kind === 'banchan' ? '반찬 세트' : '도시락 세트') + '</span><button type="button" class="pset-del" onclick="plannerDelSet(\'' + st.id + '\')">삭제</button></div>';
+    html += '<div class="pset-sub">' + selWeek + '주차 구성품 ' + comps.length + '개 (그 주 메뉴에서 자동)</div>';
+    html += plannerCatGroupsHTML(comps);
+    html += '</div>';
+  });
+  return html;
+}
+
 function plannerFlavorOpts(d){
   var vals = ['', '매운맛', '간장·순한', '된장', '담백'];
   return vals.map(function(v){
@@ -7690,7 +7827,7 @@ function finishDrag(st, save){
    - 헤더 로고 = 홈: 저장 상태를 지우고 표지로 간다. */
 var LS_VIEW = 'hanspoon_view_v1';
 var adminTab = 'orders';
-try{ var __hsSavedTab = localStorage.getItem('hs_admin_tab'); if(['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].indexOf(__hsSavedTab) >= 0) adminTab = __hsSavedTab; }catch(e){}
+try{ var __hsSavedTab = localStorage.getItem('hs_admin_tab'); if(['orders','gorders','agg','shop','menu','recipes','plan','psets','order','cust','carts','sms','hero','story','group','window'].indexOf(__hsSavedTab) >= 0) adminTab = __hsSavedTab; }catch(e){}
 var __viewRestored = false;
 var __scrollSaveTimer = null;
 function saveViewState(){
@@ -7757,7 +7894,7 @@ function restoreViewState(){
   }
   if(st.v === 'admin'){
     var __prefTab = null; try{ __prefTab = localStorage.getItem('hs_admin_tab'); }catch(e){}
-    adminTab = ['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].indexOf(__prefTab) >= 0 ? __prefTab : (['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].indexOf(st.tab) >= 0 ? st.tab : 'orders');
+    adminTab = ['orders','gorders','agg','shop','menu','recipes','plan','psets','order','cust','carts','sms','hero','story','group','window'].indexOf(__prefTab) >= 0 ? __prefTab : (['orders','gorders','agg','shop','menu','recipes','plan','psets','order','cust','carts','sms','hero','story','group','window'].indexOf(st.tab) >= 0 ? st.tab : 'orders');
     if(typeof st.mq === 'string') menuQuery = st.mq;
     if(typeof st.raq === 'string') recipeAdminQuery = st.raq;
     if(st.reorder && adminTab === 'menu') reorderMode = true;
@@ -7800,7 +7937,7 @@ window.addEventListener('load', function(){ setTimeout(function(){
     if(location.hash === '#story' && typeof view !== 'undefined' && view !== 'story' && view !== 'admin' && !window.__hsRestoredView){ showView('story'); }
     if(typeof view !== 'undefined' && view === 'admin'){
       var __lt = null; try{ __lt = localStorage.getItem('hs_admin_tab'); }catch(e){}
-      if(['orders','gorders','agg','shop','menu','recipes','order','cust','carts','sms','hero','story','group','window'].indexOf(__lt) >= 0) showAdminTab(__lt);
+      if(['orders','gorders','agg','shop','menu','recipes','plan','psets','order','cust','carts','sms','hero','story','group','window'].indexOf(__lt) >= 0) showAdminTab(__lt);
     }
     if(typeof hsDbgRender === 'function') hsDbgRender();
   }catch(e){}
