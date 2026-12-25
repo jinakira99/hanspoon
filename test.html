@@ -1245,7 +1245,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225G</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225H</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4686,6 +4686,7 @@ function renderAdmin(){
   document.getElementById('adminMenu').innerHTML = renderAdminMenu();
   plannerBindMove();
   plannerBindPsets();
+  plannerBindPlan();
   var _hsPlanEl = document.getElementById('adminPlan'); if(_hsPlanEl) _hsPlanEl.innerHTML = plannerWeeksHTML();
   var _hsPsetsEl = document.getElementById('adminPsets'); if(_hsPsetsEl) _hsPsetsEl.innerHTML = plannerSetsHTML();
   document.getElementById('adminRecipes').innerHTML = renderAdminRecipes();
@@ -5415,7 +5416,7 @@ function plannerWeeksHTML(){
   var anchor = plannerAnchorMonday();
   var anchorNum = plannerWeekNumberFor(anchor);
   var stored = (typeof settings !== 'undefined' && settings) ? settings.plannerWeekBase : null;
-  var html = '<p class="page-sub" style="margin-top:14px">메뉴 관리에서 정한 순환 태그로 8주치 메뉴를 자동으로 구성합니다. (시험 기능)</p>';
+  var html = '<p class="page-sub" style="margin-top:14px">메뉴 관리에서 정한 순환 태그로 8주치 메뉴를 자동으로 구성합니다. 메뉴를 길게 누르면 그 주차에서만 숨기고, 다시 길게 누르면 되돌립니다. 숨긴 메뉴는 그 주 세트 구성품에서도 빠집니다. (시험 기능)</p>';
   html += '<div class="planner-basebar">다가오는 주문 주(' + plannerFmtDate(anchor) + ' 시작)를 <select id="plannerBaseSel">';
   for(var oi = 1; oi <= 8; oi++) html += '<option value="' + oi + '"' + (oi === anchorNum ? ' selected' : '') + '>' + oi + '주차</option>';
   html += '</select> 로 <button type="button" onclick="plannerSaveBase()">기준 저장</button>';
@@ -5427,8 +5428,9 @@ function plannerWeeksHTML(){
     var ms = plannerWeekMenus(wn);
     html += '<div class="plan-week" data-week="' + wn + '">';
     html += '<div class="plan-week-head">' + wn + '주차' + (k === 0 ? '<span class="plan-now">다가오는 주문 주</span>' : '') + '<span class="plan-week-dates">' + plannerFmtDate(mon) + ' ~ ' + plannerFmtDate(mon + 6 * 864e5) + '</span></div>';
-    html += '<div class="plan-week-letters">고정 + 2주 ' + L.w2.charAt(1) + ' + 4주 ' + L.w4.charAt(1) + ' + 8주 ' + L.w8.charAt(1) + ' · 총 ' + ms.length + '개</div>';
-    html += plannerCatGroupsHTML(ms);
+    var _phN = ms.filter(function(m){ return plannerPlanHidesFor(wn).indexOf(m.id) >= 0; }).length;
+    html += '<div class="plan-week-letters">고정 + 2주 ' + L.w2.charAt(1) + ' + 4주 ' + L.w4.charAt(1) + ' + 8주 ' + L.w8.charAt(1) + ' · 총 ' + (ms.length - _phN) + '개' + (_phN ? ' · 숨김 ' + _phN + '개' : '') + '</div>';
+    html += plannerPlanGroupsHTML(ms, wn);
     html += '</div>';
   }
   return html;
@@ -5460,6 +5462,8 @@ function plannerDelSet(id){
 }
 function plannerSetComponents(st, wn){
   var ms = plannerWeekMenus(wn);
+  var _ph = plannerPlanHidesFor(wn);
+  if(_ph.length) ms = ms.filter(function(m){ return _ph.indexOf(m.id) < 0; });
   if(st.kind === 'banchan') return ms.filter(function(m){ return plannerCatOf(m) === '반찬'; });
   return ms.filter(function(m){ var c = plannerCatOf(m); return c === '일품' || c === '국' || c === '반찬'; });
 }
@@ -5485,7 +5489,7 @@ function plannerSetsHTML(){
     var comps = plannerSetComponents(st, selWeek);
     html += '<div class="pset-card" data-setid="' + st.id + '" data-kind="' + st.kind + '">';
     html += '<div class="pset-head"><span class="pset-label">' + esc(st.label) + '</span><span class="pset-kind">' + (st.kind === 'banchan' ? '반찬 세트' : '도시락 세트') + '</span><button type="button" class="pset-del" onclick="plannerDelSet(\'' + st.id + '\')">삭제</button></div>';
-    var exN = (st.kind === 'dosirak' && Array.isArray(st.excludeIds)) ? comps.filter(function(m){ return st.excludeIds.indexOf(m.id) >= 0; }).length : 0;
+    var exN = Array.isArray(st.excludeIds) ? comps.filter(function(m){ return st.excludeIds.indexOf(m.id) >= 0; }).length : 0;
     html += '<div class="pset-sub">' + selWeek + '주차 구성품 ' + (comps.length - exN) + '개 (그 주 메뉴에서 자동)' + (exN ? ' · 숨김 ' + exN + '개' : '') + '</div>';
     html += plannerSetCompHTML(st, comps);
     html += '</div>';
@@ -5495,7 +5499,7 @@ function plannerSetsHTML(){
 
 /* ================= FIX1225G: 도시락 세트 구성품 숨김 ================= */
 function plannerSetCompHTML(st, comps){
-  if(st.kind !== 'dosirak') return plannerCatGroupsHTML(comps);
+  /* FIX1225H: 반찬 세트도 도시락과 같은 숨김 렌더링을 쓴다 */
   var ex = Array.isArray(st.excludeIds) ? st.excludeIds : [];
   var html = '';
   ['일품', '반찬', '국'].forEach(function(cat){
@@ -5514,7 +5518,7 @@ function plannerSetCompHTML(st, comps){
 }
 function plannerToggleCompHide(setId, mid){
   var st = plannerSetsList().find(function(s){ return s.id === setId; });
-  if(!st || st.kind !== 'dosirak') return;
+  if(!st) return;
   if(!Array.isArray(st.excludeIds)) st.excludeIds = [];
   var i = st.excludeIds.indexOf(mid);
   if(i >= 0) st.excludeIds.splice(i, 1); else st.excludeIds.push(mid);
@@ -5532,7 +5536,7 @@ function plannerBindPsets(){
     if(e.button !== undefined && e.button !== 0) return;
     var t = e.target;
     if(!t || !t.closest) return;
-    var tl = t.closest('.pset-card[data-kind="dosirak"] .pset-comp');
+    var tl = t.closest('.pset-card .pset-comp');
     if(!tl) return;
     lpSx = e.clientX; lpSy = e.clientY;
     lpClear();
@@ -5551,6 +5555,77 @@ function plannerBindPsets(){
   panel.addEventListener('contextmenu', function(e){
     var t = e.target;
     if(t && t.closest && t.closest('.pset-comp')) e.preventDefault();
+  });
+  panel.addEventListener('click', function(e){
+    if(lpFired){ lpFired = false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+}
+/* ================= FIX1225H: 메뉴 구성 주차별 숨김 ================= */
+function plannerPlanHides(){
+  var h = (typeof settings !== 'undefined' && settings) ? settings.plannerPlanHides : null;
+  return (h && typeof h === 'object') ? h : {};
+}
+function plannerPlanHidesFor(wn){
+  var a = plannerPlanHides()[String(wn)];
+  return Array.isArray(a) ? a : [];
+}
+function plannerTogglePlanHide(wn, mid){
+  if(typeof settings === 'undefined' || !settings) return;
+  if(!settings.plannerPlanHides || typeof settings.plannerPlanHides !== 'object') settings.plannerPlanHides = {};
+  var k = String(wn);
+  if(!Array.isArray(settings.plannerPlanHides[k])) settings.plannerPlanHides[k] = [];
+  var a = settings.plannerPlanHides[k];
+  var i = a.indexOf(mid);
+  if(i >= 0) a.splice(i, 1); else a.push(mid);
+  saveSettings();
+  var el = document.getElementById('adminPlan');
+  if(el) el.innerHTML = plannerWeeksHTML();
+  var el2 = document.getElementById('adminPsets');
+  if(el2) el2.innerHTML = plannerSetsHTML();
+}
+function plannerTilePlanHTML(m, wn){
+  var hid = plannerPlanHidesFor(wn).indexOf(m.id) >= 0;
+  return '<div class="hs-mtile planner-card plan-tile' + (hid ? ' pset-hidden' : '') + '" data-mid="' + m.id + '" data-week="' + wn + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar">' + esc(itemName(m)) + (hid ? ' (숨김)' : '') + '</div></div>';
+}
+function plannerPlanGroupsHTML(ms, wn){
+  var html = '';
+  ['일품', '반찬', '국'].forEach(function(cat){
+    var list = ms.filter(function(m){ return plannerCatOf(m) === cat; });
+    html += '<div class="plan-cat"><div class="plan-cat-name">' + esc(cat) + ' ' + list.length + '</div>';
+    if(list.length) html += '<div class="planner-grid">' + list.map(function(m){ return plannerTilePlanHTML(m, wn); }).join('') + '</div>';
+    html += '</div>';
+  });
+  return html;
+}
+function plannerBindPlan(){
+  var panel = document.getElementById('adminPlan');
+  if(!panel || panel.__plannerPlanBound) return;
+  panel.__plannerPlanBound = true;
+  var lpTimer = null, lpFired = false, lpSx = 0, lpSy = 0;
+  function lpClear(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } }
+  panel.addEventListener('pointerdown', function(e){
+    if(e.button !== undefined && e.button !== 0) return;
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var tl = t.closest('.plan-tile');
+    if(!tl) return;
+    lpSx = e.clientX; lpSy = e.clientY;
+    lpClear();
+    var wn = parseInt(tl.getAttribute('data-week'), 10), mid = tl.getAttribute('data-mid');
+    lpTimer = setTimeout(function(){
+      lpTimer = null; lpFired = true;
+      if(navigator.vibrate){ try{ navigator.vibrate(50); }catch(_e){} }
+      plannerTogglePlanHide(wn, mid);
+    }, 500);
+  });
+  panel.addEventListener('pointermove', function(e){
+    if(lpTimer && (Math.abs(e.clientX - lpSx) > 10 || Math.abs(e.clientY - lpSy) > 10)) lpClear();
+  });
+  panel.addEventListener('pointerup', lpClear);
+  panel.addEventListener('pointercancel', lpClear);
+  panel.addEventListener('contextmenu', function(e){
+    var t = e.target;
+    if(t && t.closest && t.closest('.plan-tile')) e.preventDefault();
   });
   panel.addEventListener('click', function(e){
     if(lpFired){ lpFired = false; e.preventDefault(); e.stopPropagation(); }
