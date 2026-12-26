@@ -1247,7 +1247,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225O</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225P</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -5248,18 +5248,11 @@ function plannerCatOf(m){
 }
 /* FIX1225N: 반찬은 고기·해물·채소 3종 — 합산 판정용 (구 '반찬' 값도 호환) */
 function plannerIsBanchan(c){ return c === '고기 반찬' || c === '해물 반찬' || c === '채소 반찬' || c === '반찬'; }
-/* FIX1225O: cycle은 쉼표로 여러 주차 버킷을 가질 수 있다 (예: '1주,3주').
-   소속 판정은 멤버십으로 한다. plannerCycleOf는 대표(첫) 버킷만 돌려준다. */
-function plannerCyclesOf(m){
-  var out = [];
-  String(m.cycle || '').split(',').forEach(function(v){
-    v = v.trim();
-    if(PLANNER_CYCLES.indexOf(v) >= 0 && v !== '미배정' && out.indexOf(v) < 0) out.push(v);
-  });
-  return out.length ? out : ['미배정'];
-}
-function plannerCycleOf(m){ return plannerCyclesOf(m)[0]; }
-function plannerInCycle(m, cy){ return plannerCyclesOf(m).indexOf(cy) >= 0; }
+/* FIX1225P: 메뉴 하나 = 자리 하나 (Lee 정정 2026-12-25) — cycle은 고정 또는
+   한 주차, 단일 버킷만 가진다. 소속 판정은 단순 일치로 한다. */
+function plannerCycleOf(m){ return PLANNER_CYCLES.indexOf(m.cycle) >= 0 ? m.cycle : '미배정'; }
+function plannerCyclesOf(m){ return [plannerCycleOf(m)]; }
+function plannerInCycle(m, cy){ return plannerCycleOf(m) === cy; }
 function plannerSetCat(c){
   plannerMoveId = '';
   plannerCat = c;
