@@ -521,6 +521,13 @@
 .planner-card .mtile-namebar{overflow-wrap:anywhere}
 #adminPlan .hs-mtile,#adminPsets .hs-mtile{min-width:0}
 .pset-hidden{opacity:.38}
+.pset-srcbox{border:1.5px solid #E7E0D2;border-radius:12px;padding:12px;margin-top:14px;background:#fff}
+.pset-srctitle{font-weight:800;font-size:15px;color:#5A5348}
+.pset-src{cursor:pointer}
+.pset-src.picked{outline:3px solid #E8590C;outline-offset:1px}
+.pset-card.droppable{border-color:#E8590C;box-shadow:0 0 0 2px #FBD9B8;cursor:pointer}
+.pset-pickbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:10px;background:#FFF4E8;border:1.5px solid #E8590C;font-weight:700;font-size:13.5px;color:#8A4B12}
+.pset-pickbar button{margin-left:auto;flex:none;padding:6px 12px;border-radius:8px;border:1.5px solid #E8590C;background:#fff;color:#E8590C;font-weight:800;font-size:13px;cursor:pointer}
 .pset-hint{margin-top:8px;font-size:12.5px;color:#9A917F;font-weight:600}
 .planner-empty{font-size:12.5px;color:#9A917F;padding:2px 0 4px}
 .planner-box-head{display:flex;align-items:center;justify-content:space-between}
@@ -1247,7 +1254,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225P</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225Q</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -5481,7 +5488,7 @@ function plannerAddSet(kind){
   settings.plannerSetSeq[kind] = idx + 1;
   var label = (kind === 'banchan' ? '반찬 세트 ' : '도시락 세트 ') + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.charAt(idx % 26);
   if(!Array.isArray(settings.plannerSets)) settings.plannerSets = [];
-  settings.plannerSets.push({ id: 'ps' + Date.now().toString(36) + idx, kind: kind, label: label, createdAt: Date.now(), excludeIds: [] });
+  settings.plannerSets.push({ id: 'ps' + Date.now().toString(36) + idx, kind: kind, label: label, createdAt: Date.now(), excludeIds: [], items: [] });
   saveSettings();
   renderAdmin(); showAdminTab('psets');
 }
@@ -5501,6 +5508,7 @@ function plannerSetComponents(st, wn){
 }
 function plannerSetsSetWeek(n){
   plannerSetsWeekSel = n;
+  plannerSetPickId = ''; /* FIX1225Q: 주차를 바꾸면 선택 해제 */
   var el = document.getElementById('adminPsets');
   if(el) el.innerHTML = plannerSetsHTML();
 }
@@ -5508,25 +5516,113 @@ function plannerSetsHTML(){
   var anchorNum = plannerWeekNumberFor(plannerAnchorMonday());
   var selWeek = plannerSetsWeekSel || anchorNum;
   var sets = plannerSetsList();
-  var html = '<p class="page-sub" style="margin-top:14px">세트 상품을 추가하면, 그 주에 나가는 메뉴가 구성품으로 자동 채워집니다. (시험 기능 — 아직 주문에는 나가지 않습니다)</p>';
+  /* FIX1225Q: 구 자동 채움 세트(items가 없는 세트)는 지금 주차의 자동 구성품에서
+     한 번만 옮겨 담아 복사 모델로 전환한다 — 기존 세트 내용은 그대로 보존된다. */
+  var _mig = false;
+  sets.forEach(function(st){
+    if(!Array.isArray(st.items)){
+      var ex = Array.isArray(st.excludeIds) ? st.excludeIds : [];
+      st.items = plannerSetComponents(st, anchorNum).filter(function(m){ return ex.indexOf(m.id) < 0; }).map(function(m){ return m.id; });
+      st.excludeIds = [];
+      _mig = true;
+    }
+  });
+  if(_mig && typeof saveSettings === 'function') saveSettings();
+  var html = '<p class="page-sub" style="margin-top:14px">위에는 선택한 주차에 나가는 메뉴가 메뉴 구성과 똑같이 보입니다. 세트를 추가한 뒤, 위 메뉴를 눌러 선택하고 넣을 세트 박스를 누르면 복사되어 들어갑니다 — 위의 원본 메뉴는 그대로 남습니다. (시험 기능 — 아직 주문에는 나가지 않습니다)</p>';
   html += '<div class="pset-addrow"><button type="button" onclick="plannerAddSet(\'banchan\')">+ 반찬 세트 추가</button><button type="button" onclick="plannerAddSet(\'dosirak\')">+ 도시락 세트 추가</button></div>';
-  html += '<div class="pset-weekrow"><span style="font-weight:700;font-size:13.5px">구성품 볼 주:</span>';
+  html += '<div class="pset-weekrow"><span style="font-weight:700;font-size:13.5px">주차 선택:</span>';
   for(var k = 0; k < 4; k++){
     var wn = ((anchorNum - 1 + k) % 4) + 1;
     html += '<button type="button" class="pset-weekbtn' + (wn === selWeek ? ' on' : '') + '" onclick="plannerSetsSetWeek(' + wn + ')">' + wn + '주차' + (k === 0 ? ' (이번 주)' : '') + '</button>';
   }
   html += '</div>';
+  html += plannerSetSourceHTML(selWeek);
+  if(plannerSetPickId){
+    var pm = menuById(plannerSetPickId);
+    html += '<div class="pset-pickbar"><span>\'' + esc(pm ? itemName(pm) : '') + '\' 선택됨 — 넣을 세트 박스를 누르세요</span><button type="button" onclick="plannerSetCancelPick()">취소</button></div>';
+  }
   if(!sets.length) html += '<div class="empty-note" style="margin-top:14px">아직 만든 세트가 없습니다. 위 버튼으로 추가하세요.</div>';
   sets.forEach(function(st){
-    var comps = plannerSetComponents(st, selWeek);
-    html += '<div class="pset-card" data-setid="' + st.id + '" data-kind="' + st.kind + '">';
+    var items = plannerSetItemsOf(st);
+    html += '<div class="pset-card' + (plannerSetPickId ? ' droppable' : '') + '" data-setid="' + st.id + '" data-kind="' + st.kind + '">';
     html += '<div class="pset-head"><span class="pset-label">' + esc(st.label) + '</span><span class="pset-kind">' + (st.kind === 'banchan' ? '반찬 세트' : '도시락 세트') + '</span><button type="button" class="pset-del" onclick="plannerDelSet(\'' + st.id + '\')">삭제</button></div>';
-    var exN = Array.isArray(st.excludeIds) ? comps.filter(function(m){ return st.excludeIds.indexOf(m.id) >= 0; }).length : 0;
-    html += '<div class="pset-sub">' + selWeek + '주차 구성품 ' + (comps.length - exN) + '개 (그 주 메뉴에서 자동)' + (exN ? ' · 숨김 ' + exN + '개' : '') + '</div>';
-    html += plannerSetCompHTML(st, comps);
+    html += '<div class="pset-sub">구성품 ' + items.length + '개' + (plannerSetPickId ? ' — 이 박스를 누르면 선택한 메뉴가 복사됩니다' : '') + '</div>';
+    if(!items.length) html += '<div class="planner-empty" style="margin-top:6px">아직 넣은 메뉴가 없습니다 — 위에서 메뉴를 선택한 뒤 이 박스를 누르세요.</div>';
+    if(items.length) html += plannerSetCompHTML(st, items);
     html += '</div>';
   });
   return html;
+}
+
+/* ================= FIX1225Q: 세트 구성 — 주차 메뉴에서 복사해 넣기 (Lee 2026-12-25) =================
+   세트 구성 화면 상단에는 선택한 주차의 메뉴 구성(메뉴 구성 화면과 같은
+   plannerWeekMenus 결과)이 분류별로 그대로 보인다. 상단 메뉴를 눌러 선택한
+   뒤 넣을 세트 박스를 누르면 그 메뉴가 세트의 items에 복사되어 들어간다 —
+   상단 원본은 그대로 남는다 (이동이 아니라 복사). 세트 구성품의 원본은
+   st.items(메뉴 id 목록)이며, 주차 선택이 바뀌면 상단 소스만 그 주차로
+   바뀌고 세트 내용 자체는 바뀌지 않는다. 구성품 빼기는 기존과 같은 길게
+   누르기이고, 복사 모델에서는 items에서 제거하는 것으로 동작한다. */
+var plannerSetPickId = '';
+function plannerSetRerender(){
+  var el = document.getElementById('adminPsets');
+  if(el) el.innerHTML = plannerSetsHTML();
+}
+function plannerSetItemsOf(st){
+  if(!st || !Array.isArray(st.items)) return [];
+  var out = [];
+  st.items.forEach(function(mid){
+    var m = menuById(mid);
+    if(m && out.indexOf(m) < 0) out.push(m);
+  });
+  return out;
+}
+function plannerSetSourceHTML(wn){
+  var ms = plannerWeekMenus(wn);
+  var hides = plannerPlanHidesFor(wn);
+  var html = '<div class="pset-srcbox"><div class="pset-srctitle">' + wn + '주차 메뉴 (메뉴 구성과 동일)</div>';
+  ['일품', '고기 반찬', '해물 반찬', '채소 반찬', '국'].forEach(function(cat){
+    var list = ms.filter(function(m){ return plannerCatOf(m) === cat; });
+    html += '<div class="plan-cat"><div class="plan-cat-name">' + esc(cat) + '</div>';
+    if(list.length){
+      html += '<div class="planner-grid">' + list.map(function(m){
+        var hid = hides.indexOf(m.id) >= 0;
+        var picked = plannerSetPickId === m.id;
+        return '<div class="hs-mtile planner-card pset-src' + (hid ? ' pset-hidden' : '') + (picked ? ' picked' : '') + '" data-mid="' + m.id + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar">' + esc(itemName(m)) + (hid ? ' (숨김)' : '') + '</div></div>';
+      }).join('') + '</div>';
+    }
+    html += '</div>';
+  });
+  html += '<div class="pset-hint">메뉴를 누르면 선택되고, 아래 세트 박스를 누르면 복사되어 들어갑니다. 메뉴 구성에서 숨긴 메뉴는 고를 수 없습니다.</div></div>';
+  return html;
+}
+function plannerSetPick(mid){
+  var wn = plannerSetsWeekSel || plannerWeekNumberFor(plannerAnchorMonday());
+  if(plannerPlanHidesFor(wn).indexOf(mid) >= 0) return;
+  plannerSetPickId = (plannerSetPickId === mid) ? '' : mid;
+  plannerSetRerender();
+}
+function plannerSetCancelPick(){
+  plannerSetPickId = '';
+  plannerSetRerender();
+}
+function plannerSetCopyTo(setId){
+  if(!plannerSetPickId) return;
+  var st = plannerSetsList().find(function(s){ return s.id === setId; });
+  if(!st) return;
+  if(!Array.isArray(st.items)) st.items = [];
+  if(st.items.indexOf(plannerSetPickId) < 0) st.items.push(plannerSetPickId);
+  plannerSetPickId = '';
+  saveSettings();
+  plannerSetRerender();
+}
+function plannerSetRemoveItem(setId, mid){
+  var st = plannerSetsList().find(function(s){ return s.id === setId; });
+  if(!st || !Array.isArray(st.items)) return;
+  var i = st.items.indexOf(mid);
+  if(i < 0) return;
+  st.items.splice(i, 1);
+  saveSettings();
+  plannerSetRerender();
 }
 
 /* ================= FIX1225G: 도시락 세트 구성품 숨김 ================= */
@@ -5545,7 +5641,7 @@ function plannerSetCompHTML(st, comps){
     }
     html += '</div>';
   });
-  html += '<div class="pset-hint">구성품을 길게 누르면 숨기고, 다시 길게 누르면 되돌립니다.</div>';
+  html += '<div class="pset-hint">구성품을 길게 누르면 세트에서 뺍니다.</div>';
   return html;
 }
 function plannerToggleCompHide(setId, mid){
@@ -5576,7 +5672,7 @@ function plannerBindPsets(){
     lpTimer = setTimeout(function(){
       lpTimer = null; lpFired = true;
       if(navigator.vibrate){ try{ navigator.vibrate(50); }catch(_e){} }
-      plannerToggleCompHide(sid, mid);
+      plannerSetRemoveItem(sid, mid);
     }, 500);
   });
   panel.addEventListener('pointermove', function(e){
@@ -5591,6 +5687,17 @@ function plannerBindPsets(){
   panel.addEventListener('click', function(e){
     if(lpFired){ lpFired = false; e.preventDefault(); e.stopPropagation(); }
   }, true);
+  /* FIX1225Q: 상단 소스 클릭 = 선택, 세트 박스 클릭 = 복사 (삭제 버튼·구성품 타일 제외) */
+  panel.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var src = t.closest('.pset-src');
+    if(src){ plannerSetPick(src.getAttribute('data-mid')); return; }
+    if(!plannerSetPickId) return;
+    if(t.closest('.pset-del') || t.closest('.pset-comp')) return;
+    var card = t.closest('.pset-card');
+    if(card) plannerSetCopyTo(card.getAttribute('data-setid'));
+  });
 }
 /* ================= FIX1225H: 메뉴 구성 주차별 숨김 ================= */
 function plannerPlanHides(){
