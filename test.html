@@ -1294,7 +1294,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225ZB</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225ZC</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3201,9 +3201,28 @@ function renderCover(){
     nb.style.display = (newest && (Date.now() - newest) < 96 * 3600 * 1000) ? 'inline-block' : 'none';
   }
 }
+/* ================= FIX1225ZC: 이번 주 메뉴 목록 (공통) =================
+   판매중(visible) 폐지 (Lee 확정 2026-12-26) — 손님 화면에 무엇이
+   보이는지는 오직 이번 주 메뉴 구성(전 분류의 고정 전부 + 현재 주차
+   전부, 그 주차에 숨긴 메뉴 제외)이 정한다. 주문 화면(ZB)·표지
+   미리보기·손님 화면 순서 편집·관리자 배지가 모두 이 목록을 쓴다.
+   데이터의 visible 값은 지우지 않고 그냥 읽지 않는다. */
+function hsWeekMenuList(){
+  if(typeof plannerWeekMenus !== 'function' || typeof plannerWeekNumberFor !== 'function' || typeof plannerAnchorMonday !== 'function') return [];
+  var wn = plannerWeekNumberFor(plannerAnchorMonday());
+  var ms = plannerWeekMenus(wn);
+  var hides = (typeof plannerPlanHidesFor === 'function') ? plannerPlanHidesFor(wn) : [];
+  if(hides.length) ms = ms.filter(function(m){ return hides.indexOf(m.id) < 0; });
+  return ms;
+}
+function hsWeekMenuIdSet(){
+  var s = {};
+  hsWeekMenuList().forEach(function(m){ s[m.id] = true; });
+  return s;
+}
 function renderCoverHeroStrip(){
   var vis = (typeof menu !== 'undefined' && Array.isArray(menu))
-    ? customerOrderedMenus(menu.filter(function(m){ return m.visible; })) : [];
+    ? customerOrderedMenus(hsWeekMenuList()) : []; /* FIX1225ZC: 표지 미리보기도 이번 주 메뉴 기준 (판매중 폐지) */
   var hero = document.getElementById('coverHeroImg');
   if(hero){
     var src = '';
@@ -3879,11 +3898,8 @@ function priceHTML(m){
    빼고, 주차 구성이 비어 있으면 ''를 돌려줘 기존 표시로 폴백한다.
    단체 화면(renderGroupMenu)은 별도 렌더러라 이 헬퍼를 쓰지 않는다. */
 function hsWeekMenuGroupsHTML(cardFn){
-  if(typeof plannerWeekMenus !== 'function' || typeof plannerWeekNumberFor !== 'function' || typeof plannerAnchorMonday !== 'function' || typeof plannerCatOf !== 'function') return '';
-  var wn = plannerWeekNumberFor(plannerAnchorMonday());
-  var ms = plannerWeekMenus(wn);
-  var hides = (typeof plannerPlanHidesFor === 'function') ? plannerPlanHidesFor(wn) : [];
-  if(hides.length) ms = ms.filter(function(m){ return hides.indexOf(m.id) < 0; });
+  if(typeof hsWeekMenuList !== 'function' || typeof plannerCatOf !== 'function') return '';
+  var ms = hsWeekMenuList(); /* FIX1225ZC: 표시 집합은 공통 헬퍼로 통일 */
   if(!ms.length) return '';
   ms = customerOrderedMenus(ms);
   var buckets = { '일품': [], '반찬': [], '국': [] };
@@ -3908,7 +3924,6 @@ function renderMenu(){
   var subEl = document.querySelector('#viewMenu .page-sub');
   if(subEl) subEl.textContent = openNow ? t('menuSub') : t('menuSubClosed');
   hsEnsureSections();
-  var visible = customerOrderedMenus(menu.filter(function(m){ return m.visible; }));
   var cardFn = function(m){
     return '<div class="menu-card">' +
       '<img class="menu-photo" data-hsphoto="' + esc(m.id) + '" src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '" loading="lazy" onclick="hsPhotoZoom(this)">' +
@@ -3924,25 +3939,16 @@ function renderMenu(){
       '</div>' +
     '</div>';
   };
-  /* FIX1225ZB: 이번 주 메뉴 구성이 있으면 일품/반찬/국 3그룹으로 먼저
-     보여주고, 구성이 비어 있을 때만 기존 표시(판매 중 메뉴·섹션별)로
-     폴백한다. 세트 섹션은 기존처럼 메뉴 영역 아래에 붙는다. */
+  /* FIX1225ZB: 이번 주 메뉴 구성을 일품/반찬/국 3그룹으로 보여준다.
+     FIX1225ZC: 판매중(visible) 기반의 기존 표시 폴백은 폐지 — 주문
+     화면은 무조건 이번 주 메뉴만 따라간다. 구성이 비어 있으면 (기준
+     주차가 항상 있어 실제로는 비지 않는다) 빈 안내만 남는다.
+     세트 섹션은 기존처럼 메뉴 영역 아래에 붙는다. */
   var weekGrouped = (typeof hsWeekMenuGroupsHTML === 'function') ? hsWeekMenuGroupsHTML(cardFn) : '';
   if(weekGrouped){
     wrap.innerHTML = banner + weekGrouped + (typeof hsSetCardsHTML === 'function' ? hsSetCardsHTML(openNow) : ''); /* FIX1225W: 공개된 세트 */
-  } else if(!visible.length){
-    wrap.innerHTML = banner + '<div class="empty-menu">' + esc(t('emptyMenu')) + '</div>' + (typeof hsSetCardsHTML === 'function' ? hsSetCardsHTML(openNow) : ''); /* FIX1225W: 공개된 세트 */
   } else {
-    var grouped = '';
-    if(menuSections.length){
-      menuSections.forEach(function(s){
-        var items = visible.filter(function(m){ return hsEffectiveSec(m) === s.id; });
-        if(items.length) grouped += '<h3 class="menu-sec-title">' + esc(hsSecTitle(s.title)) + '</h3>' + items.map(cardFn).join('');
-      });
-    } else {
-      grouped = visible.map(cardFn).join('');
-    }
-    wrap.innerHTML = banner + grouped + (typeof hsSetCardsHTML === 'function' ? hsSetCardsHTML(openNow) : ''); /* FIX1225W: 공개된 세트 */
+    wrap.innerHTML = banner + '<div class="empty-menu">' + esc(t('emptyMenu')) + '</div>' + (typeof hsSetCardsHTML === 'function' ? hsSetCardsHTML(openNow) : ''); /* FIX1225W: 공개된 세트 */
   }
   renderCartBar();
 }
@@ -5230,12 +5236,9 @@ function smsCallRcpt(key){
   });
 }
 /*__HS_SMSACT_END__*/
-function toggleMenuVisible(id, vis){
-  var m = menuById(id); if(!m) return;
-  m.visible = vis;
-  saveJSON(LS_MENU, menu);
-  renderAdmin(); renderMenu();
-}
+/* FIX1225ZC: toggleMenuVisible 폐지 — 판매중(visible) 개념이 사라져
+   호출처가 없던 이 설정 함수도 함께 제거했다. 메뉴의 표시 여부는
+   메뉴 구성(고정·주차 배정 + 숨기기)만으로 정해진다. */
 
 /* ================= 장보기 리스트 (재료 기준 계산) =================
    주문 수량 × 메뉴 1개당 인분(servings) × 1인분 재료량(qty)을 재료명+단위 기준으로 합산.
@@ -5399,6 +5402,7 @@ function plannerDoMove(cycle){
 function plannerMenuHTML(){
   var q = menuQuery.trim();
   var all = adminSortedMenus();
+  var weekSetZC = (typeof hsWeekMenuIdSet === 'function') ? hsWeekMenuIdSet() : {}; /* FIX1225ZC: 배지 기준 = 이번 주 구성 소속 */
   var html = '<div class="planner-banner">시험 중인 새 메뉴 관리 화면입니다. 분류 버튼을 누르고, 카드를 길게 누르면 이동 모드가 켜지고, 옮길 박스를 누르면 순환이 바뀝니다. 카드를 누르면 편집기가 열립니다. 문제가 있으면 평소 주소(hanspoonkitchen.com)를 그대로 쓰세요.</div>';
   html += '<div class="planner-cats">';
   PLANNER_CATS.forEach(function(c){
@@ -5423,7 +5427,7 @@ function plannerMenuHTML(){
     if(!list.length) html += '<div class="planner-empty">비어 있음' + (plannerMoveId ? ' — 여기를 누르면 이동합니다' : '') + '</div>';
     html += '<div class="planner-grid">';
     list.forEach(function(m){
-      var nbCls = (m.visible && m.group) ? 'nb-both' : (m.visible ? 'nb-sale' : (m.group ? 'nb-group' : 'nb-none'));
+      var nbCls = (weekSetZC[m.id] && m.group) ? 'nb-both' : (weekSetZC[m.id] ? 'nb-sale' : (m.group ? 'nb-group' : 'nb-none')); /* FIX1225ZC: 판매중 대신 이번 주 구성 소속으로 */
       var moving = plannerMoveId === m.id;
       html += '<div class="hs-mtile planner-card' + (moving ? ' planner-moving' : '') + '" data-mid="' + m.id + '" data-cycle="' + cy + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar ' + nbCls + '">' + esc(itemName(m)) + '</div></div>';
       if(editingId === m.id && editDraft) html += '<div class="mtile-editor">' + editorHTML() + '</div>';
@@ -6601,7 +6605,7 @@ function saveEditor(){
 function saveEditorCommit(data){
   if(editingId === 'new'){
     data.id = (editDraft && editDraft.id) || ('u' + Date.now().toString(36) + Math.floor(Math.random() * 1000));
-    data.visible = !!data.visible; /* 새 메뉴 기본값 — 이후 표시는 목록 체크박스로만 바꾼다 */
+    data.visible = !!data.visible; /* FIX1225ZC: visible은 데이터에만 남긴다 — 표시 여부는 이번 주 구성이 정한다 */
     menu.push(data);
   } else {
     var m = menuById(editingId); if(!m) return;
@@ -8435,7 +8439,7 @@ function renderAdminOrder(){
 }
 function reorderListHTML(){
   hsEnsureSections();
-  var vis = customerOrderedMenus(menu.filter(function(m){ return m.visible; }));
+  var vis = customerOrderedMenus(hsWeekMenuList()); /* FIX1225ZC: 순서 편집 목록도 이번 주 메뉴 기준 (판매중 폐지) */
   var html = '<p class="page-sub" style="margin-top:14px">' + esc(t('reorderHint')) + '</p>';
   html += '<button type="button" class="sec-add-btn" onclick="hsAddSection()">+ 소제목 추가</button>';
   if(!vis.length && !menuSections.length) html += '<div class="empty-note">' + esc(t('reorderEmpty')) + '</div>';
@@ -11630,6 +11634,7 @@ function hsGroupSaveEdits(){
 }
 function renderGroupAdmin(){
   var el = document.getElementById('adminGroup'); if(!el) return;
+  var weekSetZC = (typeof hsWeekMenuIdSet === 'function') ? hsWeekMenuIdSet() : {}; /* FIX1225ZC: '단체 전용' 판정 = 이번 주 구성 소속 */
   var rows = groupSequence().map(function(en){
     if(en.head !== undefined){
       return '<div class="menu-admin-row reorder-row sec-row" data-rid="' + esc(en.rid) + '">' +
@@ -11642,7 +11647,7 @@ function renderGroupAdmin(){
       '<span class="drag-handle" aria-hidden="true">⠿</span>' +
       (typeof adminThumbHTML === 'function' ? adminThumbHTML(m) : '') +
       '<div class="mrow-info"><div class="mn">' + esc(m.nameKo) + '</div>' +
-      '<div class="mp">' + money(m.price) + (m.visible ? '' : ' · 단체 전용') + '</div></div></div>';
+      '<div class="mp">' + money(m.price) + (weekSetZC[m.id] ? '' : ' · 단체 전용') + '</div></div></div>';
   }).join('');
   el.innerHTML =
     '<h3 class="card-title">단체 주문 설정</h3><div class="card">' +
@@ -11655,7 +11660,7 @@ function renderGroupAdmin(){
       '<button type="button" class="sec-add-btn" onclick="hsGroupHeadAdd()">+ 소제목 추가</button>' +
       '<div id="groupReorderBox">' + (rows || '<div class="empty-note">아직 도시락 케이터링으로 지정된 메뉴가 없습니다. 메뉴 관리에서 각 메뉴의 도시락 케이터링 체크박스를 켜 주세요.</div>') + '</div>' +
     '<h3 class="card-title">도시락 케이터링 지정 방법</h3><div class="card">' +
-      '<p class="hint">도시락 케이터링으로 보여줄 메뉴는 위쪽 탭의 \'메뉴 관리\'에서 각 메뉴를 열고 \'도시락 케이터링\' 체크박스를 켜 주세요. 판매 중이 아닌 메뉴도 도시락 케이터링으로 지정하면 도시락 케이터링 탭에만 보입니다. 이름·가격·사진 수정도 메뉴 관리에서 합니다.</p></div>';
+      '<p class="hint">도시락 케이터링으로 보여줄 메뉴는 위쪽 탭의 \'메뉴 관리\'에서 각 메뉴를 열고 \'도시락 케이터링\' 체크박스를 켜 주세요. 이번 주 메뉴 구성에 없는 메뉴도 도시락 케이터링으로 지정하면 도시락 케이터링 탭에만 보입니다. 이름·가격·사진 수정도 메뉴 관리에서 합니다.</p></div>';
   hsGroupBindDrag();
 }
 /* FIX1215K: 단체 소제목 추가/수정/삭제 — 일반 메뉴 소제목(hsEditSectionTitle)과 같은 방식 */
