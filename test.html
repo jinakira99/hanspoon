@@ -1294,7 +1294,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225Z</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225ZA</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -6061,6 +6061,7 @@ function plannerSetPublishHTML(st){
   var html = '<div class="pset-pub">';
   html += '<div class="pset-pubtitle">주문 공개 준비</div>';
   if(src) html += '<img class="pset-pubimg" data-hsphoto="' + esc(st.id) + '" src="' + esc(src) + '" alt="">';
+  else if(ref) html += '<img class="pset-pubimg" data-hsphoto="' + esc(st.id) + '" src="' + HS_BLANK_IMG + '" alt="">'; /* FIX1225ZA: 사진이 도착하면 제자리에서 실제 사진으로 교체된다 */
   else html += '<div class="pset-pubimg-empty">아직 이미지가 없습니다</div>';
   html += '<div class="pset-pubrow">'
     + '<button type="button" class="pset-aibtn" onclick="plannerSetAiRequest(\'' + st.id + '\')">AI 이미지 만들기</button>'
