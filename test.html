@@ -1247,7 +1247,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225L</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225M</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -5391,19 +5391,15 @@ function plannerWeekNumberFor(mondayTs){
 function plannerWeekLetters(wn){
   return { w2: (wn % 2 === 1) ? '2A' : '2B', w4: '4' + 'ABCD'.charAt((wn - 1) % 4), w8: '8' + 'ABCDEFGH'.charAt((wn - 1) % 8) };
 }
-/* ================= FIX1225L: 주간 13개 구성 모델 (Lee 2026-12-25 확정) =================
-   매주 메뉴는 메뉴 관리의 순환 그룹 배정에서 기계적으로 연동 생성한다 — 임의 선별 없음.
-   구성 (메뉴 단위 13개):
-     고정 그룹 전부 (LA갈비·돈까스·떡갈비 3메뉴 — 조리전/후는 한 메뉴, 타일은 함께 표시)
-     + 그 주 4주 그룹의 김치·마른 트랙 2개 (kmTrack 표시)
-     + 순환 일품 5 (2주 그룹 2 + 4주 그룹 2 + 8주 그룹 1)
-     + 밑반찬 2 (2주 그룹 1 + 4주 그룹 1, 트랙 품목 제외)
-     + 국 1 (4주 그룹)
-   메뉴 단위: 이름에서 조리전/후 접미사를 뗀 이름이 같으면 한 메뉴로 보고 그 메뉴의
-   타일은 전부 함께 들어간다. 그룹 내 순서는 메뉴 관리 표시 순서(이름순)이며,
-   그룹이 걸리는 주차마다 쿼터만큼 다음 메뉴로 회전한다 (2주 그룹은 사이클에 4번,
-   4주 그룹은 2번, 8주 그룹은 1번 걸린다). 풀이 모자라면 다른 활성 그룹의 같은
-   분류에서 순서대로 보충한다. */
+/* ================= FIX1225M: 메뉴 구성 = 메뉴 관리 배정의 순수 투영 (Lee 2026-12-25 정정) =================
+   메뉴 구성은 메뉴 관리에서 정한 그룹 배정을 그대로 보여줄 뿐이다 — 구성 쪽에서
+   메뉴를 옮기거나 골라내는 로직은 일절 없다. 주차 구성 = 고정 그룹 전부 + 그 주
+   차례인 2주 그룹 전부 + 4주 그룹 전부 + 8주 그룹 전부. 김치·마른 트랙 품목은
+   4주 그룹 안에 들어 있어 그 주의 트랙 쌍이 함께 표시된다. 그룹에 들어 있는
+   메뉴는 전부 표시된다. 구성 화면에서 가능한 조작은 주차별 숨기기/보이기
+   (plannerPlanHides)뿐이다. 메뉴를 옮기려면 메뉴 관리에서 옮긴다.
+   메뉴 단위: 이름에서 조리전/후 접미사를 뗀 이름이 같으면 한 메뉴로 보고, 그
+   메뉴의 타일은 전부 함께 들어간다 (개수 표시용). */
 function plannerIsTrack(m){ return !!m.kmTrack; }
 function plannerBaseName(m){
   var n = (m.nameKo || '').replace(/[- ]?조리전$/, '').replace(/[- ]?조리후$/, '');
@@ -5418,45 +5414,13 @@ function plannerUnits(list){
   });
   return units;
 }
-function plannerOccIndex(cycle, wn){
-  if(cycle === '2A') return (wn - 1) / 2;
-  if(cycle === '2B') return (wn - 2) / 2;
-  if(cycle.charAt(0) === '4') return (wn - 1 - 'ABCD'.indexOf(cycle.charAt(1))) / 4;
-  return 0;
-}
-function plannerPickRot(units, q, occ){
-  if(q <= 0 || !units.length) return [];
-  var n = units.length, out = [], start = (occ * q) % n;
-  for(var i = 0; i < Math.min(q, n); i++) out.push(units[(start + i) % n]);
-  return out;
-}
-function plannerPickFrom(all, cycle, cat, q, occ, used){
-  var pool = all.filter(function(m){ return plannerCycleOf(m) === cycle && plannerCatOf(m) === cat && !plannerIsTrack(m); });
-  var units = plannerUnits(pool).filter(function(u){ return !used[plannerBaseName(u[0])]; });
-  var picks = plannerPickRot(units, q, occ);
-  picks.forEach(function(u){ used[plannerBaseName(u[0])] = 1; });
-  return picks;
-}
 function plannerWeekMenus(wn){
   var L = plannerWeekLetters(wn);
   var all = adminSortedMenus().filter(function(m){ return plannerCatOf(m) !== '세트'; });
-  var out = [], used = {};
-  function pushUnits(units){ units.forEach(function(u){ u.forEach(function(m){ out.push(m); }); }); }
-  all.filter(function(m){ return plannerCycleOf(m) === '고정'; }).forEach(function(m){ out.push(m); used[plannerBaseName(m)] = 1; });
-  all.filter(function(m){ return plannerIsTrack(m) && plannerCycleOf(m) === L.w4; }).forEach(function(m){ out.push(m); used[plannerBaseName(m)] = 1; });
-  var quota = [
-    ['일품', L.w2, 2], ['일품', L.w4, 2], ['일품', L.w8, 1],
-    ['반찬', L.w2, 1], ['반찬', L.w4, 1],
-    ['국', L.w4, 1]
-  ];
-  var fbOrder = [L.w2, L.w4, L.w8];
-  quota.forEach(function(q){
-    var picks = plannerPickFrom(all, q[1], q[0], q[2], plannerOccIndex(q[1], wn), used);
-    for(var fi = 0; fi < fbOrder.length && picks.length < q[2]; fi++){
-      if(fbOrder[fi] === q[1]) continue;
-      picks = picks.concat(plannerPickFrom(all, fbOrder[fi], q[0], q[2] - picks.length, 0, used));
-    }
-    pushUnits(picks);
+  var cycles = ['고정', L.w2, L.w4, L.w8];
+  var out = [];
+  cycles.forEach(function(cy){
+    all.filter(function(m){ return plannerCycleOf(m) === cy; }).forEach(function(m){ out.push(m); });
   });
   return out;
 }
@@ -5485,7 +5449,7 @@ function plannerWeeksHTML(){
   var anchor = plannerAnchorMonday();
   var anchorNum = plannerWeekNumberFor(anchor);
   var stored = (typeof settings !== 'undefined' && settings) ? settings.plannerWeekBase : null;
-  var html = '<p class="page-sub" style="margin-top:14px">매주 13개 메뉴로 구성합니다 — 고정 3개(LA갈비·돈까스·떡갈비) + 김치·마른 반찬 2개 + 순환 일품 5개 + 밑반찬 2개 + 국 1개. 구성은 메뉴 관리의 그룹 배정을 그대로 연동합니다. 메뉴를 길게 누르면 그 주차에서만 숨기고, 다시 길게 누르면 되돌립니다. 숨긴 메뉴는 그 주 세트 구성품에서도 빠집니다. (시험 기능)</p>';
+  var html = '<p class="page-sub" style="margin-top:14px">메뉴 구성은 메뉴 관리의 그룹 배정을 그대로 보여줍니다 — 고정 그룹 전부 + 그 주 2주·4주·8주 그룹 전부가 표시됩니다. 메뉴를 옮기려면 메뉴 관리에서 옮기세요. 여기서는 메뉴를 길게 눌러 그 주차에서만 숨기거나 되돌릴 수만 있습니다. 숨긴 메뉴는 그 주 세트 구성품에서도 빠집니다. (시험 기능)</p>';
   html += '<div class="planner-basebar">다가오는 주문 주(' + plannerFmtDate(anchor) + ' 시작)를 <select id="plannerBaseSel">';
   for(var oi = 1; oi <= 8; oi++) html += '<option value="' + oi + '"' + (oi === anchorNum ? ' selected' : '') + '>' + oi + '주차</option>';
   html += '</select> 로 <button type="button" onclick="plannerSaveBase()">기준 저장</button>';
@@ -5499,12 +5463,12 @@ function plannerWeeksHTML(){
     html += '<div class="plan-week-head">' + wn + '주차' + (k === 0 ? '<span class="plan-now">다가오는 주문 주</span>' : '') + '<span class="plan-week-dates">' + plannerFmtDate(mon) + ' ~ ' + plannerFmtDate(mon + 6 * 864e5) + '</span></div>';
     var _phN = ms.filter(function(m){ return plannerPlanHidesFor(wn).indexOf(m.id) >= 0; }).length;
     var _cntU = function(list){ var s = {}; list.forEach(function(m){ s[plannerBaseName(m)] = 1; }); return Object.keys(s).length; };
-    var _fxN = _cntU(ms.filter(function(m){ return plannerCycleOf(m) === '고정'; }));
+    var _gN = function(cy){ return _cntU(ms.filter(function(m){ return plannerCycleOf(m) === cy; })); };
     var _kmN = ms.filter(function(m){ return plannerIsTrack(m); }).length;
-    var _ipN = _cntU(ms.filter(function(m){ return plannerCatOf(m) === '일품' && plannerCycleOf(m) !== '고정'; }));
-    var _bcN = _cntU(ms.filter(function(m){ return plannerCatOf(m) === '반찬' && !plannerIsTrack(m); }));
+    var _ipN = _cntU(ms.filter(function(m){ return plannerCatOf(m) === '일품'; }));
+    var _bcN = _cntU(ms.filter(function(m){ return plannerCatOf(m) === '반찬'; }));
     var _gkN = _cntU(ms.filter(function(m){ return plannerCatOf(m) === '국'; }));
-    html += '<div class="plan-week-letters">고정 ' + _fxN + ' + 김치·마른 ' + _kmN + '개 (4주 ' + L.w4.charAt(1) + ') + 순환 일품 ' + _ipN + '개 (2주 ' + L.w2.charAt(1) + '·4주 ' + L.w4.charAt(1) + '·8주 ' + L.w8.charAt(1) + ') + 밑반찬 ' + _bcN + '개 + 국 ' + _gkN + '개 · 총 ' + _cntU(ms) + '개 메뉴 (타일 ' + (ms.length - _phN) + '장)' + (_phN ? ' · 숨김 ' + _phN + '개' : '') + '</div>';
+    html += '<div class="plan-week-letters">고정 ' + _gN('고정') + '개 + 2주 ' + L.w2.charAt(1) + ' ' + _gN(L.w2) + '개 + 4주 ' + L.w4.charAt(1) + ' ' + _gN(L.w4) + '개 (김치·마른 트랙 ' + _kmN + '개 포함) + 8주 ' + L.w8.charAt(1) + ' ' + _gN(L.w8) + '개 · 일품 ' + _ipN + ' · 반찬 ' + _bcN + ' · 국 ' + _gkN + ' · 총 ' + _cntU(ms) + '개 메뉴 (타일 ' + (ms.length - _phN) + '장)' + (_phN ? ' · 숨김 ' + _phN + '개' : '') + '</div>';
     html += plannerPlanGroupsHTML(ms, wn);
     html += '</div>';
   }
