@@ -528,6 +528,11 @@
 .pset-card.droppable{border-color:#E8590C;box-shadow:0 0 0 2px #FBD9B8;cursor:pointer}
 .pset-pickbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:10px;background:#FFF4E8;border:1.5px solid #E8590C;font-weight:700;font-size:13.5px;color:#8A4B12}
 .pset-notice{margin-top:12px;padding:10px 12px;border-radius:10px;background:#EEF4FF;border:1.5px solid #7FA8E0;font-weight:700;font-size:13.5px;color:#274B7A;line-height:1.5}
+.pset-amt{display:inline-block;padding:0 6px;border-radius:6px;background:#FFF4E8;border:1px solid #F0A35E;color:#8A4B12;font-size:11.5px;font-weight:800;line-height:1.5;vertical-align:1px}
+.pset-amtbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:10px;background:#FFF8EE;border:1.5px solid #F0A35E}
+.pset-amtin{flex:1 1 130px;min-width:110px;padding:8px 10px;border:1.5px solid #D9CFBB;border-radius:8px;font-size:14px;background:#fff}
+.pset-amtbtn{padding:8px 13px;border-radius:8px;border:none;background:#E8590C;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+.pset-amtbtn.sub{background:#fff;color:#5A5348;border:1.5px solid #C9B995}
 .pset-pickbar button{margin-left:auto;flex:none;padding:6px 12px;border-radius:8px;border:1.5px solid #E8590C;background:#fff;color:#E8590C;font-weight:800;font-size:13px;cursor:pointer}
 .pset-pub{margin-top:12px;border-top:1.5px dashed #E7E0D2;padding-top:12px}
 .pset-pubtitle{font-weight:800;font-size:14.5px;color:#5A5348;margin-bottom:8px}
@@ -1289,7 +1294,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225X</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225Z</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4391,6 +4396,9 @@ function hsDishQuantities(list){
           var cq = parseFloat(c.qty); if(isNaN(cq) || cq <= 0) cq = 1;
           if(!totals[c.id]) totals[c.id] = {direct:0, viaSet:0, nameKo:'', nameEn:''};
           totals[c.id].viaSet += q * cq;
+          /* FIX1225Z: 구성품에 양이 적혀 있으면 세트당 양 × 주문 세트 수를
+             모아 둔다 — 준비 표에서 총량을 읽을 수 있게 */
+          if(c.amt){ if(!totals[c.id].setAmts) totals[c.id].setAmts = {}; var akZ = String(c.amt); totals[c.id].setAmts[akZ] = (totals[c.id].setAmts[akZ] || 0) + q; }
           hsExplodeDish(totals, c.id, q * cq, [c.id], 0);
         });
       }
@@ -4405,12 +4413,12 @@ function prepTotalsFrom(list){
   var totals = hsDishQuantities(list);
   var rows = menu.map(function(m){
     var tt = totals[m.id]; if(!tt) return null;
-    return {id:m.id, nameKo:m.nameKo, nameEn:m.nameEn, direct:tt.direct, viaSet:tt.viaSet, qty:tt.direct + tt.viaSet};
+    return {id:m.id, nameKo:m.nameKo, nameEn:m.nameEn, direct:tt.direct, viaSet:tt.viaSet, qty:tt.direct + tt.viaSet, setAmts:tt.setAmts || null}; /* FIX1225Z: 세트당 양 */
   }).filter(Boolean);
   Object.keys(totals).forEach(function(id){
     if(menuById(id)) return;
     var tt = totals[id];
-    rows.push({id:id, nameKo:tt.nameKo, nameEn:tt.nameEn, direct:tt.direct, viaSet:tt.viaSet, qty:tt.direct + tt.viaSet});
+    rows.push({id:id, nameKo:tt.nameKo, nameEn:tt.nameEn, direct:tt.direct, viaSet:tt.viaSet, qty:tt.direct + tt.viaSet, setAmts:tt.setAmts || null}); /* FIX1225Z: 세트당 양 */
   });
   return rows.filter(function(r){ return r.qty > 0; });
 }
@@ -4419,6 +4427,8 @@ function prepTableHTML(rows){
     rows.map(function(r){
       var note = '';
       if(r.viaSet > 0) note = '(' + esc(t('prepDirect')) + ' ' + fmtQty(r.direct) + ' + ' + esc(t('prepViaSet')) + ' ' + fmtQty(r.viaSet) + ')';
+      /* FIX1225Z: 세트당 양 × 주문 세트 수를 비고에 붙인다 (예: 세트당 2장 × 3세트) */
+      if(r.setAmts){ var saZ = Object.keys(r.setAmts).map(function(a){ return '세트당 ' + a + ' × ' + fmtQty(r.setAmts[a]) + '세트'; }).join(', '); if(saZ) note = (note ? note + ' ' : '') + esc(saZ); }
       return '<tr><td>' + esc(aggName(r)) + '</td><td class="num">' + fmtQty(r.qty) + esc(t('qtyUnit')) + '</td><td>' + note + '</td></tr>';
     }).join('') + '</table>';
 }
@@ -5588,6 +5598,7 @@ function plannerSetsSetWeek(n){
   plannerSetsWeekSel = n;
   plannerSetPickId = ''; /* FIX1225Q: 주차를 바꾸면 선택 해제 */
   plannerSetNotice = ''; /* FIX1225X: 공지도 함께 지운다 */
+  plannerSetAmtEdit = null; /* FIX1225Z: 양 입력 바도 함께 닫는다 */
   var el = document.getElementById('adminPsets');
   if(el) el.innerHTML = plannerSetsHTML();
 }
@@ -5776,8 +5787,12 @@ function plannerSetNormalize(st, anchorNum){
       for(var i = 0; i < cap; i++){ if(!used[i]){ slot = i; break; } }
     }
     if(slot >= 0) used[slot] = true;
-    if(typeof e !== 'object' || !e || e.id !== mid || e.slot !== slot) changed = true;
-    out.push({ id: mid, slot: slot });
+    /* FIX1225Z: 칸 배정을 정규화할 때 양(amt)도 함께 carried 한다 */
+    var amtZ = (e && typeof e === 'object' && typeof e.amt === 'string' && e.amt) ? e.amt : '';
+    if(typeof e !== 'object' || !e || e.id !== mid || e.slot !== slot || (e && typeof e === 'object' ? (e.amt || '') : '') !== amtZ) changed = true;
+    var recZ = { id: mid, slot: slot };
+    if(amtZ) recZ.amt = amtZ;
+    out.push(recZ);
   });
   if(reseat) st.trayV = 2;
   if(changed) st.items = out;
@@ -5835,7 +5850,7 @@ function plannerSetCopyToSlot(setId, slotIdx){
   var ex = null;
   st.items.forEach(function(e){ if(e && e.slot === slotIdx) ex = e; });
   var replaced = null;
-  if(ex){ replaced = menuById(plannerSetEntryId(ex)); ex.id = plannerSetPickId; }
+  if(ex){ replaced = menuById(plannerSetEntryId(ex)); ex.id = plannerSetPickId; if(ex.amt) delete ex.amt; /* FIX1225Z: 교체되면 전 메뉴의 양은 지운다 */ }
   else st.items.push({ id: plannerSetPickId, slot: slotIdx });
   plannerSetNotice = replaced
     ? plannerSetSlotName(st, slotIdx) + "의 메뉴가 '" + pname + "'(으)로 교체됐습니다."
@@ -5847,8 +5862,8 @@ function plannerSetCopyToSlot(setId, slotIdx){
 
 /* ================= FIX1225W: 세트 공개 준비 — AI 이미지·가격·주문자 공개·재료 준비 (Lee 2026-12-25) =================
    세트 카드 아래 "주문 공개 준비" 패널에서 세 가지를 끝낸다.
-   · 이미지: [AI 이미지 만들기]는 Firestore hanspoon_ai_requests/<세트id>에
-     생성 요청(구성품 포함)을 기록만 한다 — 실제 생성은 Muse가 요청을
+   · 이미지: [AI 이미지 만들기]는 생성 요청(구성품 포함)을 플래너 설정
+     (settings.aiRequests)에 기록만 한다 — 실제 생성은 Muse가 요청을
      받아 수행하고 결과 URL을 st.aiImg에 붙인다. [사진 직접 올리기]는
      기존 메뉴 사진과 같은 방식(800px 축소 → hanspoon_photos/<세트id>)으로
      올리고 st.img='fs:<세트id>'가 된다. 표시 우선순위는 직접 올린 사진
@@ -5860,7 +5875,83 @@ function plannerSetCopyToSlot(setId, slotIdx){
      구성품은 주문 줄에 setComps로 스냅샷되어, 관리자 주문 목록의 구성
      행과 준비 기준 집계(세트 행 대신 실제 메뉴 수량)가 그걸로 동작한다.
    이 블록의 조회 함수들은 읽기 전용이다 — 정규화·저장을 하지 않는다. */
-var HS_SET_AI_REQ_BASE = 'https://firestore.googleapis.com/v1/projects/my-trading-journal-f6539/databases/(default)/documents/hanspoon_ai_requests/';
+/* FIX1225Y: hanspoon_ai_requests 컬렉션 경로는 제거했다 — Firestore 규칙의 허용 목록에 없어 쓰기가 403으로 막혔다. AI 요청은 settings.aiRequests에 저장한다. */
+/* ================= FIX1225Z: 세트 구성품 "양" 입력·표시 (Lee 2026-12-26) =================
+   칸마다 그 세트에 들어가는 양을 자유 텍스트로 적는다 (예: 2장 · 80g ·
+   5알 · 1/2팩). items 원소의 amt에 저장되며 세트별·칸별 독립이다.
+   선택된 메뉴가 없을 때 찬 칸이나 칸 아래 구성품을 누르면 아래 입력
+   바(plannerSetAmtBarHTML)가 열리고, 적은 양은 주문자 세트 카드 ·
+   주문 스냅샷(setComps) · 관리자 재료 준비 · AI 요청에 함께 실린다. */
+var plannerSetAmtEdit = null; /* {setId, mid} — 양 입력 바가 열린 구성품 */
+function plannerSetAmtOf(e){
+  return (e && typeof e === 'object' && typeof e.amt === 'string') ? e.amt : '';
+}
+function plannerSetEntryByMid(st, mid){
+  if(!st || !Array.isArray(st.items)) return null;
+  var found = null;
+  st.items.forEach(function(e){ if(!found && plannerSetEntryId(e) === mid) found = e; });
+  return found;
+}
+function plannerSetCompsDetailed(st){
+  /* 칸 순서 + 양 — 주문자 표시·주문 스냅샷·AI 요청이 공유하는 상세 목록 */
+  if(!st || !Array.isArray(st.items)) return [];
+  var cap = (typeof plannerSetSlotCount === 'function') ? plannerSetSlotCount(st) : 4;
+  var slotted = [], rest = [], seen = {};
+  st.items.forEach(function(e){
+    var mid = plannerSetEntryId(e);
+    if(!mid || seen[mid]) return;
+    var m = menuById(mid);
+    if(!m) return;
+    seen[mid] = true;
+    var slot = (e && typeof e === 'object' && typeof e.slot === 'number') ? e.slot : -1;
+    var rec = { m: m, amt: plannerSetAmtOf(e), slot: slot };
+    if(slot >= 0 && slot < cap) slotted.push(rec); else rest.push(rec);
+  });
+  slotted.sort(function(a, b){ return a.slot - b.slot; });
+  return slotted.concat(rest);
+}
+function plannerSetAmtLabel(rec){
+  return itemName(rec.m) + (rec.amt ? ' ' + rec.amt : '');
+}
+function plannerSetAmtOpen(setId, mid){
+  plannerSetAmtEdit = { setId: setId, mid: mid };
+  plannerSetNotice = '';
+  plannerSetRerender();
+  setTimeout(function(){
+    var inp = document.getElementById('psetAmtIn-' + setId);
+    if(inp){ try{ inp.focus(); inp.select(); }catch(_e){} }
+  }, 30);
+}
+function plannerSetAmtCancel(){
+  plannerSetAmtEdit = null;
+  plannerSetRerender();
+}
+function plannerSetAmtSave(setId, mid){
+  var inp = document.getElementById('psetAmtIn-' + setId);
+  var v = inp ? String(inp.value || '').trim() : '';
+  var st = plannerSetByIdW(setId);
+  var e = st ? plannerSetEntryByMid(st, mid) : null;
+  if(e){
+    if(v) e.amt = v; else delete e.amt;
+    saveSettings();
+    var m = menuById(mid);
+    plannerSetNotice = "'" + (m ? itemName(m) : '') + "' 양이 " + (v ? "'" + v + "'(으)로 저장됐습니다." : '지워졌습니다.');
+  }
+  plannerSetAmtEdit = null;
+  plannerSetRerender();
+}
+function plannerSetAmtBarHTML(st){
+  if(!plannerSetAmtEdit || plannerSetAmtEdit.setId !== st.id) return '';
+  var e = plannerSetEntryByMid(st, plannerSetAmtEdit.mid);
+  if(!e) return '';
+  var m = menuById(plannerSetAmtEdit.mid);
+  return '<div class="pset-amtbar"><span style="font-weight:800;font-size:13.5px">\'' + esc(m ? itemName(m) : '') + '\' 양</span>'
+    + '<input type="text" class="pset-amtin" id="psetAmtIn-' + st.id + '" placeholder="예: 2장 · 80g · 5알 · 1/2팩" value="' + esc(plannerSetAmtOf(e)) + '">'
+    + '<button type="button" class="pset-amtbtn" onclick="plannerSetAmtSave(\'' + st.id + '\',\'' + plannerSetAmtEdit.mid + '\')">저장</button>'
+    + '<button type="button" class="pset-amtbtn sub" onclick="plannerSetAmtCancel()">취소</button></div>'
+    + '<div class="pset-hint">이 세트에 들어가는 양을 적어 주세요 — 주문 화면과 재료 준비에 그대로 표시됩니다.</div>';
+}
+
 function plannerSetByIdW(id){
   var l = plannerSetsList();
   for(var i = 0; i < l.length; i++){ if(l[i].id === id) return l[i]; }
@@ -5923,7 +6014,7 @@ function hsOrderItemSnap(e){
   var o = { id: it.id, nameKo: it.nameKo, nameEn: it.nameEn, price: it.price, qty: e.qty };
   if(it.isPset){
     var st = plannerSetByIdW(it.id);
-    if(st) o.setComps = plannerSetCompsOrdered(st).map(function(m){ return { id: m.id, nameKo: m.nameKo || '', qty: 1 }; });
+    if(st) o.setComps = plannerSetCompsDetailed(st).map(function(rec){ var c = { id: rec.m.id, nameKo: rec.m.nameKo || '', qty: 1 }; if(rec.amt) c.amt = rec.amt; return c; }); /* FIX1225Z: 주문 시점의 양도 스냅샷에 남긴다 */
   }
   return o;
 }
@@ -5932,8 +6023,11 @@ function hsSetCompsRowFor(it){
   var parts = [];
   it.setComps.forEach(function(c){
     if(!c) return;
-    var q = (parseFloat(c.qty) || 1) * (parseFloat(it.qty) || 1);
-    parts.push(esc(c.nameKo || c.id || '') + ' × ' + fmtQty(q));
+    /* FIX1225Z: 양이 적힌 구성품은 '이름 양 × N세트'로 보여 세트당 양과
+       주문 세트 수를 한눈에 읽게 한다 */
+    var setNZ = parseFloat(it.qty) || 1;
+    if(c.amt) parts.push(esc(c.nameKo || c.id || '') + ' ' + esc(c.amt) + (setNZ > 1 ? ' × ' + fmtQty(setNZ) + '세트' : ''));
+    else { var q = (parseFloat(c.qty) || 1) * setNZ; parts.push(esc(c.nameKo || c.id || '') + ' × ' + fmtQty(q)); }
   });
   if(!parts.length) return '';
   return '<div class="row comp-row" style="padding-left:14px"><span>└ 세트 구성: ' + parts.join(' · ') + '</span><span></span></div>';
@@ -5948,7 +6042,7 @@ function hsSetCardsHTML(openNow){
   var html = '<h3 class="menu-sec-title">' + (lang === 'en' ? 'Set Menus' : '세트 메뉴') + '</h3>';
   html += cards.map(function(x){
     var st = x.st, it = x.it;
-    var compText = plannerSetCompsOrdered(st).map(function(m){ return esc(itemName(m)); }).join(' · ');
+    var compText = plannerSetCompsDetailed(st).map(function(rec){ return esc(plannerSetAmtLabel(rec)); }).join(' · '); /* FIX1225Z: 구성품에 양 병기 */
     var badge = st.kind === 'banchan' ? (lang === 'en' ? 'Banchan Set' : '반찬 세트') : (lang === 'en' ? 'Lunchbox Set' : '도시락 세트');
     return '<div class="menu-card">'
       + '<img class="menu-photo" data-hsphoto="' + esc(st.id) + '" src="' + esc(plannerSetImageSrc(st)) + '" alt="' + esc(itemName(it)) + '" loading="lazy" onclick="hsPhotoZoom(this)">'
@@ -5982,7 +6076,7 @@ function plannerSetPublishHTML(st){
     + '<input type="number" class="pset-pricein" min="0" step="1" inputmode="numeric" placeholder="$" value="' + (st.price ? esc(String(st.price)) : '') + '" onchange="plannerSetPriceSet(\'' + st.id + '\', this.value)">'
     + '<span class="pset-pubstat ' + (r.ok ? 'ok' : 'no') + '">' + (r.ok ? '주문 화면에 공개 중' : '미공개 — ' + r.missing.join(' · ') + ' 필요') + '</span></div>';
   if(r.comps.length){
-    html += '<div class="pset-comptext">구성품(칸 순서): ' + r.comps.map(function(m){ return esc(itemName(m)); }).join(' · ') + '</div>';
+    html += '<div class="pset-comptext">구성품(칸 순서): ' + plannerSetCompsDetailed(st).map(function(rec){ return esc(plannerSetAmtLabel(rec)); }).join(' · ') + '</div>'; /* FIX1225Z: 양 병기 */
   }
   html += '</div>';
   return html;
@@ -6043,34 +6137,31 @@ function plannerSetAiRequest(setId){
   var st = plannerSetByIdW(setId);
   if(!st) return;
   var note = document.getElementById('psetPubNote-' + setId);
-  var comps = plannerSetCompsOrdered(st);
+  var comps = plannerSetCompsDetailed(st); /* FIX1225Z: 양(amt)까지 실어 보낸다 */
   if(!comps.length){
     if(note) note.textContent = '구성품을 먼저 넣어 주세요 — 구성품이 있어야 이미지를 만들 수 있습니다.';
     return;
   }
-  if(note) note.textContent = 'AI 생성 요청을 보내는 중…';
-  var items = comps.map(function(m, i){ return { order: i + 1, id: m.id, name: m.nameKo || '' }; });
-  var fields = {
-    setId: { stringValue: st.id },
-    label: { stringValue: st.label || '' },
-    kind: { stringValue: st.kind || '' },
-    status: { stringValue: 'requested' },
-    requestedAt: { stringValue: new Date().toISOString() },
-    itemsJson: { stringValue: JSON.stringify(items) }
+  var items = comps.map(function(rec, i){ var o = { order: i + 1, id: rec.m.id, name: rec.m.nameKo || '' }; if(rec.amt) o.amt = rec.amt; return o; });
+  /* FIX1225Y: 요청 저장 위치를 별도 컬렉션(hanspoon_ai_requests)에서
+     플래너 설정 안(settings.aiRequests)으로 옮겼다 — 그 컬렉션은
+     Firestore 규칙의 허용 목록에 없어 쓰기가 403 PERMISSION_DENIED로
+     막혔다 (Lee 신고 2026-12-26, 페이지와 같은 무인증 PATCH로 서버에서
+     재현 확인). settings는 hanspoon/main 문서로 매일 쓰이는 길이라
+     요청이 그대로 서버에 닿고, 클라우드 준비 전이면 FIX1225V의 보류
+     전송이 이어받는다. */
+  if(!settings.aiRequests || typeof settings.aiRequests !== 'object' || Array.isArray(settings.aiRequests)) settings.aiRequests = {};
+  settings.aiRequests[st.id] = {
+    setId: st.id,
+    label: st.label || '',
+    kind: st.kind || '',
+    status: 'requested',
+    requestedAt: new Date().toISOString(),
+    items: items
   };
-  var fail = function(){
-    var n = document.getElementById('psetPubNote-' + setId);
-    if(n) n.textContent = 'AI 생성 요청에 실패했습니다. 다시 눌러 주세요.';
-  };
-  hsFetch(HS_SET_AI_REQ_BASE + encodeURIComponent(st.id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
-    .then(function(r){
-      if(r && r.ok){
-        st.aiReqAt = Date.now();
-        saveSettings();
-        plannerSetRerender();
-      } else fail();
-    })
-    .catch(fail);
+  st.aiReqAt = Date.now();
+  saveSettings();
+  plannerSetRerender();
 }
 
 /* ================= FIX1225G: 도시락 세트 구성품 숨김 ================= */
@@ -6084,12 +6175,16 @@ function plannerSetCompHTML(st, comps){
      따로 표시한다. */
   plannerSetNormalize(st);
   var slots = plannerSetSlotMenus(st);
+  var amtMapZ = {};
+  (Array.isArray(st.items) ? st.items : []).forEach(function(e){ var mid = plannerSetEntryId(e); if(mid) amtMapZ[mid] = plannerSetAmtOf(e); });
   function cell(i, cls){
     var m = slots[i];
     if(m){
+      var amtZ = amtMapZ[m.id] || '';
+      var amtHTMLZ = amtZ ? ' <span class="pset-amt">' + esc(amtZ) + '</span>' : '';
       var inner = (cls.indexOf('small5') < 0)
-        ? adminTileThumbHTML(m) + '<div class="mtile-namebar">' + esc(itemName(m)) + '</div>'
-        : '<div class="pset-slotname">' + esc(itemName(m)) + '</div>';
+        ? adminTileThumbHTML(m) + '<div class="mtile-namebar">' + esc(itemName(m)) + amtHTMLZ + '</div>'
+        : '<div class="pset-slotname">' + esc(itemName(m)) + (amtZ ? '<br>' + amtHTMLZ : '') + '</div>';
       return '<div class="pset-slot filled ' + cls + ' pset-comp" data-setid="' + st.id + '" data-slot="' + i + '" data-mid="' + m.id + '">' + inner + '</div>';
     }
     return '<div class="pset-slot ' + cls + '" data-setid="' + st.id + '" data-slot="' + i + '"><div class="pset-slotempty">빈 칸</div></div>';
@@ -6113,10 +6208,11 @@ function plannerSetCompHTML(st, comps){
   if(over.length){
     html += '<div class="pset-overlabel">칸에 다 들어가지 않은 구성품 ' + over.length + '개</div>';
     html += '<div class="planner-grid">' + over.map(function(m){
-      return '<div class="hs-mtile planner-card pset-comp" data-mid="' + m.id + '" data-setid="' + st.id + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar">' + esc(itemName(m)) + '</div></div>';
+      var amtOZ = amtMapZ[m.id] || '';
+      return '<div class="hs-mtile planner-card pset-comp" data-mid="' + m.id + '" data-setid="' + st.id + '">' + adminTileThumbHTML(m) + '<div class="mtile-namebar">' + esc(itemName(m)) + (amtOZ ? ' <span class="pset-amt">' + esc(amtOZ) + '</span>' : '') + '</div></div>';
     }).join('') + '</div>';
   }
-  html += '<div class="pset-hint">구성품을 길게 누르면 세트에서 뺍니다.</div>';
+  html += '<div class="pset-hint">구성품을 누르면 양을 입력하고, 길게 누르면 세트에서 뺍니다.</div>' + plannerSetAmtBarHTML(st); /* FIX1225Z: 양 입력 바 */
   return html;
 }
 function plannerToggleCompHide(setId, mid){
@@ -6166,15 +6262,22 @@ function plannerBindPsets(){
   panel.addEventListener('click', function(e){
     var t = e.target;
     if(!t || !t.closest) return;
+    if(t.closest('.pset-amtbar')) return; /* FIX1225Z: 양 입력 바 안의 클릭은 복사 흐름과 무관하다 */
     var src = t.closest('.pset-src');
     if(src){ plannerSetPick(src.getAttribute('data-mid')); return; }
     /* FIX1225R: 칸을 누르면 그 칸에 복사 (찬 칸이면 교체) */
     var slotEl = t.closest('.pset-slot');
     if(slotEl){
       if(plannerSetPickId) plannerSetCopyToSlot(slotEl.getAttribute('data-setid'), parseInt(slotEl.getAttribute('data-slot'), 10));
+      else if(slotEl.classList.contains('filled')) plannerSetAmtOpen(slotEl.getAttribute('data-setid'), slotEl.getAttribute('data-mid')); /* FIX1225Z: 선택이 없을 때 찬 칸을 누르면 양 입력 */
       return;
     }
-    if(!plannerSetPickId) return;
+    if(!plannerSetPickId){
+      /* FIX1225Z: 칸에 다 들어가지 않은 구성품도 눌러서 양을 입력한다 */
+      var compElZ = t.closest('.pset-comp');
+      if(compElZ && compElZ.getAttribute('data-mid')) plannerSetAmtOpen(compElZ.getAttribute('data-setid'), compElZ.getAttribute('data-mid'));
+      return;
+    }
     if(t.closest('.pset-del') || t.closest('.pset-comp')) return;
     var card = t.closest('.pset-card');
     if(card) plannerSetCopyTo(card.getAttribute('data-setid'));
