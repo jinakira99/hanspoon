@@ -1274,7 +1274,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225U</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225V</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3056,7 +3056,11 @@ function hsSettingsDefaults(s){
   return s;
 }
 settings = hsSettingsDefaults(settings);
-function saveSettings(){ settings = hsSettingsDefaults(settings); saveJSON(LS_SETTINGS, settings); }
+/* FIX1225V: 저장할 때마다 개정 스탬프(_ts)를 올린다 — 다른 설정
+   화면(주문 모드·픽업 슬롯 등)이 하던 관례와 같다. 이게 없어서
+   플래너(세트·숨김·기준 주차) 편집이 부팅 중재에서 오래된 서버
+   복사본에 덮여 사라졌다 (Lee 신고 2026-12-25) */
+function saveSettings(){ settings = hsSettingsDefaults(settings); settings._ts = Date.now(); saveJSON(LS_SETTINGS, settings); }
 function chicagoParts(now){
   var parts = new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now || new Date());
   var o = {};
@@ -6319,8 +6323,27 @@ function cloudPatchFields(obj){
     .catch(function(){ return 'offline'; });
 }
 /* saveJSON 훅: 메뉴/주문/설정이 로컬에 저장되면 공유 저장소에도 쓴다 (디바운스) */
+/* FIX1225V: 클라우드 준비 전에 일어난 저장을 모아 뒀다가 준비가
+   끝나면 몰아서 보낸다 — 예전에는 준비 전 저장이 조용히 버려졌다 */
+function hsFlushPendingCloudSaves(){
+  var p = window.__hsPendingCloudSave;
+  if(!p) return;
+  window.__hsPendingCloudSave = null;
+  Object.keys(p).forEach(function(k){ try{ window.__hsCloudSave(k); }catch(e){} });
+}
 window.__hsCloudSave = function(key){
-  if(!cloudReady) return;
+  if(!cloudReady){
+    /* FIX1225V: 쓰기는 미뤄도 개정 스탬프는 지금 찍는다 — 부팅 때의
+       서버/로컬 중재가 오래된 서버 복사본을 최신으로 오인해 방금 한
+       편집을 덮지 않게 하기 위한 것 */
+    try{
+      if(key === LS_MENU && typeof hsMenuTsSet === 'function') hsMenuTsSet(Date.now());
+      else if(typeof LS_RECIPES !== 'undefined' && key === LS_RECIPES && typeof hsRecipeTsSet === 'function') hsRecipeTsSet(Date.now());
+      else if(typeof LS_STORY !== 'undefined' && key === LS_STORY && typeof hsStoryTsSet === 'function') hsStoryTsSet(Date.now());
+    }catch(e){}
+    if(key !== LS_ORDERS){ window.__hsPendingCloudSave = window.__hsPendingCloudSave || {}; window.__hsPendingCloudSave[key] = true; }
+    return;
+  }
   if(key === LS_ORDERS){
     /* 주문은 hanspoon/main이 아니라 hanspoon_orders 컬렉션으로 보낸다.
        동기화는 로그인한 관리자 + 컬렉션을 한 번 읽은 뒤에만 (삭제 전파는
@@ -6489,7 +6512,7 @@ function cloudInit(attempt){
       /* FIX1225A (항목 39): 첫 읽기가 실패하면 재시도한다 — 예전에는
          재시도 없이 시드 데이터 화면에서 영원히 멈췄다 */
       if((attempt || 0) < 3){ setTimeout(function(){ cloudInit((attempt || 0) + 1); }, [2000, 5000, 10000][attempt || 0]); }
-      else { cloudReady = true; storyLoading = false; cloudShowOffline(true); renderStory(); }
+      else { cloudReady = true; hsFlushPendingCloudSaves(); storyLoading = false; cloudShowOffline(true); renderStory(); }
       return;
     }
     var f = res.fields || {};
@@ -6534,6 +6557,7 @@ function cloudInit(attempt){
       seed.story = {__ts: hsStoryTsGet(), items: storyPosts};
     }
     cloudReady = true;
+    hsFlushPendingCloudSaves();
     if(Object.keys(seed).length) cloudPatchFields(seed).then(cloudWriteDone);
     var finish = function(){
       storyLoading = false;
@@ -8367,14 +8391,13 @@ function restoreViewState(){
     var keep = false;
     try{ keep = confirm(t('draftRestoreAsk')); }catch(e){}
     if(keep){
+      /* FIX1225V: 초안은 되살리되 보던 화면(탭)은 아래에서 그대로
+         복원한다 — 예전에는 무조건 메뉴 관리로 보내, 메뉴 구성/세트
+         구성에서 작업하다 새로고침하면 자꾸 메뉴 관리로 튕겼다
+         (Lee 신고 2026-12-25). 초안은 메뉴 관리 탭 안에 그대로
+         열려 있게 된다 */
       editingId = st.editingId;
       editDraft = st.draft;
-      showView('admin');
-      showAdminTab('menu');
-      var el = document.querySelector('.editor-card');
-      if(el) el.scrollIntoView({block:'start'});
-      saveViewState();
-      return;
     }
     /* 거절하면 초안은 버리고 아래에서 화면만 복원한다 */
   }
