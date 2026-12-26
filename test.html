@@ -1220,6 +1220,8 @@
           <p class="hint" id="flyerStateNote" style="margin-top:10px"></p>
           <label class="btn-secondary" style="display:block;text-align:center;margin-top:10px;cursor:pointer"><span data-i18n="flyerUpload">전단지 이미지 올리기</span><input type="file" id="flyerFile" accept="image/*" style="display:none" onchange="onFlyerFile(this)"></label>
           <div id="flyerUpStatus" style="font-size:13px;color:var(--muted);margin-top:8px"></div>
+          <button type="button" class="btn-primary" style="width:100%;margin-top:10px" onclick="flyerAiRequest()">AI 전단지 만들기</button>
+          <div id="flyerAiNote" style="font-size:13px;color:var(--muted);margin-top:8px"></div>
           <label class="ow-check" style="margin-top:12px"><input type="checkbox" id="flyerOnChk" onchange="onFlyerToggle(this)"><span data-i18n="flyerToggle">특집 전단지 표시</span></label>
         </div>
         <div style="margin-top:18px;text-align:left">
@@ -1294,7 +1296,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225ZD</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225ZE</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3238,13 +3240,14 @@ function renderCoverHeroStrip(){
        기존 미리보기가 그대로 동작한다. */
     var flyerEl = document.getElementById('coverFlyer');
     var seeAllEl = document.getElementById('coverSeeAll');
-    var flyerOn = !!(settings && settings.coverFlyerOn && typeof hsFlyerPhoto !== 'undefined' && hsFlyerPhoto);
+    var flyerPhotoEff = (typeof hsFlyerEffective === 'function') ? hsFlyerEffective() : ((typeof hsFlyerPhoto !== 'undefined' && hsFlyerPhoto) || '');
+    var flyerOn = !!(settings && settings.coverFlyerOn && flyerPhotoEff); /* FIX1225ZE: 직접 전단지가 없으면 AI 전단지로 표시 */
     if(flyerOn && flyerEl){
       wrap.classList.remove('hidden');
       strip.classList.add('hidden');
       flyerEl.classList.remove('hidden');
       var fimg = document.getElementById('coverFlyerImg');
-      if(fimg && fimg.getAttribute('src') !== hsFlyerPhoto) fimg.src = hsFlyerPhoto;
+      if(fimg && fimg.getAttribute('src') !== flyerPhotoEff) fimg.src = flyerPhotoEff;
       if(seeAllEl) seeAllEl.classList.add('hidden');
       return;
     }
@@ -7433,6 +7436,13 @@ document.addEventListener('error', function(e){
 /* ================= 대문 이미지 (관리자 업로드) ================= */
 var hsHeroPhoto = '';
 var hsFlyerPhoto = '';
+var hsFlyerAiPhoto = '';
+/* FIX1225ZE: 실효 전단지 — 직접 올린 전단지(hsFlyerPhoto)가 있으면
+   그것이 우선하고, 없을 때만 AI 전단지(hsFlyerAiPhoto)를 쓴다.
+   세트의 직접 사진(st.img) > AI 이미지(st.aiImg)와 같은 우선 규칙. */
+function hsFlyerEffective(){
+  return (typeof hsFlyerPhoto !== 'undefined' && hsFlyerPhoto) || (typeof hsFlyerAiPhoto !== 'undefined' && hsFlyerAiPhoto) || '';
+}
 /* ================= 한스푼 이야기 화면/관리 ================= */
 function storyDateStr(ts){
   try{ return new Date(ts).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', {year:'numeric', month:'long', day:'numeric'}); }catch(e){ return ''; }
@@ -8052,6 +8062,20 @@ function fetchFlyerPhoto(){
     else { window.__hsFlyerPhotoDone = true; renderCover(); }
   });
 }
+function fetchFlyerAiPhoto(){
+  /* FIX1225ZE: AI 전단지 사진(hanspoon_photos/flyer_ai) — 직접 올린
+     전단지가 없을 때만 실효 전단지가 된다. 도착하면 대문과 관리자
+     미리보기를 제자리에서 다시 그린다. 실패하면 최대 2회 재시도. */
+  fetch(fsPhotoDocUrl('flyer_ai')).then(function(r){ return r.ok ? r.json() : null; }).then(function(doc){
+    var v = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
+    window.__hsFlyerAiDone = true;
+    if(v){ hsFlyerAiPhoto = v; renderCoverHeroStrip(); renderAdminFlyer(); }
+  }).catch(function(){
+    window.__hsFlyerAiRetry = (window.__hsFlyerAiRetry || 0) + 1;
+    if(window.__hsFlyerAiRetry <= 2) setTimeout(fetchFlyerAiPhoto, 3000);
+    else window.__hsFlyerAiDone = true;
+  });
+}
 function applyHeroTitle(){
   var el = document.getElementById('coverHeroHead'); if(!el) return;
   var v = ((settings && settings.heroTitle) || '').trim();
@@ -8113,8 +8137,23 @@ function renderAdminFlyer(){
   var note = document.getElementById('flyerStateNote');
   var chk = document.getElementById('flyerOnChk');
   if(chk) chk.checked = !!(settings && settings.coverFlyerOn);
-  if(hsFlyerPhoto){ img.src = hsFlyerPhoto; img.style.display = 'block'; if(note) note.textContent = t('flyerOn'); }
+  /* FIX1225ZE: 미리보기는 실효 전단지(직접 올린 것 우선, 없으면 AI 전단지)를 보여준다 */
+  var eff = (typeof hsFlyerEffective === 'function') ? hsFlyerEffective() : hsFlyerPhoto;
+  if(eff){ img.src = eff; img.style.display = 'block'; if(note) note.textContent = hsFlyerPhoto ? t('flyerOn') : 'AI 전단지가 올라가 있습니다. 위 스위치를 켜면 대문의 이번 주 메뉴 자리에 표시됩니다. 직접 올린 전단지가 있으면 그쪽이 우선 표시됩니다.'; }
   else { img.removeAttribute('src'); img.style.display = 'none'; if(note) note.textContent = t('flyerOff'); }
+  /* FIX1225ZE: AI 전단지 요청 상태 안내 (세트 공개 패널과 같은 방식) */
+  var aiNote = document.getElementById('flyerAiNote');
+  if(aiNote){
+    var rq = (typeof settings !== 'undefined' && settings && settings.aiRequests && typeof settings.aiRequests === 'object' && !Array.isArray(settings.aiRequests)) ? settings.aiRequests.flyer : null;
+    if(rq && rq.status === 'requested'){
+      var dstr = '';
+      try{ dstr = new Date(rq.requestedAt).toLocaleString('ko-KR'); }catch(e){}
+      aiNote.textContent = 'AI 전단지 생성 요청됨: ' + dstr + ' — 전단지가 준비되면 자동으로 붙습니다.';
+    }
+    else if(rq && rq.status === 'done' && hsFlyerAiPhoto && !hsFlyerPhoto) aiNote.textContent = 'AI 전단지가 표시 중입니다.';
+    else if(rq && rq.status === 'done' && hsFlyerAiPhoto && hsFlyerPhoto) aiNote.textContent = 'AI 전단지도 준비되어 있지만, 직접 올린 전단지가 우선 표시됩니다.';
+    else aiNote.textContent = '';
+  }
 }
 function onFlyerFile(input){
   var file = input && input.files && input.files[0]; if(!file) return;
@@ -8144,6 +8183,28 @@ function onFlyerToggle(chk){
   settings._ts = Date.now();
   saveSettings();
   renderCoverHeroStrip();
+}
+/* FIX1225ZE: AI 전단지 만들기 — 세트 AI 이미지(W/Y)와 같은 방식.
+   요청은 settings.aiRequests.flyer(kind:'flyer')에 기록만 한다
+   (별도 컬렉션은 Firestore 규칙에 막혀 쓰지 않는다 — FIX1225Y).
+   실제 제작은 Muse가 요청을 받아 이번 주 인기 메뉴의 실제
+   사진으로 전단지를 합성해 hanspoon_photos/flyer_ai 문서에 붙이고,
+   settings.aiRequests.flyer 상태를 done으로 바꾼다. 직접 올린
+   전단지(flyer 문서)는 건드리지 않으며 계속 우선 표시된다. */
+function flyerAiRequest(){
+  if(typeof settings === 'undefined' || !settings) return;
+  if(!settings.aiRequests || typeof settings.aiRequests !== 'object' || Array.isArray(settings.aiRequests)) settings.aiRequests = {};
+  settings.aiRequests.flyer = {
+    setId: 'flyer',
+    label: '대문 전단지',
+    kind: 'flyer',
+    status: 'requested',
+    requestedAt: new Date().toISOString(),
+    items: []
+  };
+  settings.flyerAiReqAt = Date.now();
+  saveSettings();
+  renderAdminFlyer();
 }
 function setPhotoStatus(msg){
   var el = document.getElementById('photoUpStatus');
@@ -8324,6 +8385,7 @@ document.addEventListener('click', function(e){
 fetchFsPhotos();
 fetchHeroPhoto();
 fetchFlyerPhoto();
+fetchFlyerAiPhoto(); /* FIX1225ZE */
 setTimeout(fetchFsPhotos, 2500);
 setTimeout(fetchFsPhotos, 6000);
 /*__HS_FEEDBACK_END__*/
