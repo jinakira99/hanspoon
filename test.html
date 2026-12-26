@@ -1294,7 +1294,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225ZC</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225ZD</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3275,14 +3275,17 @@ function renderCoverHeroStrip(){
     };
     var stripHTML = '';
     if(typeof hsEnsureSections === 'function' && typeof menu !== 'undefined' && Array.isArray(menu)) hsEnsureSections();
-    if(typeof menuSections !== 'undefined' && menuSections && menuSections.length){
-      menuSections.forEach(function(s){
-        var items = vis.filter(function(m){ return hsEffectiveSec(m) === s.id; });
-        if(items.length) stripHTML += '<div class="cover-sec-title">' + esc(hsSecTitle(s.title)) + '</div>' + items.map(tileFn).join('');
+    /* FIX1225ZD: 대문 미리보기도 주문 화면과 같은 3그룹(일품/반찬/국)을
+       쓴다 — 옛 섹션(menuSections·메뉴의 sec 필드) 기준 그룹핑은 주문
+       화면과 어긋나 미리보기만 다르게 보였다 (반찬이 '반찬 세트/단품
+       반찬'으로 쪼개지고 국 그룹이 없었다). 타일 모양(cover-strip-item)과
+       소제목 양식(cover-sec-title)은 그대로 두고 그룹 출처만 맞췄다. */
+    if(typeof hsWeekMenuBuckets === 'function'){
+      hsWeekMenuBuckets().forEach(function(b){
+        stripHTML += '<div class="cover-sec-title">' + esc(hsSecTitle(b.title)) + '</div>' + b.items.map(tileFn).join('');
       });
-    } else {
-      stripHTML = vis.map(tileFn).join('');
     }
+    if(!stripHTML) stripHTML = vis.map(tileFn).join(''); /* 그룹 헬퍼가 없을 때만 기존 나열로 */
     strip.innerHTML = stripHTML;
   }
 }
@@ -3897,11 +3900,15 @@ function priceHTML(m){
    한 목록으로 붙인다. 그 주차에 플래너에서 숨긴 메뉴(plannerPlanHides)는
    빼고, 주차 구성이 비어 있으면 ''를 돌려줘 기존 표시로 폴백한다.
    단체 화면(renderGroupMenu)은 별도 렌더러라 이 헬퍼를 쓰지 않는다. */
-function hsWeekMenuGroupsHTML(cardFn){
-  if(typeof hsWeekMenuList !== 'function' || typeof plannerCatOf !== 'function') return '';
-  var ms = hsWeekMenuList(); /* FIX1225ZC: 표시 집합은 공통 헬퍼로 통일 */
-  if(!ms.length) return '';
-  ms = customerOrderedMenus(ms);
+/* ================= FIX1225ZD: 이번 주 메뉴 3그룹 버킷 (공통) =================
+   주문 화면(ZB)과 대문 "이번 주 메뉴" 미리보기가 같은 그룹을 쓰도록
+   버킷 계산을 한곳으로 모았다. 표시 집합·정렬은 hsWeekMenuList +
+   customerOrderedMenus로 주문 화면과 완전히 같고, 분류는 plannerCatOf:
+   '일품'은 일품, '국'은 국, 그 외(고기·해물·채소 반찬 전부)는 반찬
+   하나로 합친다. 그룹 규칙을 바꿀 일이 생기면 여기만 고친다. */
+function hsWeekMenuBuckets(){
+  if(typeof hsWeekMenuList !== 'function' || typeof plannerCatOf !== 'function') return [];
+  var ms = customerOrderedMenus(hsWeekMenuList());
   var buckets = { '일품': [], '반찬': [], '국': [] };
   ms.forEach(function(m){
     var c = plannerCatOf(m);
@@ -3909,10 +3916,19 @@ function hsWeekMenuGroupsHTML(cardFn){
     else if(c === '국') buckets['국'].push(m);
     else buckets['반찬'].push(m); /* 고기·해물·채소 반찬은 반찬 하나로 합친다 */
   });
-  var html = '';
+  var out = [];
   ['일품', '반찬', '국'].forEach(function(title){
-    var items = buckets[title];
-    if(items.length) html += '<h3 class="menu-sec-title">' + esc(hsSecTitle(title)) + '</h3>' + items.map(cardFn).join('');
+    if(buckets[title].length) out.push({ title: title, items: buckets[title] });
+  });
+  return out;
+}
+function hsWeekMenuGroupsHTML(cardFn){
+  if(typeof hsWeekMenuBuckets !== 'function') return '';
+  var bs = hsWeekMenuBuckets(); /* FIX1225ZD: 그룹 계산을 대문 미리보기와 공유 */
+  if(!bs.length) return '';
+  var html = '';
+  bs.forEach(function(b){
+    html += '<h3 class="menu-sec-title">' + esc(hsSecTitle(b.title)) + '</h3>' + b.items.map(cardFn).join('');
   });
   return html;
 }
