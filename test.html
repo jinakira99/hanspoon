@@ -540,6 +540,14 @@
 .pset-slotempty{margin:auto;font-size:12px;font-weight:700;color:#B4A98F}
 .pset-card.droppable .pset-slot{border-color:#F0A35E;cursor:pointer}
 .pset-overlabel{margin-top:10px;font-size:12.5px;font-weight:700;color:#8A8175}
+.pset-tray.pset-tray5{display:grid;grid-template-columns:1fr 1fr}
+.pset-slot.big5{grid-column:1;grid-row:2/5;min-height:150px}
+.pset-slot.med5{min-height:72px}
+.pset-slot.med5.m5-tl{grid-column:1;grid-row:1}
+.pset-slot.med5.m5-tr{grid-column:2;grid-row:1}
+.pset-slot.small5{grid-column:2;grid-row:2;min-height:34px}
+.pset-slot.med5.m5-br{grid-column:2;grid-row:3/5;min-height:104px}
+.pset-slot.small5 .pset-slotname{font-size:11.5px;padding:3px 4px}
 .pset-hint{margin-top:8px;font-size:12.5px;color:#9A917F;font-weight:600}
 .planner-empty{font-size:12.5px;color:#9A917F;padding:2px 0 4px}
 .planner-box-head{display:flex;align-items:center;justify-content:space-between}
@@ -1266,7 +1274,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225S</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225T</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -5564,7 +5572,6 @@ function plannerSetsHTML(){
   if(plannerSetRelabel()) _mig = true;
   if(_mig && typeof saveSettings === 'function') saveSettings();
   var html = '<p class="page-sub" style="margin-top:14px">위에는 선택한 주차에 나가는 메뉴가 메뉴 구성과 똑같이 보입니다. 세트를 추가한 뒤, 위 메뉴를 눌러 선택하고 넣을 칸을 누르면 그 칸에 복사되어 들어갑니다 — 위의 원본 메뉴는 그대로 남습니다. (시험 기능 — 아직 주문에는 나가지 않습니다)</p>';
-  html += '<div class="pset-addrow"><button type="button" onclick="plannerAddSet(\'banchan\')">+ 반찬 세트 추가</button><button type="button" onclick="plannerAddSet(\'dosirak\')">+ 도시락 세트 추가</button></div>';
   html += '<div class="pset-weekrow"><span style="font-weight:700;font-size:13.5px">주차 선택:</span>';
   for(var k = 0; k < 4; k++){
     var wn = ((anchorNum - 1 + k) % 4) + 1;
@@ -5572,6 +5579,8 @@ function plannerSetsHTML(){
   }
   html += '</div>';
   html += plannerSetSourceHTML(selWeek);
+  /* FIX1225T: 세트 추가 버튼은 이번 주 메뉴 아래, 세트 박스 위에 둔다 (Lee 2026-12-25) */
+  html += '<div class="pset-addrow"><button type="button" onclick="plannerAddSet(\'banchan\')">+ 반찬 세트 추가</button><button type="button" onclick="plannerAddSet(\'dosirak\')">+ 도시락 세트 추가</button></div>';
   if(plannerSetPickId){
     var pm = menuById(plannerSetPickId);
     html += '<div class="pset-pickbar"><span>\'' + esc(pm ? itemName(pm) : '') + '\' 선택됨 — 넣을 칸을 누르세요</span><button type="button" onclick="plannerSetCancelPick()">취소</button></div>';
@@ -5662,14 +5671,15 @@ function plannerSetRemoveItem(setId, mid){
 }
 
 /* ================= FIX1225R: 세트 박스 = 실제 용기 칸 (Lee 2026-12-25) =================
-   도시락 세트는 실제 도시락 용기와 같은 6칸 (위에 작은 칸 3개, 그 사이에
-   아주 작은 칸 1개, 아래 큰 칸 2개), 반찬 세트는 네 칸(2×2)으로 그린다.
+   도시락 세트 칸은 FIX1225T에서 실제 용기 사진에 맞춰 5칸으로 정정됐다
+   (왼쪽 아래 큰 칸 1개, 위 왼쪽부터 시계방향 중사이즈 칸 3개, 그 사이에
+   작은 칸 1개), 반찬 세트는 네 칸(2×2)으로 그린다.
    st.items의 원소는 {id, slot} — slot이 칸 번호이고, 칸에 다 들어가지 않은
    구성품은 slot -1로 남아 트레이 아래에 따로 표시된다 (지우지 않는다).
    상단 메뉴를 선택한 뒤 칸을 누르면 그 칸에 복사되고, 찬 칸을 누르면
    선택한 메뉴로 교체된다. 구성품 빼기는 기존 길게 누르기 그대로다. */
 function plannerSetSlotCount(st){
-  return (st && st.kind === 'dosirak') ? 6 : 4;
+  return (st && st.kind === 'dosirak') ? 5 : 4;
 }
 function plannerSetEntryId(e){
   if(typeof e === 'string') return e;
@@ -5686,12 +5696,18 @@ function plannerSetNormalize(st, anchorNum){
     changed = true;
   }
   var cap = plannerSetSlotCount(st);
+  /* FIX1225T: 도시락 칸 배치가 6칸에서 실제 용기 5칸으로 바뀌었다 — trayV가
+     없는 도시락 세트는 구 배정을 버리고 구성품 순서대로 큰 칸(0) → 중 칸
+     좌상(1) → 중 칸 우상(2) → 작은 칸(3) → 중 칸 우하(4)에 한 번만 다시
+     앉힌다. trayV를 남긴 뒤에는 명시 슬롯을 그대로 보존한다. */
+  var reseat = (st.kind === 'dosirak' && st.trayV !== 2);
+  if(reseat) changed = true;
   var used = {}, seen = {}, out = [];
   st.items.forEach(function(e){
     var mid = plannerSetEntryId(e);
     if(!mid || seen[mid]){ changed = true; return; }
     seen[mid] = true;
-    var slot = (e && typeof e === 'object' && typeof e.slot === 'number' && isFinite(e.slot)) ? Math.floor(e.slot) : -1;
+    var slot = reseat ? -1 : ((e && typeof e === 'object' && typeof e.slot === 'number' && isFinite(e.slot)) ? Math.floor(e.slot) : -1);
     if(slot < 0 || slot >= cap || used[slot]){
       slot = -1;
       for(var i = 0; i < cap; i++){ if(!used[i]){ slot = i; break; } }
@@ -5700,6 +5716,7 @@ function plannerSetNormalize(st, anchorNum){
     if(typeof e !== 'object' || !e || e.id !== mid || e.slot !== slot) changed = true;
     out.push({ id: mid, slot: slot });
   });
+  if(reseat) st.trayV = 2;
   if(changed) st.items = out;
   return changed;
 }
@@ -5754,33 +5771,40 @@ function plannerSetCopyToSlot(setId, slotIdx){
 
 /* ================= FIX1225G: 도시락 세트 구성품 숨김 ================= */
 function plannerSetCompHTML(st, comps){
-  /* FIX1225R: 세트 박스를 실제 용기 모양의 칸으로 그린다 — 도시락은 작은 칸
-     3개 + 아주 작은 칸 1개 + 큰 칸 2개(6칸), 반찬 세트는 네 칸(2×2).
-     어느 칸에 무엇이 들었는지는 st.items의 slot이 정하고, 칸에 다 들어가지
-     않은 구성품은 트레이 아래에 따로 표시한다. 큰 칸은 사진+이름, 작은 칸은
-     이름 위주로 보여 칸이 작아도 무슨 메뉴인지 읽을 수 있게 한다. */
+  /* FIX1225T: 도시락 트레이를 실제 용기 사진과 같은 5칸으로 그린다 —
+     왼쪽 아래 큰 칸 1개(슬롯 0), 위 왼쪽부터 시계방향으로 중사이즈 칸
+     3개(슬롯 1 좌상 · 슬롯 2 우상 · 슬롯 4 우하), 그 사이에 작은 칸
+     1개(슬롯 3 우중). 반찬 세트는 네 칸(2×2) 그대로다. 큰 칸·중 칸은
+     사진+이름, 작은 칸은 이름 위주로 보여 칸이 작아도 무슨 메뉴인지
+     읽을 수 있게 한다. 칸에 다 들어가지 않은 구성품은 트레이 아래에
+     따로 표시한다. */
   plannerSetNormalize(st);
   var slots = plannerSetSlotMenus(st);
   function cell(i, cls){
     var m = slots[i];
     if(m){
-      var inner = (cls === 'big' || cls === 'cell')
+      var inner = (cls.indexOf('small5') < 0)
         ? adminTileThumbHTML(m) + '<div class="mtile-namebar">' + esc(itemName(m)) + '</div>'
         : '<div class="pset-slotname">' + esc(itemName(m)) + '</div>';
       return '<div class="pset-slot filled ' + cls + ' pset-comp" data-setid="' + st.id + '" data-slot="' + i + '" data-mid="' + m.id + '">' + inner + '</div>';
     }
     return '<div class="pset-slot ' + cls + '" data-setid="' + st.id + '" data-slot="' + i + '"><div class="pset-slotempty">빈 칸</div></div>';
   }
-  var html = '<div class="pset-tray">';
+  var html = '';
   if(st.kind === 'dosirak'){
-    html += '<div class="pset-trow">' + cell(0, 'small') + cell(1, 'small') + cell(2, 'small') + '</div>';
-    html += '<div class="pset-trow">' + cell(3, 'tiny') + '</div>';
-    html += '<div class="pset-trow">' + cell(4, 'big') + cell(5, 'big') + '</div>';
+    html += '<div class="pset-tray pset-tray5">'
+      + cell(0, 'big5')
+      + cell(1, 'med5 m5-tl')
+      + cell(2, 'med5 m5-tr')
+      + cell(3, 'small5')
+      + cell(4, 'med5 m5-br')
+      + '</div>';
   } else {
-    html += '<div class="pset-trow">' + cell(0, 'cell') + cell(1, 'cell') + '</div>';
-    html += '<div class="pset-trow">' + cell(2, 'cell') + cell(3, 'cell') + '</div>';
+    html += '<div class="pset-tray">'
+      + '<div class="pset-trow">' + cell(0, 'cell') + cell(1, 'cell') + '</div>'
+      + '<div class="pset-trow">' + cell(2, 'cell') + cell(3, 'cell') + '</div>'
+      + '</div>';
   }
-  html += '</div>';
   var over = plannerSetOverflowMenus(st);
   if(over.length){
     html += '<div class="pset-overlabel">칸에 다 들어가지 않은 구성품 ' + over.length + '개</div>';
