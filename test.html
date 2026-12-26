@@ -193,8 +193,13 @@
   .menu-badge{
     display:inline-block;vertical-align:2px;margin-left:6px;
     background:#E8590C;border:1px solid #E8590C;color:#fff;
-    font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;
+    font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;
   }
+  /* FIX1225ZI: 조리 전 밀키트/조리후 쌍이 모바일에서도 한눈에
+     갈리도록 — 메뉴 이름은 단어 중간에서 끊지 않고, 뱃지는
+     줄이 바뀌어도 온전한 알약 모양을 유지한다 */
+  .menu-name{word-break:keep-all}
+  .menu-name .menu-badge{flex:none}
   .menu-desc{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
   .menu-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}
   .menu-price{font-size:16px;font-weight:700;color:var(--green)}
@@ -547,7 +552,8 @@
 .pset-pubstat.ok{color:#1E7B34}
 .pset-pubstat.no{color:#B08900}
 .pset-comptext{margin-top:8px;font-size:13px;color:#5A5348;line-height:1.55}
-.menu-setcomps{font-size:13px;color:#5A5348;line-height:1.55;margin-top:3px}
+.menu-setcomps{font-size:13px;color:#5A5348;line-height:1.55;margin-top:3px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.cart-setcomps{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px;white-space:normal;overflow-wrap:break-word}
 .pset-tray{margin-top:10px;border:2px solid #D9CFBB;border-radius:14px;padding:8px;background:#fff;display:flex;flex-direction:column;gap:6px}
 .pset-trow{display:flex;gap:6px}
 .pset-slot{flex:1 1 0;min-width:0;border:1.5px dashed #D9CFBB;border-radius:9px;background:#FBF8F2;display:flex;flex-direction:column;overflow:hidden}
@@ -936,8 +942,8 @@
         <div class="cover-week-head">
           <button type="button" class="cover-seeall" id="coverSeeAll" onclick="showView('menu')" data-i18n="seeAllBtn">전체 보기</button>
         </div>
-        <div class="cover-strip" id="coverStrip"></div>
         <div id="coverFlyer" class="hidden"><img id="coverFlyerImg" style="width:100%;border-radius:12px;display:block" alt=""></div>
+        <div class="cover-strip" id="coverStrip"></div>
       </div>
     </div>
   </section>
@@ -1046,7 +1052,7 @@
         <label class="flabel" for="custPhone"><span data-i18n="phoneLabel">전화번호</span> <span class="req">*</span></label>
         <input type="tel" id="custPhone" placeholder="630-555-1234" autocomplete="tel" oninput="if(window.__hsCartSyncSoon)window.__hsCartSyncSoon()">
         <div class="hint" data-i18n="phoneHint">확인 문자와 다음 주문 알림을 받을 수 있는 정확한 번호를 입력해 주세요.</div>
-        <div class="hint sms-consent">주문 관련 문자 수신에 동의합니다 — By entering your phone number, you agree to receive order-related text messages from HanSpoon at (331) 333-5390. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</div>
+        <div class="hint sms-consent" data-i18n="smsConsent">주문 관련 문자 수신에 동의합니다 — By entering your phone number, you agree to receive order-related text messages from HanSpoon at (331) 333-5390. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</div>
         <div id="checkoutVerify"></div>
       </div>
     </div>
@@ -1297,7 +1303,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225ZH</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225ZI</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2760,7 +2766,7 @@ ko:{
   asClose2hLabel:'마감 전 알림', asHoursLabel:'마감 전 알림 시간', asHoursUnit:'시간 전', asCloseLabel:'마감될 때', asSaved:'저장되었습니다.',
   asNote:'설정한 시각에 지난 손님 전체에게 자동으로 발송됩니다. (STOP 수신거부 제외)',
   menuTitle:'메뉴', menuSub:'수량을 골라 담아 주세요. (조리전) 표시는 밀키트입니다.',
-  kitBadge:'조리 전 밀키트', emptyMenu:'이번 주 메뉴가 아직 준비 중입니다.',
+  kitBadge:'조리 전 밀키트', smsConsent:'주문 관련 문자 수신에 동의합니다 — By entering your phone number, you agree to receive order-related text messages from HanSpoon at (331) 333-5390. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.', emptyMenu:'이번 주 메뉴가 아직 준비 중입니다.',
   viewCart:'장바구니 보기', itemsCount:'총 {n}개',
   cartTitle:'장바구니', cartSub:'담은 메뉴를 확인하고 수량을 조절할 수 있습니다.',
   cartEmpty:'장바구니가 비어 있습니다.', subtotal:'소계', total:'합계',
@@ -2872,7 +2878,7 @@ en:{
   asClose2hLabel:'Before-close reminder', asHoursLabel:'Reminder time', asHoursUnit:'hours before close', asCloseLabel:'When ordering closes', asSaved:'Saved.',
   asNote:'Automatically sent to all past customers at the set times. (STOP opt-outs excluded)',
   menuTitle:"Menu", menuSub:'Choose quantities to add. Items marked "Meal kit" need cooking at home.',
-  kitBadge:'Uncooked meal kit', emptyMenu:"This week's menu is not ready yet.",
+  kitBadge:'Uncooked meal kit', smsConsent:'By entering your phone number, you agree to receive order-related text messages from HanSpoon at (331) 333-5390. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.', emptyMenu:"This week's menu is not ready yet.",
   viewCart:'View Cart', itemsCount:'{n} items',
   cartTitle:'Your Cart', cartSub:'Review your items and adjust quantities.',
   cartEmpty:'Your cart is empty.', subtotal:'Subtotal', total:'Total',
@@ -3245,17 +3251,18 @@ function renderCoverHeroStrip(){
     var flyerOn = !!(settings && settings.coverFlyerOn && flyerPhotoEff); /* FIX1225ZE: 직접 전단지가 없으면 AI 전단지로 표시 */
     if(flyerOn && flyerEl){
       wrap.classList.remove('hidden');
-      strip.classList.add('hidden');
       flyerEl.classList.remove('hidden');
       var fimg = document.getElementById('coverFlyerImg');
       if(fimg && fimg.getAttribute('src') !== flyerPhotoEff) fimg.src = flyerPhotoEff;
-      if(seeAllEl) seeAllEl.classList.add('hidden');
-      return;
-    }
-    if(flyerEl) flyerEl.classList.add('hidden');
+      /* FIX1225ZI: 전단지가 떠도 이번 주 메뉴 띠와 [전체 보기] 버튼을
+         함께 보여준다 — 예전 분기는 띠를 숨기고 여기서 return해,
+         전단지를 켜면 대문에서 이번 주 메뉴가 통째로 사라졌다.
+         띠는 아래 공통 경로가 그대로 그리므로 여기서는 전단지
+         표시만 맞추고 내려간다. */
+    } else if(flyerEl) flyerEl.classList.add('hidden');
     /* FIX1225A (항목 39): 전단지 스위치가 켜져 있는데 사진이 아직
        도착 전이면, 엉뚱한 메뉴 미리보기 대신 로딩을 보여준다 */
-    if(settings && settings.coverFlyerOn && !window.__hsFlyerPhotoDone){
+    if(!flyerOn && settings && settings.coverFlyerOn && !window.__hsFlyerPhotoDone){ /* FIX1225ZI: 전단지가 이미 표시 중이면 로딩으로 덮지 않는다 */
       strip.innerHTML = '<p class="page-sub" style="text-align:center;padding:18px 0">' + esc(t('coverLoading')) + '</p>';
       wrap.classList.remove('hidden');
       if(seeAllEl) seeAllEl.classList.add('hidden');
@@ -3428,7 +3435,17 @@ function hsWindowText(){
 function t(key){ return (STR[lang] && STR[lang][key]) || STR.ko[key] || key; }
 function money(n){ return '$' + n.toLocaleString('en-US'); }
 function menuById(id){ for(var i=0;i<menu.length;i++){ if(menu[i].id===id) return menu[i]; } return null; }
-function itemName(m){ return lang === 'en' ? hsTrText(m.nameKo, '') : m.nameKo; }
+function itemName(m){
+  if(lang !== 'en') return m.nameKo;
+  /* FIX1225ZI: 영문 모드에서는 메뉴 데이터의 영문명(nameEn)을 먼저
+     쓴다. 자동번역 캐시(hsTrText)는 오역이 있어(예: 석박지 →
+     'Barren land (limited)') 사람이 채운 nameEn이 있으면 그것을
+     정본으로 삼고, 비어 있거나 플레이스홀더·한글이면 자동번역으로
+     폴백한다. */
+  var en = (m && m.nameEn) ? String(m.nameEn).trim() : '';
+  if(en && !/xxxx/i.test(en) && !/[\uac00-\ud7a3]/.test(en)) return en;
+  return hsTrText(m.nameKo, '');
+}
 function itemNameSub(m){ return lang === 'en' ? m.nameKo : ''; }
 function itemDesc(m){ return lang === 'en' ? hsTrText(m.descKo, '') : m.descKo; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -3984,6 +4001,25 @@ function renderCartBar(){
 }
 
 /* ================= 장바구니 화면 ================= */
+/* FIX1225ZI: 장바구니·주문 확인의 세트 구성품 줄 — 주문 저장 때
+   남기는 것과 같은 스냅샷(hsOrderItemSnap의 setComps)을 장바구니
+   항목에서 만들어 메뉴명 + 양(amt)으로 보여준다. 세트가 아닌
+   일반 메뉴 항목에서는 빈 문자열이라 표시가 바뀌지 않는다. */
+function hsCartSetCompsHTML(e){
+  if(!e || !e.item || !e.item.isPset || typeof hsOrderItemSnap !== 'function') return '';
+  var snap = hsOrderItemSnap(e);
+  if(!snap || !Array.isArray(snap.setComps) || !snap.setComps.length) return '';
+  var parts = snap.setComps.map(function(c){
+    var nm = c.nameKo || c.id || '';
+    if(typeof lang !== 'undefined' && lang === 'en' && typeof menuById === 'function'){
+      var cm = menuById(c.id);
+      if(cm) nm = itemName(cm); /* 영문 모드에서는 구성품 메뉴의 영문명으로 */
+    }
+    return esc(nm) + (c.amt ? ' ' + esc(c.amt) : '');
+  });
+  if(!parts.length) return '';
+  return '<div class="cart-setcomps">' + parts.join(' · ') + '</div>';
+}
 function renderCart(){
   /* FIX1220E: 장바구니를 그릴 때마다 배달 안내 문구도 토글 상태에 맞춘다 */
   hsDelivNoteSync();
@@ -4004,7 +4040,7 @@ function renderCart(){
       '<img class="cart-thumb" data-hsphoto="' + esc(m.id) + '" src="' + esc(photoSrc(m)) + '" alt="' + esc(itemName(m)) + '">' +
       '<div class="cart-line-info">' +
         '<div class="cart-line-name">' + esc(itemName(m)) + '</div>' +
-        '<div class="cart-line-price">' + money(m.price) + '</div>' +
+        '<div class="cart-line-price">' + money(m.price) + '</div>' + hsCartSetCompsHTML(e) + /* FIX1225ZI: 세트면 구성품 줄 */
       '</div>' +
       '<div class="cart-line-right">' +
         '<button type="button" class="remove-btn" onclick="removeLine(\'' + m.id + '\')" aria-label="remove">×</button>' +
@@ -4121,7 +4157,7 @@ function renderSummary(){
   } else {
     var fee = hsDelivFeeFor(cartTotal(), fulfill);
     box.innerHTML = entries.map(function(e){
-      return '<div class="summary-line"><span>' + esc(itemName(e.item)) + ' × ' + e.qty + '</span><span>' + money(e.item.price * e.qty) + '</span></div>';
+      return '<div class="summary-line"><span>' + esc(itemName(e.item)) + ' × ' + e.qty + '</span><span>' + money(e.item.price * e.qty) + '</span></div>' + hsCartSetCompsHTML(e); /* FIX1225ZI: 세트면 구성품 줄 */
     }).join('') +
     (fee > 0 ? '<div class="summary-line"><span>' + esc(t('delivFeeLine')) + '</span><span>' + money(fee) + '</span></div>' : '') +
     '<div class="summary-line total"><span>' + esc(t('total')) + '</span><span>' + money(cartTotal() + fee) + '</span></div>';
