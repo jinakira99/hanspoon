@@ -527,6 +527,7 @@
 .pset-src.picked{outline:3px solid #E8590C;outline-offset:1px}
 .pset-card.droppable{border-color:#E8590C;box-shadow:0 0 0 2px #FBD9B8;cursor:pointer}
 .pset-pickbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:10px;background:#FFF4E8;border:1.5px solid #E8590C;font-weight:700;font-size:13.5px;color:#8A4B12}
+.pset-notice{margin-top:12px;padding:10px 12px;border-radius:10px;background:#EEF4FF;border:1.5px solid #7FA8E0;font-weight:700;font-size:13.5px;color:#274B7A;line-height:1.5}
 .pset-pickbar button{margin-left:auto;flex:none;padding:6px 12px;border-radius:8px;border:1.5px solid #E8590C;background:#fff;color:#E8590C;font-weight:800;font-size:13px;cursor:pointer}
 .pset-pub{margin-top:12px;border-top:1.5px dashed #E7E0D2;padding-top:12px}
 .pset-pubtitle{font-weight:800;font-size:14.5px;color:#5A5348;margin-bottom:8px}
@@ -1288,7 +1289,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225W</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225X</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -5586,6 +5587,7 @@ function plannerSetComponents(st, wn){
 function plannerSetsSetWeek(n){
   plannerSetsWeekSel = n;
   plannerSetPickId = ''; /* FIX1225Q: 주차를 바꾸면 선택 해제 */
+  plannerSetNotice = ''; /* FIX1225X: 공지도 함께 지운다 */
   var el = document.getElementById('adminPsets');
   if(el) el.innerHTML = plannerSetsHTML();
 }
@@ -5617,6 +5619,9 @@ function plannerSetsHTML(){
     var pm = menuById(plannerSetPickId);
     html += '<div class="pset-pickbar"><span>\'' + esc(pm ? itemName(pm) : '') + '\' 선택됨 — 넣을 칸을 누르세요</span><button type="button" onclick="plannerSetCancelPick()">취소</button></div>';
   }
+  if(plannerSetNotice){
+    html += '<div class="pset-notice">' + esc(plannerSetNotice) + '</div>';
+  }
   if(!sets.length) html += '<div class="empty-note" style="margin-top:14px">아직 만든 세트가 없습니다. 위 버튼으로 추가하세요.</div>';
   sets.forEach(function(st){
     var items = plannerSetItemsOf(st);
@@ -5639,6 +5644,24 @@ function plannerSetsHTML(){
    바뀌고 세트 내용 자체는 바뀌지 않는다. 구성품 빼기는 기존과 같은 길게
    누르기이고, 복사 모델에서는 items에서 제거하는 것으로 동작한다. */
 var plannerSetPickId = '';
+/* FIX1225X: 복사 결과·차단 이유 공지 (재렌더에도 유지된다) */
+var plannerSetNotice = '';
+function plannerSetSlotName(st, idx){
+  if(st && st.kind === 'dosirak'){
+    var names = ['큰 칸', '왼쪽 위 칸', '오른쪽 위 칸', '가운데 작은 칸', '오른쪽 아래 칸'];
+    return names[idx] || ((idx + 1) + '번 칸');
+  }
+  return (idx + 1) + '번 칸';
+}
+function plannerSetDupWhere(st, mid){
+  var where = '';
+  (Array.isArray(st.items) ? st.items : []).forEach(function(e){
+    if(plannerSetEntryId(e) !== mid) return;
+    if(e && typeof e.slot === 'number' && e.slot >= 0) where = plannerSetSlotName(st, e.slot);
+    else if(!where) where = '칸 아래 구성품 목록';
+  });
+  return where;
+}
 function plannerSetRerender(){
   var el = document.getElementById('adminPsets');
   if(el) el.innerHTML = plannerSetsHTML();
@@ -5675,10 +5698,12 @@ function plannerSetPick(mid){
   var wn = plannerSetsWeekSel || plannerWeekNumberFor(plannerAnchorMonday());
   if(plannerPlanHidesFor(wn).indexOf(mid) >= 0) return;
   plannerSetPickId = (plannerSetPickId === mid) ? '' : mid;
+  plannerSetNotice = '';
   plannerSetRerender();
 }
 function plannerSetCancelPick(){
   plannerSetPickId = '';
+  plannerSetNotice = '';
   plannerSetRerender();
 }
 function plannerSetCopyTo(setId){
@@ -5690,9 +5715,14 @@ function plannerSetCopyTo(setId){
   for(var i = 0; i < slots.length; i++){
     if(!slots[i]){ plannerSetCopyToSlot(setId, i); return; }
   }
-  /* 빈 칸이 없으면 선택을 유지한다 — 넣을 칸을 직접 누르면 그 칸으로 교체된다 */
+  /* FIX1225X: 빈 칸이 없으면 조용히 두지 말고 이유와 교체 방법을 알린다
+     (선택은 유지한다 — 넣을 칸을 직접 누르면 그 칸으로 교체된다) */
+  var pm = menuById(plannerSetPickId);
+  plannerSetNotice = '빈 칸이 없습니다 — 넣을 칸을 직접 누르면 그 칸의 메뉴와 교체됩니다. (선택한 메뉴: ' + (pm ? itemName(pm) : '') + ')';
+  plannerSetRerender();
 }
 function plannerSetRemoveItem(setId, mid){
+  plannerSetNotice = ''; /* FIX1225X */
   var st = plannerSetsList().find(function(s){ return s.id === setId; });
   if(!st || !Array.isArray(st.items)) return;
   var i = -1;
@@ -5790,13 +5820,26 @@ function plannerSetCopyToSlot(setId, slotIdx){
   if(!Array.isArray(st.items)) st.items = [];
   var cap = plannerSetSlotCount(st);
   if(typeof slotIdx !== 'number' || isNaN(slotIdx) || slotIdx < 0 || slotIdx >= cap) return;
-  var dup = st.items.some(function(e){ return plannerSetEntryId(e) === plannerSetPickId; });
-  if(!dup){
-    var ex = null;
-    st.items.forEach(function(e){ if(e && e.slot === slotIdx) ex = e; });
-    if(ex) ex.id = plannerSetPickId;
-    else st.items.push({ id: plannerSetPickId, slot: slotIdx });
+  var pm = menuById(plannerSetPickId);
+  var pname = pm ? itemName(pm) : '';
+  /* FIX1225X: 이미 세트에 있는 메뉴는 조용히 막지 말고 어느 칸에 있는지
+     알린다 (Lee 신고: 유채나물무침이 가운데 작은 칸에 이미 있는데 눌러도
+     아무 반응이 없어 복사가 안 되는 것처럼 보였다) */
+  var where = plannerSetDupWhere(st, plannerSetPickId);
+  if(where){
+    plannerSetNotice = "'" + pname + "' 메뉴는 이미 이 세트에 들어 있습니다 — " + where + "에 있습니다. 같은 메뉴는 두 칸에 넣을 수 없습니다.";
+    plannerSetPickId = '';
+    plannerSetRerender();
+    return;
   }
+  var ex = null;
+  st.items.forEach(function(e){ if(e && e.slot === slotIdx) ex = e; });
+  var replaced = null;
+  if(ex){ replaced = menuById(plannerSetEntryId(ex)); ex.id = plannerSetPickId; }
+  else st.items.push({ id: plannerSetPickId, slot: slotIdx });
+  plannerSetNotice = replaced
+    ? plannerSetSlotName(st, slotIdx) + "의 메뉴가 '" + pname + "'(으)로 교체됐습니다."
+    : "'" + pname + "' 메뉴가 " + plannerSetSlotName(st, slotIdx) + "에 들어갔습니다.";
   plannerSetPickId = '';
   saveSettings();
   plannerSetRerender();
