@@ -1247,7 +1247,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225K</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1225L</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -5231,7 +5231,7 @@ function menuListHTML(){
   return html;
 }
 /* FIX1225E (테스트 전용): 메뉴 플래너 — 분류 버튼 + 순환 박스 + 드래그 이동 */
-var PLANNER_CATMAP = {"m1": "국", "m10": "반찬", "m11": "반찬", "m12": "일품", "m2": "일품", "m3": "국", "m4": "반찬", "m5": "반찬", "m6": "일품", "m7": "일품", "m8": "일품", "m9": "일품", "s1": "일품", "s10": "일품", "s100": "일품", "s101": "일품", "s102": "일품", "s103": "일품", "s104": "국", "s105": "일품", "s106": "일품", "s107": "반찬", "s109": "반찬", "s11": "일품", "s110": "반찬", "s111": "반찬", "s112": "반찬", "s113": "반찬", "s114": "반찬", "s115": "반찬", "s116": "반찬", "s117": "반찬", "s118": "반찬", "s119": "반찬", "s12": "일품", "s120": "반찬", "s121": "반찬", "s122": "반찬", "s123": "반찬", "s124": "반찬", "s125": "반찬", "s126": "일품", "s127": "일품", "s128": "반찬", "s129": "반찬", "s13": "일품", "s130": "일품", "s131": "일품", "s132": "일품", "s133": "일품", "s134": "일품", "s135": "일품", "s136": "일품", "s137": "일품", "s138": "일품", "s139": "일품", "s14": "일품", "s140": "일품", "s141": "일품", "s142": "일품", "s143": "일품", "s144": "일품", "s145": "일품", "s146": "반찬", "s147": "반찬", "s148": "반찬", "s149": "반찬", "s15": "일품", "s150": "반찬", "s151": "반찬", "s152": "반찬", "s153": "국", "s154": "일품", "s155": "일품", "s156": "반찬", "s157": "일품", "s158": "반찬", "s159": "일품", "s16": "일품", "s160": "일품", "s161": "일품", "s162": "일품", "s163": "반찬", "s164": "일품", "s165": "일품", "s166": "국", "s167": "일품", "s168": "일품", "s17": "일품", "s170": "반찬", "s171": "반찬", "s172": "일품", "s173": "반찬", "s174": "일품", "s175": "반찬", "s176": "국", "s177": "반찬", "s178": "반찬", "s179": "반찬", "s18": "일품", "s180": "반찬", "s181": "국", "s182": "국", "s183": "일품", "s184": "반찬", "s185": "일품", "s186": "일품", "s187": "일품", "s188": "일품", "s189": "반찬", "s19": "일품", "s190": "반찬", "s191": "반찬", "s192": "반찬", "s193": "반찬", "s194": "반찬", "s196": "반찬", "s197": "반찬", "s198": "반찬", "s199": "반찬", "s2": "일품", "s20": "반찬", "s200": "반찬", "s201": "일품", "s21": "일품", "s22": "일품", "s23": "일품", "s24": "반찬", "s25": "반찬", "s26": "일품", "s27": "반찬", "s28": "국", "s29": "국", "s3": "일품", "s30": "일품", "s31": "반찬", "s32": "일품", "s33": "일품", "s34": "일품", "s35": "일품", "s36": "반찬", "s37": "일품", "s38": "일품", "s39": "일품", "s4": "일품", "s40": "일품", "s41": "일품", "s42": "일품", "s43": "국", "s44": "반찬", "s45": "반찬", "s46": "국", "s47": "국", "s48": "국", "s49": "국", "s5": "일품", "s50": "반찬", "s51": "일품", "s52": "일품", "s53": "반찬", "s54": "국", "s55": "일품", "s56": "일품", "s57": "국", "s58": "국", "s59": "국", "s6": "국", "s60": "반찬", "s61": "일품", "s62": "일품", "s63": "반찬", "s64": "일품", "s65": "일품", "s66": "일품", "s67": "일품", "s68": "일품", "s69": "일품", "s7": "국", "s70": "일품", "s71": "반찬", "s72": "일품", "s73": "국", "s74": "일품", "s75": "반찬", "s76": "일품", "s77": "일품", "s78": "일품", "s79": "일품", "s8": "반찬", "s80": "일품", "s81": "반찬", "s82": "반찬", "s83": "반찬", "s84": "국", "s85": "반찬", "s86": "반찬", "s87": "반찬", "s88": "반찬", "s89": "반찬", "s9": "일품", "s90": "반찬", "s91": "국", "s92": "국", "s93": "국", "s94": "국", "s95": "국", "s96": "국", "s97": "반찬", "s98": "일품", "s99": "일품", "umxgm5n5c370": "반찬", "umxm8x64669": "국", "umxml7wfy539": "반찬", "umxmmd9fm83": "일품", "umxmpe34w723": "일품", "umxwlw3e335": "일품", "umxwlxkf2950": "반찬", "umxwma61g283": "일품", "umxwmbd0p165": "일품", "umxwmk5qr205": "일품", "umxwmldpz494": "일품", "umxwtwa6k543": "일품", "umxwub8rf598": "일품", "umxwuc0lh830": "반찬"};
+var PLANNER_CATMAP = {"m1": "국", "m10": "반찬", "m11": "반찬", "m12": "일품", "m2": "일품", "m3": "국", "m4": "반찬", "m5": "반찬", "m6": "일품", "m7": "일품", "m8": "일품", "m9": "일품", "s1": "일품", "s10": "일품", "s100": "일품", "s101": "일품", "s102": "일품", "s103": "일품", "s104": "국", "s105": "일품", "s106": "일품", "s107": "반찬", "s109": "반찬", "s11": "일품", "s110": "반찬", "s111": "반찬", "s112": "반찬", "s113": "반찬", "s114": "반찬", "s115": "반찬", "s116": "반찬", "s117": "반찬", "s118": "반찬", "s119": "반찬", "s12": "일품", "s120": "반찬", "s121": "반찬", "s122": "반찬", "s123": "반찬", "s124": "반찬", "s125": "반찬", "s126": "일품", "s127": "일품", "s128": "반찬", "s129": "반찬", "s13": "일품", "s130": "일품", "s131": "일품", "s132": "일품", "s133": "일품", "s134": "일품", "s135": "일품", "s136": "일품", "s137": "일품", "s138": "일품", "s139": "일품", "s14": "일품", "s140": "일품", "s141": "일품", "s142": "일품", "s143": "일품", "s144": "일품", "s145": "일품", "s146": "반찬", "s147": "반찬", "s148": "반찬", "s149": "반찬", "s15": "일품", "s150": "반찬", "s151": "반찬", "s152": "반찬", "s153": "국", "s154": "일품", "s155": "일품", "s156": "반찬", "s157": "일품", "s158": "반찬", "s159": "일품", "s16": "일품", "s160": "일품", "s161": "일품", "s162": "일품", "s163": "반찬", "s164": "일품", "s165": "일품", "s166": "국", "s167": "일품", "s168": "일품", "s17": "일품", "s170": "반찬", "s171": "반찬", "s172": "일품", "s173": "반찬", "s174": "일품", "s175": "반찬", "s176": "국", "s177": "반찬", "s178": "반찬", "s179": "반찬", "s18": "일품", "s180": "반찬", "s181": "국", "s182": "국", "s183": "일품", "s184": "반찬", "s185": "일품", "s186": "일품", "s187": "일품", "s188": "일품", "s189": "반찬", "s19": "일품", "s190": "반찬", "s191": "반찬", "s192": "반찬", "s193": "반찬", "s194": "반찬", "s196": "반찬", "s197": "반찬", "s198": "반찬", "s199": "반찬", "s2": "일품", "s20": "반찬", "s200": "반찬", "s201": "일품", "s21": "일품", "s22": "일품", "s23": "일품", "s24": "반찬", "s25": "반찬", "s26": "일품", "s27": "반찬", "s28": "국", "s29": "국", "s3": "일품", "s30": "일품", "s31": "반찬", "s32": "일품", "s33": "일품", "s34": "일품", "s35": "일품", "s36": "반찬", "s37": "일품", "s38": "일품", "s39": "일품", "s4": "일품", "s40": "일품", "s41": "일품", "s42": "일품", "s43": "국", "s44": "반찬", "s45": "반찬", "s46": "국", "s47": "국", "s48": "국", "s49": "국", "s5": "일품", "s50": "반찬", "s51": "일품", "s52": "일품", "s53": "반찬", "s54": "국", "s55": "일품", "s56": "일품", "s57": "국", "s58": "국", "s59": "국", "s6": "국", "s60": "반찬", "s61": "일품", "s62": "일품", "s63": "반찬", "s64": "일품", "s65": "일품", "s66": "일품", "s67": "일품", "s68": "일품", "s69": "일품", "s7": "국", "s70": "일품", "s71": "반찬", "s72": "일품", "s73": "국", "s74": "일품", "s75": "반찬", "s76": "일품", "s77": "일품", "s78": "일품", "s79": "일품", "s8": "반찬", "s80": "일품", "s81": "반찬", "s82": "반찬", "s83": "반찬", "s84": "국", "s85": "반찬", "s86": "반찬", "s87": "반찬", "s88": "반찬", "s89": "반찬", "s9": "일품", "s90": "반찬", "s91": "국", "s92": "국", "s93": "국", "s94": "국", "s95": "국", "s96": "국", "s97": "반찬", "s98": "일품", "s99": "일품", "umxgm5n5c370": "반찬", "umxm8x64669": "국", "umxml7wfy539": "일품", "umxmmd9fm83": "일품", "umxmpe34w723": "일품", "umxwlw3e335": "일품", "umxwlxkf2950": "반찬", "umxwma61g283": "일품", "umxwmbd0p165": "일품", "umxwmk5qr205": "일품", "umxwmldpz494": "일품", "umxwtwa6k543": "일품", "umxwub8rf598": "일품", "umxwuc0lh830": "반찬"};
 var PLANNER_CATS = ['일품', '반찬', '국'];
 var PLANNER_CYCLES = ['고정','2A','2B','4A','4B','4C','4D','8A','8B','8C','8D','8E','8F','8G','8H','미배정'];
 var PLANNER_CYCLE_LABELS = {'고정':'고정','2A':'2주 A','2B':'2주 B','4A':'4주 A','4B':'4주 B','4C':'4주 C','4D':'4주 D','8A':'8주 A','8B':'8주 B','8C':'8주 C','8D':'8주 D','8E':'8주 E','8F':'8주 F','8G':'8주 G','8H':'8주 H','미배정':'미배정'};
@@ -5391,68 +5391,74 @@ function plannerWeekNumberFor(mondayTs){
 function plannerWeekLetters(wn){
   return { w2: (wn % 2 === 1) ? '2A' : '2B', w4: '4' + 'ABCD'.charAt((wn - 1) % 4), w8: '8' + 'ABCDEFGH'.charAt((wn - 1) % 8) };
 }
-/* ================= FIX1225K: 주간 12개 구성 모델 =================
-   매주 = 고정 전부 + 그 주 4주 김치·마른 트랙 + 판매순으로 고른 순환 요리 (합계 12개).
-   김치·마른 트랙 품목은 메뉴 데이터의 kmTrack 표시로 구분한다 (4주 A~D에 2개씩).
-   순환 요리 선별: 그 주 활성 그룹(2주/4주/8주)에서 트랙 품목을 빼고, 판매 순위
-   (2026-12-15 주문 경향 분석 + 최근 사이트 주문 + 순환군 단계) 높은 순으로
-   분류 목표(일품 3 · 국 1 · 반찬 2, 부족하면 조정)에 맞춰 고른다. 주차 번호로
-   분류별 목록을 조금씩 회전시켜 매번 같은 품목만 반복되지 않게 한다. */
-var PLANNER_RANK = {'m1':695,'m11':20,'m2':485,'m3':15,'m4':525,'m5':35,'s1':15,'s10':25,'s103':20,'s105':20,'s107':25,'s110':15,'s111':25,'s112':15,'s113':15,'s114':10,'s116':25,'s117':20,'s118':15,'s119':10,'s120':25,'s124':15,'s125':20,'s128':10,'s129':25,'s13':35,'s146':55,'s150':35,'s155':15,'s157':15,'s158':25,'s159':15,'s16':35,'s160':15,'s161':15,'s162':15,'s163':25,'s164':15,'s165':15,'s167':15,'s168':65,'s17':25,'s170':25,'s172':15,'s173':25,'s174':15,'s176':15,'s178':15,'s179':25,'s180':25,'s181':25,'s182':15,'s183':15,'s184':15,'s185':15,'s186':435,'s187':20,'s188':15,'s19':15,'s191':15,'s193':25,'s194':15,'s20':35,'s22':25,'s23':25,'s26':25,'s27':35,'s28':920,'s29':25,'s3':55,'s31':15,'s33':25,'s34':25,'s36':15,'s39':25,'s4':40,'s40':35,'s41':15,'s42':15,'s43':10,'s46':20,'s47':25,'s48':15,'s49':15,'s5':15,'s51':95,'s53':20,'s55':25,'s56':1025,'s57':15,'s58':20,'s59':15,'s6':845,'s61':25,'s62':25,'s7':105,'s71':35,'s72':15,'s73':1305,'s74':645,'s75':25,'s76':25,'s78':25,'s8':15,'s81':35,'s84':15,'s85':35,'s86':25,'s87':10,'s9':15,'s90':15,'s91':15,'s93':545,'s94':15,'s95':15,'s97':25,'s98':430,'s99':15,'umxm8x64669':75,'umxml7wfy539':110,'umxmpe34w723':115,'umxwlw3e335':50,'umxwub8rf598':15};
+/* ================= FIX1225L: 주간 13개 구성 모델 (Lee 2026-12-25 확정) =================
+   매주 메뉴는 메뉴 관리의 순환 그룹 배정에서 기계적으로 연동 생성한다 — 임의 선별 없음.
+   구성 (메뉴 단위 13개):
+     고정 그룹 전부 (LA갈비·돈까스·떡갈비 3메뉴 — 조리전/후는 한 메뉴, 타일은 함께 표시)
+     + 그 주 4주 그룹의 김치·마른 트랙 2개 (kmTrack 표시)
+     + 순환 일품 5 (2주 그룹 2 + 4주 그룹 2 + 8주 그룹 1)
+     + 밑반찬 2 (2주 그룹 1 + 4주 그룹 1, 트랙 품목 제외)
+     + 국 1 (4주 그룹)
+   메뉴 단위: 이름에서 조리전/후 접미사를 뗀 이름이 같으면 한 메뉴로 보고 그 메뉴의
+   타일은 전부 함께 들어간다. 그룹 내 순서는 메뉴 관리 표시 순서(이름순)이며,
+   그룹이 걸리는 주차마다 쿼터만큼 다음 메뉴로 회전한다 (2주 그룹은 사이클에 4번,
+   4주 그룹은 2번, 8주 그룹은 1번 걸린다). 풀이 모자라면 다른 활성 그룹의 같은
+   분류에서 순서대로 보충한다. */
 function plannerIsTrack(m){ return !!m.kmTrack; }
-function plannerRankOf(m){ var r = PLANNER_RANK[m.id]; return (typeof r === 'number') ? r : 0; }
-function plannerPickDishes(pool, need, wn){
-  if(need <= 0) return [];
-  var byCat = {};
-  ['일품', '국', '반찬'].forEach(function(c){
-    var list = pool.filter(function(m){ return plannerCatOf(m) === c; });
-    list.sort(function(a, b){
-      var d = plannerRankOf(b) - plannerRankOf(a);
-      if(d) return d;
-      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
-    });
-    if(list.length > 1){
-      var off = Math.min((wn - 1) % 3, list.length - 1);
-      if(off) list = list.slice(off).concat(list.slice(0, off));
-    }
-    byCat[c] = list;
+function plannerBaseName(m){
+  var n = (m.nameKo || '').replace(/[- ]?조리전$/, '').replace(/[- ]?조리후$/, '');
+  return n.replace(/-+$/, '').trim();
+}
+function plannerUnits(list){
+  var units = [], seen = {};
+  list.forEach(function(m){
+    var b = plannerBaseName(m);
+    if(seen[b]) seen[b].push(m);
+    else { seen[b] = [m]; units.push(seen[b]); }
   });
-  var tgt = { '일품': 3, '국': 1, '반찬': 2 };
-  var sum = 6;
-  while(sum > need){
-    if(tgt['반찬'] > 1) tgt['반찬']--;
-    else if(tgt['일품'] > 1) tgt['일품']--;
-    else if(tgt['국'] > 0) tgt['국']--;
-    else break;
-    sum--;
-  }
-  while(sum < need){ tgt['일품']++; sum++; }
-  var picks = [], used = {};
-  ['일품', '국', '반찬'].forEach(function(c){
-    var take = Math.min(tgt[c], byCat[c].length);
-    for(var i = 0; i < take; i++){ picks.push(byCat[c][i]); used[byCat[c][i].id] = 1; }
-  });
-  if(picks.length < need){
-    var rest = pool.filter(function(m){ return !used[m.id]; });
-    rest.sort(function(a, b){
-      var d = plannerRankOf(b) - plannerRankOf(a);
-      if(d) return d;
-      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
-    });
-    for(var j = 0; j < rest.length && picks.length < need; j++) picks.push(rest[j]);
-  }
+  return units;
+}
+function plannerOccIndex(cycle, wn){
+  if(cycle === '2A') return (wn - 1) / 2;
+  if(cycle === '2B') return (wn - 2) / 2;
+  if(cycle.charAt(0) === '4') return (wn - 1 - 'ABCD'.indexOf(cycle.charAt(1))) / 4;
+  return 0;
+}
+function plannerPickRot(units, q, occ){
+  if(q <= 0 || !units.length) return [];
+  var n = units.length, out = [], start = (occ * q) % n;
+  for(var i = 0; i < Math.min(q, n); i++) out.push(units[(start + i) % n]);
+  return out;
+}
+function plannerPickFrom(all, cycle, cat, q, occ, used){
+  var pool = all.filter(function(m){ return plannerCycleOf(m) === cycle && plannerCatOf(m) === cat && !plannerIsTrack(m); });
+  var units = plannerUnits(pool).filter(function(u){ return !used[plannerBaseName(u[0])]; });
+  var picks = plannerPickRot(units, q, occ);
+  picks.forEach(function(u){ used[plannerBaseName(u[0])] = 1; });
   return picks;
 }
 function plannerWeekMenus(wn){
   var L = plannerWeekLetters(wn);
   var all = adminSortedMenus().filter(function(m){ return plannerCatOf(m) !== '세트'; });
-  var fixed = all.filter(function(m){ return plannerCycleOf(m) === '고정'; });
-  var track = all.filter(function(m){ return plannerIsTrack(m) && plannerCycleOf(m) === L.w4; });
-  var active = {}; active[L.w2] = 1; active[L.w4] = 1; active[L.w8] = 1;
-  var pool = all.filter(function(m){ return !plannerIsTrack(m) && active[plannerCycleOf(m)]; });
-  var need = 12 - fixed.length - track.length;
-  if(need < 0) need = 0;
-  return fixed.concat(track, plannerPickDishes(pool, need, wn));
+  var out = [], used = {};
+  function pushUnits(units){ units.forEach(function(u){ u.forEach(function(m){ out.push(m); }); }); }
+  all.filter(function(m){ return plannerCycleOf(m) === '고정'; }).forEach(function(m){ out.push(m); used[plannerBaseName(m)] = 1; });
+  all.filter(function(m){ return plannerIsTrack(m) && plannerCycleOf(m) === L.w4; }).forEach(function(m){ out.push(m); used[plannerBaseName(m)] = 1; });
+  var quota = [
+    ['일품', L.w2, 2], ['일품', L.w4, 2], ['일품', L.w8, 1],
+    ['반찬', L.w2, 1], ['반찬', L.w4, 1],
+    ['국', L.w4, 1]
+  ];
+  var fbOrder = [L.w2, L.w4, L.w8];
+  quota.forEach(function(q){
+    var picks = plannerPickFrom(all, q[1], q[0], q[2], plannerOccIndex(q[1], wn), used);
+    for(var fi = 0; fi < fbOrder.length && picks.length < q[2]; fi++){
+      if(fbOrder[fi] === q[1]) continue;
+      picks = picks.concat(plannerPickFrom(all, fbOrder[fi], q[0], q[2] - picks.length, 0, used));
+    }
+    pushUnits(picks);
+  });
+  return out;
 }
 
 function plannerTileHTML(m){
@@ -5479,7 +5485,7 @@ function plannerWeeksHTML(){
   var anchor = plannerAnchorMonday();
   var anchorNum = plannerWeekNumberFor(anchor);
   var stored = (typeof settings !== 'undefined' && settings) ? settings.plannerWeekBase : null;
-  var html = '<p class="page-sub" style="margin-top:14px">매주 12개로 구성합니다 — 고정 5개 + 그 주 김치·마른 반찬 + 판매 순위가 높은 순환 요리. 메뉴를 길게 누르면 그 주차에서만 숨기고, 다시 길게 누르면 되돌립니다. 숨긴 메뉴는 그 주 세트 구성품에서도 빠집니다. (시험 기능)</p>';
+  var html = '<p class="page-sub" style="margin-top:14px">매주 13개 메뉴로 구성합니다 — 고정 3개(LA갈비·돈까스·떡갈비) + 김치·마른 반찬 2개 + 순환 일품 5개 + 밑반찬 2개 + 국 1개. 구성은 메뉴 관리의 그룹 배정을 그대로 연동합니다. 메뉴를 길게 누르면 그 주차에서만 숨기고, 다시 길게 누르면 되돌립니다. 숨긴 메뉴는 그 주 세트 구성품에서도 빠집니다. (시험 기능)</p>';
   html += '<div class="planner-basebar">다가오는 주문 주(' + plannerFmtDate(anchor) + ' 시작)를 <select id="plannerBaseSel">';
   for(var oi = 1; oi <= 8; oi++) html += '<option value="' + oi + '"' + (oi === anchorNum ? ' selected' : '') + '>' + oi + '주차</option>';
   html += '</select> 로 <button type="button" onclick="plannerSaveBase()">기준 저장</button>';
@@ -5492,9 +5498,13 @@ function plannerWeeksHTML(){
     html += '<div class="plan-week" data-week="' + wn + '">';
     html += '<div class="plan-week-head">' + wn + '주차' + (k === 0 ? '<span class="plan-now">다가오는 주문 주</span>' : '') + '<span class="plan-week-dates">' + plannerFmtDate(mon) + ' ~ ' + plannerFmtDate(mon + 6 * 864e5) + '</span></div>';
     var _phN = ms.filter(function(m){ return plannerPlanHidesFor(wn).indexOf(m.id) >= 0; }).length;
-    var _fxN = ms.filter(function(m){ return plannerCycleOf(m) === '고정'; }).length;
+    var _cntU = function(list){ var s = {}; list.forEach(function(m){ s[plannerBaseName(m)] = 1; }); return Object.keys(s).length; };
+    var _fxN = _cntU(ms.filter(function(m){ return plannerCycleOf(m) === '고정'; }));
     var _kmN = ms.filter(function(m){ return plannerIsTrack(m); }).length;
-    html += '<div class="plan-week-letters">고정 ' + _fxN + '개 + 김치·마른 ' + _kmN + '개 (4주 ' + L.w4.charAt(1) + ') + 순환 요리 ' + (ms.length - _fxN - _kmN) + '개 (2주 ' + L.w2.charAt(1) + '·4주 ' + L.w4.charAt(1) + '·8주 ' + L.w8.charAt(1) + '에서 판매순 선별) · 총 ' + (ms.length - _phN) + '개' + (_phN ? ' · 숨김 ' + _phN + '개' : '') + '</div>';
+    var _ipN = _cntU(ms.filter(function(m){ return plannerCatOf(m) === '일품' && plannerCycleOf(m) !== '고정'; }));
+    var _bcN = _cntU(ms.filter(function(m){ return plannerCatOf(m) === '반찬' && !plannerIsTrack(m); }));
+    var _gkN = _cntU(ms.filter(function(m){ return plannerCatOf(m) === '국'; }));
+    html += '<div class="plan-week-letters">고정 ' + _fxN + ' + 김치·마른 ' + _kmN + '개 (4주 ' + L.w4.charAt(1) + ') + 순환 일품 ' + _ipN + '개 (2주 ' + L.w2.charAt(1) + '·4주 ' + L.w4.charAt(1) + '·8주 ' + L.w8.charAt(1) + ') + 밑반찬 ' + _bcN + '개 + 국 ' + _gkN + '개 · 총 ' + _cntU(ms) + '개 메뉴 (타일 ' + (ms.length - _phN) + '장)' + (_phN ? ' · 숨김 ' + _phN + '개' : '') + '</div>';
     html += plannerPlanGroupsHTML(ms, wn);
     html += '</div>';
   }
