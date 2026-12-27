@@ -475,7 +475,6 @@
   }
   .menu-admin-row.wk{background:#FFE0B8;border-color:#E8590C}
 .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
-.planner-banner{margin-top:12px;background:#FFF4E8;border:1.5px solid #E8590C;color:#8A4B12;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;line-height:1.45}
 .planner-cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .planner-catbtn{flex:1;min-width:70px;padding:12px 0;border-radius:10px;border:1.5px solid #D8D2C4;background:#fff;font-weight:700;font-size:15px;cursor:pointer;color:#5A5348}
 .planner-catbtn.on{background:#E8590C;border-color:#E8590C;color:#fff}
@@ -1303,7 +1302,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1226-1809</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1226-1834</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3251,15 +3250,19 @@ function renderCoverHeroStrip(){
     var flyerOn = !!(settings && settings.coverFlyerOn && flyerPhotoEff); /* FIX1225ZE: 직접 전단지가 없으면 AI 전단지로 표시 */
     if(flyerOn && flyerEl){
       wrap.classList.remove('hidden');
+      strip.classList.add('hidden');
       flyerEl.classList.remove('hidden');
       var fimg = document.getElementById('coverFlyerImg');
       if(fimg && fimg.getAttribute('src') !== flyerPhotoEff) fimg.src = flyerPhotoEff;
-      /* FIX1225ZI: 전단지가 떠도 이번 주 메뉴 띠와 [전체 보기] 버튼을
-         함께 보여준다 — 예전 분기는 띠를 숨기고 여기서 return해,
-         전단지를 켜면 대문에서 이번 주 메뉴가 통째로 사라졌다.
-         띠는 아래 공통 경로가 그대로 그리므로 여기서는 전단지
-         표시만 맞추고 내려간다. */
-    } else if(flyerEl) flyerEl.classList.add('hidden');
+      if(seeAllEl) seeAllEl.classList.add('hidden');
+      /* FIX1226A (Lee 2026-12-26): 전단지가 표시되는 동안에는 이번 주
+         메뉴 미리보기 띠를 그리지 않고 [전체 보기] 버튼도 띠와 함께
+         숨긴다. 전단지 체크박스(settings.coverFlyerOn)를 해제하면
+         flyerOn이 꺼져 전단지가 숨고 아래 공통 경로가 띠를 그린다.
+         FIX1225ZI의 공존 동작을 Lee 지시로 되돌린 것. */
+      return;
+    }
+    if(flyerEl) flyerEl.classList.add('hidden');
     /* FIX1225A (항목 39): 전단지 스위치가 켜져 있는데 사진이 아직
        도착 전이면, 엉뚱한 메뉴 미리보기 대신 로딩을 보여준다 */
     if(!flyerOn && settings && settings.coverFlyerOn && !window.__hsFlyerPhotoDone){ /* FIX1225ZI: 전단지가 이미 표시 중이면 로딩으로 덮지 않는다 */
@@ -5459,7 +5462,7 @@ function plannerMenuHTML(){
   var q = menuQuery.trim();
   var all = adminSortedMenus();
   var weekSetZC = (typeof hsWeekMenuIdSet === 'function') ? hsWeekMenuIdSet() : {}; /* FIX1225ZC: 배지 기준 = 이번 주 구성 소속 */
-  var html = '<div class="planner-banner">시험 중인 새 메뉴 관리 화면입니다. 분류 버튼을 누르고, 카드를 길게 누르면 이동 모드가 켜지고, 옮길 박스를 누르면 순환이 바뀝니다. 카드를 누르면 편집기가 열립니다. 문제가 있으면 평소 주소(hanspoonkitchen.com)를 그대로 쓰세요.</div>';
+  var html = ''; /* FIX1226A: "시험 중" 안내 박스 제거 (테스트 종료) */
   html += '<div class="planner-cats">';
   PLANNER_CATS.forEach(function(c){
     var n = all.filter(function(m){ return plannerCatOf(m) === c && menuMatchesQuery(m, q); }).length;
