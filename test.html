@@ -1302,7 +1302,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1226A</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 TEST-1226C</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2764,6 +2764,7 @@ ko:{
   asTitle:'자동 문자 알림 설정', asOnLabel:'자동 문자 켜기', asOpenLabel:'주문 열릴 때',
   asClose2hLabel:'마감 전 알림', asHoursLabel:'마감 전 알림 시간', asHoursUnit:'시간 전', asCloseLabel:'마감될 때', asSaved:'저장되었습니다.',
   asNote:'설정한 시각에 지난 손님 전체에게 자동으로 발송됩니다. (STOP 수신거부 제외)',
+  asPhHint:'문구에 {오픈} · {마감} · {마감시각} · {픽업요일} 이라고 쓰면, 발송할 때 현재 주문 기간과 픽업 요일 설정값으로 자동으로 바뀝니다.',
   menuTitle:'메뉴', menuSub:'수량을 골라 담아 주세요. (조리전) 표시는 밀키트입니다.',
   kitBadge:'조리 전 밀키트', smsConsent:'주문 관련 문자 수신에 동의합니다 — By entering your phone number, you agree to receive order-related text messages from HanSpoon at (331) 333-5390. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.', emptyMenu:'이번 주 메뉴가 아직 준비 중입니다.',
   viewCart:'장바구니 보기', itemsCount:'총 {n}개',
@@ -2876,6 +2877,7 @@ en:{
   asTitle:'Automatic text alerts', asOnLabel:'Enable automatic texts', asOpenLabel:'When ordering opens',
   asClose2hLabel:'Before-close reminder', asHoursLabel:'Reminder time', asHoursUnit:'hours before close', asCloseLabel:'When ordering closes', asSaved:'Saved.',
   asNote:'Automatically sent to all past customers at the set times. (STOP opt-outs excluded)',
+  asPhHint:'The placeholders {오픈} {마감} {마감시각} {픽업요일} in a message are replaced at send time with the current order-window and pickup-day settings.',
   menuTitle:"Menu", menuSub:'Choose quantities to add. Items marked "Meal kit" need cooking at home.',
   kitBadge:'Uncooked meal kit', smsConsent:'By entering your phone number, you agree to receive order-related text messages from HanSpoon at (331) 333-5390. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.', emptyMenu:"This week's menu is not ready yet.",
   viewCart:'View Cart', itemsCount:'{n} items',
@@ -3040,11 +3042,11 @@ if(!settings || ['auto','open','closed'].indexOf(settings.orderMode) < 0) settin
 var HS_SETTINGS_DEFAULTS = {
   winOpenDay:0, winOpenTime:'09:00', winCloseDay:1, winCloseTime:'21:00', pickupDay:4, pickupSlots:['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30'],
   autoSmsOn:true,
-  autoSmsOpen:'[한스푼] 이번 주 주문이 시작되었습니다. 화요일 오후 9시까지 주문하실 수 있습니다. 주문: hanspoonkitchen.com',
-  autoSmsClose2h:'[한스푼] 오늘 오후 9시에 주문이 마감됩니다. 주문을 서둘러 주세요. 주문: hanspoonkitchen.com',
+  autoSmsOpen:'[한스푼] 이번 주 주문이 시작되었습니다. {마감}까지 주문하실 수 있습니다. 주문: hanspoonkitchen.com',
+  autoSmsClose2h:'[한스푼] 오늘 {마감시각}에 주문이 마감됩니다. 주문을 서둘러 주세요. 주문: hanspoonkitchen.com',
   autoSmsCloseHours:2,
   heroTitle:'', coverFlyerOn:false, groupMinAmount:400, groupMaxMiles:50, smallDelivery:{enabled:true, fee:10},
-  autoSmsClose:'[한스푼] 이번 주 주문이 마감되었습니다. 주문해 주신 분들 감사합니다. 픽업은 금요일입니다.'
+  autoSmsClose:'[한스푼] 이번 주 주문이 마감되었습니다. 주문해 주신 분들 감사합니다. 픽업은 {픽업요일}입니다.'
 };
 function hsSettingsDefaults(s){
   if(!s || typeof s !== 'object') s = {};
@@ -3380,6 +3382,7 @@ function adminWindowFormHTML(){
     '<div class="ow-field"><label for="asCloseTa">' + esc(t('asCloseLabel')) + '</label>' +
       '<textarea id="asCloseTa" rows="3" onclick="openSmsNoteEditor(\'asCloseTa\',\'asCloseLabel\')">' + esc(settings.autoSmsClose) + '</textarea></div>' +
     '<div class="hint">' + esc(t('asNote')) + '</div>' +
+    '<div class="hint">' + esc(t('asPhHint')) + '</div>' +
     '<div class="ow-sec">' + esc(t('sdTitle')) + '</div>' +
     '<label class="ow-check"><input type="checkbox" id="sdOnChk"' + (hsSmallDelivOn() ? ' checked' : '') + '> ' + esc(t('sdOnLabel')) + '</label>' +
     '<div class="ow-row"><label for="sdFeeInp">' + esc(t('sdFeeLabel')) + '</label>' +
@@ -7604,6 +7607,7 @@ function onStoryPhoto(input){
   input.value = '';
 }
 function storyPublish(){
+  if(!storyIsAdmin()) return; /* FIX1226C: 게시·임시저장은 관리자만 */
   var ta = document.getElementById('storyText');
   var text = ta ? ta.value.trim() : '';
   var taEn = document.getElementById('storyTextEn');
@@ -7624,6 +7628,7 @@ function storyPublish(){
   else done(true);
 }
 function storyDelete(id){
+  if(!storyIsAdmin()) return; /* FIX1226C: 삭제는 관리자만 */
   if(!confirm(t('storyDeleteConfirm'))) return;
   var gone = null;
   storyPosts = storyPosts.filter(function(p){ if(p.id === id){ gone = p; return false; } return true; });
@@ -7633,6 +7638,7 @@ function storyDelete(id){
   renderAdminStory();
 }
 function storyTogglePin(id){
+  if(!storyIsAdmin()) return; /* FIX1226C: 고정 조작은 관리자만 */
   storyPosts.forEach(function(p){ if(p.id === id) p.pinned = p.pinned ? 0 : 1; });
   saveStory();
   renderAdminStory();
@@ -7886,6 +7892,7 @@ function storyDropPhoto(k){
   storyRenderThumbs();
 }
 function storyOpenEditor(id){
+  if(!storyIsAdmin()) return; /* FIX1226C: 글쓰기·수정은 관리자만 */
   storyEditId = id || null;
   storyDraftPhoto = ''; storyDraftMore = []; storyEditDrop = {};
   var p = id ? storyById(id) : null;
@@ -7925,6 +7932,7 @@ function onStoryPhoto(input){
   input.value = '';
 }
 function storyPublish(){
+  if(!storyIsAdmin()) return; /* FIX1226C: 게시·임시저장은 관리자만 */
   var ta = document.getElementById('storyText');
   var text = ta ? ta.value.trim() : '';
   var taEn = document.getElementById('storyTextEn');
@@ -7979,6 +7987,7 @@ function storyPublish(){
   });
 }
 function storyDelete(id){
+  if(!storyIsAdmin()) return; /* FIX1226C: 삭제는 관리자만 */
   if(!confirm(t('storyDeleteConfirm'))) return;
   var gone = null;
   storyPosts = storyPosts.filter(function(p){ if(p.id === id){ gone = p; return false; } return true; });
@@ -7993,6 +8002,7 @@ function storyDelete(id){
   if(view === 'story') renderStory();
 }
 function storyTogglePin(id){
+  if(!storyIsAdmin()) return; /* FIX1226C: 고정 조작은 관리자만 */
   storyPosts.forEach(function(p){ if(p.id === id) p.pinned = p.pinned ? 0 : 1; });
   saveStory();
   if(view === 'story') renderStory();
@@ -8000,6 +8010,7 @@ function storyTogglePin(id){
 /* FIX1219A: 게시/공개 중지 토글 — 초안을 게시하면 pubTs를 찍고(대문
    NEW 배지 기준), 게시된 글을 공개 중지하면 초안으로 되돌린다. */
 function storyTogglePublish(id){
+  if(!storyIsAdmin()) return; /* FIX1226C: 공개 조작은 관리자만 */
   storyPosts.forEach(function(p){
     if(p.id === id){
       if(p.draft){ p.draft = 0; p.pubTs = Date.now(); }
@@ -10282,6 +10293,7 @@ function storyEdSaveRange(){
   }catch(e){}
 }
 function storyOpenEditor(id){
+  if(!storyIsAdmin()) return; /* FIX1226C: 글쓰기·수정은 관리자만 */
   storyEditId = id || null;
   storyEdNew = {}; storyEdRange = null; storyEdDirty = false;
   var p = id ? storyById(id) : null;
@@ -10396,6 +10408,7 @@ function storyEdSerialize(){
   return out;
 }
 function storyPublish(mode){
+  if(!storyIsAdmin()) return; /* FIX1226C: 게시·임시저장은 관리자만 */
   var asDraft = (mode === 'draft');
   var st = document.getElementById('storyStatus');
   var ser = storyEdSerialize();
@@ -11311,6 +11324,7 @@ window.addEventListener('load', function(){
 
 /* ===== FIX1210D: 글 삭제 확인바 + 확인바 위치 보정 ===== */
 function storyDelete(id){
+  if(!storyIsAdmin()) return; /* FIX1226C: 삭제는 관리자만 */
   hsConfirmAsk(t('cfAskDelete'), function(){
     var gone = null;
     storyPosts = storyPosts.filter(function(p){ if(p.id === id){ gone = p; return false; } return true; });
