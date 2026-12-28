@@ -1302,7 +1302,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1227-1846</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1227-1943</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -8695,7 +8695,8 @@ function hsSecTitle(title){
     var k = {'일품':'secMain','도시락세트':'secDosirak','반찬 단품':'secSides','매주 고정메뉴':'secWeekly','반찬':'secBanchan','국':'secSoup'}[title]; /* FIX1225ZB */
     if(k) return t(k);
   }
-  return title;
+  /* FIX1227B (Lee 2026-12-27): 한국어 표시는 '국' → '국/탕' (저장값 무변경, 표시만) */
+  return title === '국' ? '국/탕' : title;
 }
 function hsSectionById(id){
   for(var i = 0; i < menuSections.length; i++) if(menuSections[i].id === id) return menuSections[i];
