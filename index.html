@@ -1302,7 +1302,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1227-1943</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1228-0942</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -4221,7 +4221,6 @@ function submitOrder(){
   } else {
     var addr = document.getElementById('delivAddr').value.trim();
     if(!addr) return showError(t('errAddr'));
-    if(!hsGroupAddrPicked()) return showError(t('addrPickGuide'));
     if(order.total < 100 && !hsSmallDelivOn()){ var _dwI = document.getElementById('deliveryWarn'); if(_dwI) _dwI.style.display = 'none'; return showError(t('errDeliveryMin')); }
     order.deliveryFee = hsDelivFeeFor(order.total, 'delivery');
     order.total += order.deliveryFee;
@@ -4230,15 +4229,19 @@ function submitOrder(){
     order.exactTime = '';
     order.timeRequest = document.getElementById('timeRequest').value.trim();
     showError(t('checkingDist'));
-    hsGroupRoadMiles(order.lat, order.lng).then(function(mi){
-      var vd = hsRegDistVerdict('delivery', order.lat, order.lng, mi);
-      if(!vd.ok){
-        /* FIX1215ORD2: 좌표 없음(nocoords)이면 거리 초과 문구(undefined/NaN)가
-           아니라 단체 흐름과 같은 주소 선택 안내를 보여준다 — 차단 동작은 동일 */
-        if(vd.reason === 'nocoords') return showError(t('addrPickGuide'));
-        return showError(t('delivTooFar').replace('{max}', vd.max).replace('{miles}', Math.round(vd.miles)));
-      }
-      hsRegPlaceOrder(order);
+    /* FIX1228A: 목록에서 고르지 않은 주소는 입력값으로 좌표 확보를
+       시도한다. 확보되면 평소와 같은 거리 판정, 실패하면 좌표 없이
+       접수한다 (addrNoCoords — 관리자 확인 대상). */
+    hsResolveAddrCoords(addr).then(function(res){
+      if(!res){ order.addrNoCoords = true; hsRegPlaceOrder(order); return; }
+      order.lat = res.lat; order.lng = res.lng;
+      hsGroupRoadMiles(order.lat, order.lng).then(function(mi){
+        var vd = hsRegDistVerdict('delivery', order.lat, order.lng, mi);
+        if(!vd.ok){
+          return showError(t('delivTooFar').replace('{max}', vd.max).replace('{miles}', Math.round(vd.miles)));
+        }
+        hsRegPlaceOrder(order);
+      });
     });
     return;
   }
@@ -11483,6 +11486,20 @@ function hsGroupAddrPicked(){
   if(typeof delivLat !== 'number' || typeof delivLng !== 'number' || !isFinite(delivLat) || !isFinite(delivLng)) return false;
   return !!hsPickedAddrLabel && input.value.trim() === hsPickedAddrLabel;
 }
+function hsResolveAddrCoords(addrText){
+  /* FIX1228A (Lee 2026-12-28): 목록에서 고른 주소면 그 좌표를 그대로
+     쓰고, 아니면 입력한 주소로 지오코딩을 1회 시도한다. 성공하면
+     좌표를 돌려주고(전역에도 채워 넣음), 실패하면 null — 호출부가
+     좌표 없이 접수하고 addrNoCoords 표시를 남긴다. */
+  if(hsGroupAddrPicked()) return Promise.resolve({lat: delivLat, lng: delivLng});
+  return geocodeLookup(addrText).then(function(hit){
+    if(hit && isFinite(hit.lat) && isFinite(hit.lng)){
+      delivLat = hit.lat; delivLng = hit.lng;
+      return {lat: hit.lat, lng: hit.lng};
+    }
+    return null;
+  }).catch(function(){ return null; });
+}
 function hsGroupDistVerdict(fulfill, lat, lng, roadMi){
   /* 거리 판정만 분리한 순수 함수: {ok:true} 또는 {ok:false, reason} */
   if(fulfill !== 'delivery') return {ok: true, exempt: true};
@@ -11701,14 +11718,18 @@ function hsGroupSubmit(){
   if(fulfill === 'delivery'){
     var addr = document.getElementById('delivAddr').value.trim();
     if(!addr) return showError(t('errAddr'));
-    if(!hsGroupAddrPicked()) return showError(t('addrPickGuide'));
     order.addr = addr; order.lat = delivLat; order.lng = delivLng;
     order.timeRequest = document.getElementById('timeRequest').value.trim();
     showError(t('checkingDist'));
-    hsGroupRoadMiles(order.lat, order.lng).then(function(mi){
-      var vd = hsGroupDistVerdict('delivery', order.lat, order.lng, mi);
-      if(!vd.ok) return showError(t('groupTooFar').replace('{max}', vd.max).replace('{miles}', Math.round(vd.miles)));
-      hsGroupPlaceOrder(order);
+    /* FIX1228A: 일반 흐름과 동일 — 좌표 확보 후 판정, 실패 시 무좌표 접수 */
+    hsResolveAddrCoords(addr).then(function(res){
+      if(!res){ order.addrNoCoords = true; hsGroupPlaceOrder(order); return; }
+      order.lat = res.lat; order.lng = res.lng;
+      hsGroupRoadMiles(order.lat, order.lng).then(function(mi){
+        var vd = hsGroupDistVerdict('delivery', order.lat, order.lng, mi);
+        if(!vd.ok) return showError(t('groupTooFar').replace('{max}', vd.max).replace('{miles}', Math.round(vd.miles)));
+        hsGroupPlaceOrder(order);
+      });
     });
     return;
   }
@@ -11928,7 +11949,7 @@ function hsGroupOrderCard(o){
       '<button type="button" class="ord-pill text" onclick="orderTextBtn(' + idx + ')">' + esc(t('smsBtn')) + '</button></div>' +
       '<div><span class="k">' + esc(t('fulfillLbl')) + '</span>' + esc(fulfillTextOf(o)) + '</div>' +
       (o.deliveryDate ? '<div><span class="k">배달 날짜</span>' + esc(hsGroupDateLabel(o.deliveryDate)) + '</div>' : '') +
-      (o.fulfill === 'delivery' && o.addr ? '<div><span class="k">배달 주소</span>' + esc(o.addr) + '</div>' : '') +
+      (o.fulfill === 'delivery' && o.addr ? '<div><span class="k">배달 주소</span>' + esc(o.addr) + (hasCoords(o) ? '' : ' · <span style="color:#c0392b;font-weight:700">좌표 미확인 — 배달 전 거리 확인 필요</span>') + '</div>' : '') +
       (o.timeRequest ? '<div><span class="k">' + esc(t('timeReqAdmin')) + '</span>: ' + esc(o.timeRequest) + '</div>' : '') +
       '<div><span class="k">' + esc(t('payLbl')) + '</span>' + esc(payTextOf(o.pay)) + '</div>' +
     '</div>' +
