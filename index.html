@@ -1302,7 +1302,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1228-0942</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 1229-0052</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -5563,7 +5563,10 @@ function plannerAnchorMonday(){
   var now = new Date();
   var day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   var m = hsMondayStart(now);
-  if(m < day0) m += 7 * 864e5;
+  /* FIX1229A: 주문창은 월요일에 열려 화요일 21:00에 닫힌다 — 화요일까지는
+     이번 주 월요일이 기준이다. 예전 코드는 월요일이 지나면 곧바로 다음
+     월요일로 넘어가, 화요일 주문창이 열린 동안 다음 주차 메뉴가 떴다. */
+  if(m < day0 && now.getDay() !== 2) m += 7 * 864e5;
   return m;
 }
 function plannerBase(){
