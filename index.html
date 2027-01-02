@@ -135,7 +135,15 @@
   .aggpill button{border:0;background:transparent;padding:4px 12px;border-radius:999px;font-size:12px;line-height:1.5;color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap}
   .aggpill button.active{background:#2f7d4f;color:#fff;font-weight:700}
   .map-box{height:300px;border:1px solid var(--line);border-radius:12px;margin-top:10px;
-    position:relative;z-index:0;background:var(--cream-soft)}
+    position:relative;z-index:0;background:var(--cream-soft);overflow:hidden}
+  .hs-map-loading{height:100%;display:flex;align-items:center;justify-content:center;
+    color:var(--muted);font-size:13.5px;padding:16px;text-align:center}
+  .hs-map-wrap{position:relative}
+  .hs-gmap-nav-btn{position:absolute;top:10px;right:10px;z-index:5;width:42px;height:42px;
+    border-radius:50%;border:1px solid rgba(0,0,0,.12);background:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:0 1px 6px rgba(0,0,0,.3)}
+  .hs-gmap-nav-btn:active{transform:scale(.96)}
   .map-list{margin-top:10px}
   .map-row{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}
   .map-row:first-child{border-top:none}
@@ -1187,8 +1195,8 @@
     <div id="adminMapBlock" class="hidden">
       <h3 class="card-title" data-i18n="mapTitle">배달 지도</h3>
       <div class="card">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn-secondary" id="routeOriginBtn" onclick="hsRouteUseMyLocation()">현재 위치에서 출발</button><button type="button" class="btn-secondary hidden" id="routeHomeBtn" onclick="hsRouteUseHome()">집에서 출발</button><button type="button" class="btn-secondary" id="gmapNavBtn" onclick="hsOpenGoogleNav()" title="구글 맵 내비게이션으로 열기" aria-label="구글 맵 내비게이션으로 열기" style="display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="#EA4335"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>구글 맵 내비</button><span id="routeOriginNote" style="font-size:13px;color:#8a8175"></span></div>
-        <div id="adminMap" class="map-box" style="margin-top:0"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn-secondary" id="routeOriginBtn" onclick="hsRouteUseMyLocation()">현재 위치에서 출발</button><button type="button" class="btn-secondary hidden" id="routeHomeBtn" onclick="hsRouteUseHome()">집에서 출발</button><span id="routeOriginNote" style="font-size:13px;color:#8a8175"></span></div>
+        <div class="hs-map-wrap"><div id="adminMap" class="map-box" style="margin-top:0"></div><button type="button" class="hs-gmap-nav-btn" id="gmapNavIconBtn" onclick="hsOpenGoogleNav()" title="구글 맵 내비게이션으로 열기" aria-label="구글 맵 내비게이션으로 열기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="#EA4335"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></button></div>
         <div id="adminMapList" class="map-list"></div>
       </div>
     </div>
@@ -1303,7 +1311,7 @@
     <span id="footerBrand">한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville</span><br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter"><span id="hsVersionLabel">버전</span> 0101-2255</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter"><span id="hsVersionLabel">버전</span> 0101-2300</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -7120,11 +7128,46 @@ function cloudInit(attempt){
   });
 }
 
-/* ================= 배달 지도 (Leaflet + OpenStreetMap, 키 없음) =================
-   타일 교체 지점: MAP_TILE_URL / 지오코더 교체 지점: geocodeLookup —
-   실서비스에서 Google 지도로 바꿀 때 이 둘만 교체하면 된다. */
+/* ================= 배달 지도 (Google Maps, 실패 시 Leaflet 폴백) =================
+   Lee 지시 2027-01-01: 관리자 배달 지도 자체를 Google Maps로 교체.
+   Google 스크립트는 관리자 배달 지도가 필요할 때만 늦게 불러온다
+   (손님 화면에서는 로드하지 않음). 키/인증/네트워크 실패 시 기존
+   Leaflet + OpenStreetMap으로 폴백한다. */
 var delivLat = null, delivLng = null;
 var adminMap = null, adminMarkers = null;
+var hsGoogleMap = null, hsGoogleMarkers = [], hsGoogleRouteLine = null, hsGoogleInfo = null;
+var hsGoogleMapsState = 'idle'; /* idle | loading | ready | failed */
+function hsGoogleMapsFailed(){
+  if(hsGoogleMapsState === 'failed') return;
+  hsGoogleMapsState = 'failed';
+  hsGoogleMap = null; hsGoogleMarkers = []; hsGoogleRouteLine = null; hsGoogleInfo = null;
+  var el = document.getElementById('adminMap');
+  if(el){ el.innerHTML = ''; el.className = 'map-box'; el.style.cssText = 'margin-top:0'; delete el._leaflet_id; }
+  renderAdminMap();
+}
+/* Google 인증 실패(키 제한·API 미활성 등)는 콜백이 아니라 이 전역
+   함수로 알려진다 — 구글 오류 화면 대신 Leaflet 폴백으로 전환한다 */
+window.gm_authFailure = function(){ hsGoogleMapsFailed(); };
+function hsLoadGoogleMaps(){
+  if(hsGoogleMapsState === 'ready') return true;
+  if(hsGoogleMapsState === 'loading' || hsGoogleMapsState === 'failed') return false;
+  if(typeof HS_GOOGLE_PLACES_KEY === 'undefined' || !HS_GOOGLE_PLACES_KEY){ hsGoogleMapsState = 'failed'; return false; }
+  hsGoogleMapsState = 'loading';
+  window.__hsGoogleMapsReady = function(){
+    if(hsGoogleMapsState !== 'loading') return;
+    if(window.google && google.maps && google.maps.Map){ hsGoogleMapsState = 'ready'; renderAdminMap(); }
+    else hsGoogleMapsFailed();
+  };
+  var sc = document.createElement('script');
+  sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(HS_GOOGLE_PLACES_KEY) +
+    '&v=weekly&loading=async&language=' + ((typeof lang !== 'undefined' && lang === 'en') ? 'en' : 'ko') +
+    '&region=US&callback=__hsGoogleMapsReady';
+  sc.async = true; sc.defer = true;
+  sc.onerror = function(){ hsGoogleMapsFailed(); };
+  document.head.appendChild(sc);
+  setTimeout(function(){ if(hsGoogleMapsState === 'loading') hsGoogleMapsFailed(); }, 10000);
+  return false;
+}
 function hsPinIcon(label){
   return L.divIcon({className:'hs-pin-wrap', html:'<div class="hs-pin">' + esc(label) + '</div>', iconSize:[28,28], iconAnchor:[14,14]});
 }
@@ -7180,11 +7223,24 @@ var hsMapBounds = null;
 function hsMiText(m){ return (m / 1609.344).toFixed(1) + ' mi'; }
 function hsMinText(s){ return '약 ' + Math.max(1, Math.round(s / 60)) + '분'; }
 function hsMapRefit(){
-  if(!adminMap) return;
+  if(!adminMap && !hsGoogleMap) return;
   var el = document.getElementById('adminMap');
   if(!el || !el.offsetWidth || !el.offsetHeight) return; /* 숨은 상태 fitBounds는 미국 전체로 축소됨 */
-  try{ adminMap.invalidateSize(); }catch(e){}
   var pts = (hsMapBounds || []).filter(function(pt){ return pt && isFinite(pt[0]) && isFinite(pt[1]) && Math.abs(pt[0] - 41.75) < 1.5 && Math.abs(pt[1] + 88.15) < 1.5; });
+  if(hsGoogleMap){
+    try{ google.maps.event.trigger(hsGoogleMap, 'resize'); }catch(e){}
+    if(pts.length === 1){ hsGoogleMap.setCenter({lat: pts[0][0], lng: pts[0][1]}); hsGoogleMap.setZoom(14); }
+    else if(pts.length > 1){
+      var b = new google.maps.LatLngBounds();
+      pts.forEach(function(pt){ b.extend({lat: pt[0], lng: pt[1]}); });
+      hsGoogleMap.fitBounds(b, 30);
+      google.maps.event.addListenerOnce(hsGoogleMap, 'idle', function(){
+        if(hsGoogleMap && hsGoogleMap.getZoom() > 15) hsGoogleMap.setZoom(15);
+      });
+    } else { hsGoogleMap.setCenter({lat: NAPERVILLE_CENTER[0], lng: NAPERVILLE_CENTER[1]}); hsGoogleMap.setZoom(12); }
+    return;
+  }
+  try{ adminMap.invalidateSize(); }catch(e){}
   if(pts.length === 1) adminMap.setView(pts[0], 14);
   else if(pts.length > 1) adminMap.fitBounds(pts, {padding: [30, 30], maxZoom: 15});
   else adminMap.setView(NAPERVILLE_CENTER, 12);
@@ -7301,7 +7357,7 @@ function renderAdminMap(){
   var ordersEl = document.getElementById('adminOrders');
   var tabActive = ordersEl && !ordersEl.classList.contains('hidden');
   var deliv = periodOrders().filter(function(o){ return o && o.fulfill === 'delivery' && !o.group && !o.fulfillDone; });
-  if(!tabActive || !deliv.length || typeof L === 'undefined'){ block.classList.add('hidden'); return; }
+  if(!tabActive || !deliv.length){ block.classList.add('hidden'); return; }
   block.classList.remove('hidden');
   var _ron = document.getElementById('routeOriginNote'); if(_ron) _ron.textContent = '출발지: ' + hsRouteOriginLabel();
   var _rhb = document.getElementById('routeHomeBtn'); if(_rhb) _rhb.classList.toggle('hidden', !window.__hsRouteOriginLL);
@@ -7343,10 +7399,32 @@ function renderAdminMap(){
   }
   document.getElementById('adminMapList').innerHTML = listHtml;
   var mapEl = document.getElementById('adminMap');
-  if(!adminMap && mapEl && !mapEl.offsetWidth && !mapEl.offsetHeight){
+  if(!adminMap && !hsGoogleMap && mapEl && !mapEl.offsetWidth && !mapEl.offsetHeight){
     /* FIX1215Q: 컨테이너가 아직 레이아웃되지 않은 상태(숨은 탭 등)에서
        0 크기로 지도를 만들면 타일·뷰가 깨진 채 고정된다 — 잠시 뒤 다시 그린다 */
     if(!renderAdminMap._hsRetry){ renderAdminMap._hsRetry = 1; setTimeout(function(){ renderAdminMap._hsRetry = 0; renderAdminMap(); }, 250); }
+    return;
+  }
+  var homeLL = hsRouteOrigin();
+  var bounds = [[homeLL[0], homeLL[1]]];
+  route.forEach(function(o){ bounds.push([o.lat, o.lng]); });
+  var linePts = plan.geom || bounds;
+  hsMapBounds = bounds;
+  /* Google Maps 우선: 아직 안 불러왔으면 지금 불러오고, 준비되면
+     콜백이 다시 그린다. 실패로 확정된 경우에만 Leaflet 폴백. */
+  if(hsGoogleMapsState !== 'failed' && !adminMap){
+    if(hsGoogleMapsState !== 'ready') hsLoadGoogleMaps();
+    if(hsGoogleMapsState === 'loading'){
+      if(mapEl && !hsGoogleMap) mapEl.innerHTML = '<div class="hs-map-loading">구글 지도를 불러오는 중…</div>';
+      return;
+    }
+    if(hsGoogleMapsState === 'ready' && window.google && google.maps && google.maps.Map){
+      try{ hsDrawGoogleMap(mapEl, route, linePts); return; }
+      catch(e){ hsGoogleMapsFailed(); return; }
+    }
+  }
+  if(typeof L === 'undefined'){
+    if(mapEl) mapEl.innerHTML = '<div class="hs-map-loading">지도를 불러오지 못했습니다.</div>';
     return;
   }
   if(!adminMap){
@@ -7356,23 +7434,74 @@ function renderAdminMap(){
   }
   adminMarkers.clearLayers();
   if(adminRouteLine){ adminMap.removeLayer(adminRouteLine); adminRouteLine = null; }
-  var homeLL = hsRouteOrigin();
-  var bounds = [[homeLL[0], homeLL[1]]];
   var homeMk = L.marker([homeLL[0], homeLL[1]], {icon: hsPinIcon('0')}).addTo(adminMarkers);
   homeMk.bindPopup('<strong>0 · 출발</strong><br>' + esc(hsRouteOriginLabel()));
   route.forEach(function(o, i){
     var mk = L.marker([o.lat, o.lng], {icon: hsPinIcon(String(i + 1))}).addTo(adminMarkers);
     mk.bindPopup('<strong>' + esc(o.no) + '</strong><br>' + esc(o.name) + '<br>' + esc(o.addr || ''));
-    bounds.push([o.lat, o.lng]);
   });
-  var linePts = plan.geom || bounds;
   if(linePts.length > 1){
     adminRouteLine = L.polyline(linePts, {color:'#E8590C', weight:3, opacity:0.75}).addTo(adminMap);
   }
-  /* FIX1215Q: 크기 확정(invalidateSize) 뒤에 뷰를 다시 맞춘다 — 순서가
-     반대면 잘못된 화면 크기로 맞춘 뷰가 그대로 남는다. 레이아웃이 늦게
-     잡히는 경우까지 몇 차례 다시 맞춘다 */
-  hsMapBounds = bounds;
+  /* FIX1215Q: 크기 확정 뒤에 뷰를 다시 맞춘다 — 순서가 반대면 잘못된
+     화면 크기로 맞춘 뷰가 그대로 남는다 */
+  hsMapRefit();
+  [120, 400, 1000].forEach(function(ms){ setTimeout(hsMapRefit, ms); });
+}
+function hsGooglePin(label, lat, lng, title, popupHtml){
+  var mk = new google.maps.Marker({
+    position: {lat: lat, lng: lng},
+    map: hsGoogleMap,
+    title: title,
+    label: {text: String(label), color: '#fff', fontSize: '13px', fontWeight: '700'},
+    icon: {
+      path: google.maps.SymbolPath.CIRCLE,
+      scale: 15,
+      fillColor: '#E8590C', fillOpacity: 1,
+      strokeColor: '#fff', strokeWeight: 2
+    },
+    zIndex: 100 + (parseInt(label, 10) || 0)
+  });
+  mk.addListener('click', function(){
+    if(!hsGoogleInfo) hsGoogleInfo = new google.maps.InfoWindow();
+    hsGoogleInfo.setContent(popupHtml);
+    hsGoogleInfo.open({anchor: mk, map: hsGoogleMap});
+  });
+  hsGoogleMarkers.push(mk);
+  return mk;
+}
+function hsDrawGoogleMap(mapEl, route, linePts){
+  if(!hsGoogleMap){
+    mapEl.innerHTML = '';
+    hsGoogleMap = new google.maps.Map(mapEl, {
+      center: {lat: NAPERVILLE_CENTER[0], lng: NAPERVILLE_CENTER[1]},
+      zoom: 12,
+      mapTypeControl: false,
+      streetViewControl: false,
+      fullscreenControl: false,
+      zoomControl: true,
+      gestureHandling: 'cooperative'
+    });
+  }
+  hsGoogleMarkers.forEach(function(mk){ mk.setMap(null); });
+  hsGoogleMarkers = [];
+  if(hsGoogleRouteLine){ hsGoogleRouteLine.setMap(null); hsGoogleRouteLine = null; }
+  if(hsGoogleInfo) hsGoogleInfo.close();
+  var homeLL = hsRouteOrigin();
+  hsGooglePin('0', homeLL[0], homeLL[1], '0 · 출발',
+    '<strong>0 · 출발</strong><br>' + esc(hsRouteOriginLabel()));
+  route.forEach(function(o, i){
+    hsGooglePin(String(i + 1), o.lat, o.lng, (i + 1) + ' · ' + (o.no || ''),
+      '<strong>' + esc(o.no) + '</strong><br>' + esc(o.name) + '<br>' + esc(o.addr || ''));
+  });
+  if(linePts.length > 1){
+    hsGoogleRouteLine = new google.maps.Polyline({
+      path: linePts.map(function(pt){ return {lat: pt[0], lng: pt[1]}; }),
+      geodesic: false,
+      strokeColor: '#E8590C', strokeOpacity: 0.75, strokeWeight: 3,
+      map: hsGoogleMap
+    });
+  }
   hsMapRefit();
   [120, 400, 1000].forEach(function(ms){ setTimeout(hsMapRefit, ms); });
 }
