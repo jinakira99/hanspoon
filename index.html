@@ -357,8 +357,8 @@
   .comp-row{color:var(--muted);font-size:13px}
   table.agg tr.comp-row td{font-size:13.5px;color:var(--muted)}
   .order-total{text-align:right;font-weight:800;font-size:16px;color:var(--brown);margin-top:8px}
-  .order-card.prep-done{opacity:.6;background:#FFF4E6}
-  .order-card.fulfill-done{opacity:.3}
+  .order-card.prep-done{opacity:.88;background:#FFF4E6}
+  .order-card.fulfill-done{opacity:.72;background:#F3EFE8}
   .done-badge{display:inline-block;background:#2f7d4f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
   .prep-btn.done-btn{background:#2f7d4f;border-color:#2f7d4f}
   .prep-btn.done-btn.undo{background:#fff;color:#2f7d4f}
@@ -982,9 +982,9 @@
   <div id="storyEditor" class="sf-editor hidden">
     <div class="sf-ed-head">
       <button type="button" class="sf-ed-x" onclick="storyCloseEditor()" aria-label="close">✕</button>
-      <div class="sf-ed-title" id="storyEditorTitle">새 이야기</div>
-      <button type="button" class="sf-ed-draft" id="storyDraftBtn" onclick="storySaveDraft()">임시저장</button>
-      <button type="button" class="sf-ed-pub" id="storyPublishBtn" onclick="storyPublish()">올리기</button>
+      <div class="sf-ed-title" id="storyEditorTitle" data-i18n="storyNewTitle">새 이야기</div>
+      <button type="button" class="sf-ed-draft" id="storyDraftBtn" onclick="storySaveDraft()" data-i18n="storyDraftBtn">임시저장</button>
+      <button type="button" class="sf-ed-pub" id="storyPublishBtn" onclick="storyPublish()" data-i18n="storyPostBtn">올리기</button>
     </div>
     <div class="sf-ed-body">
       <input type="file" id="storyPhotoFile" accept="image/*" multiple style="display:none" onchange="onStoryPhoto(this)">
@@ -1195,7 +1195,7 @@
     <div id="adminOrders"></div>
     <div id="adminWindow" class="hidden"></div>
     <div id="adminGorders" class="hidden">
-      <h3 class="card-title">단체 주문 목록</h3>
+      <h3 class="card-title" data-i18n="tabGorders">단체 주문 목록</h3>
       <div id="adminGroupOrders"></div>
     </div>
     <div id="adminAgg" class="hidden"></div>
@@ -1303,7 +1303,7 @@
     <span id="footerBrand">한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville</span><br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter"><span id="hsVersionLabel">버전</span> 0101-2230</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter"><span id="hsVersionLabel">버전</span> 0101-2245</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -2918,7 +2918,7 @@ en:{
   deliveryText:'Delivery · {win} · {addr}',
   winTextExact:'Exact time {time}',
   adminTitle:'Admin',
-  menuTab:'Menu', groupTab:'Bento Catering', groupEmpty:'Bento catering is being prepared. For group orders, please call us.', groupNameLabel:'Group name (organizer name)', groupNamePh:'e.g. ○○ Apartment Residents Group (Organizer Kim)', groupNameHint:'Used for the group order confirmation text and delivery.', groupDateLabel:'Group order date (Saturday · Sunday)', groupDateHint:'Group orders are for Saturday or Sunday delivery or pickup only. Please choose a date.', groupInfoText:'Group orders start at ${min}. Delivery and pickup are available on Saturdays and Sundays only, and delivery is available within {miles} miles.', groupDelivNote:'Group delivery is available to addresses within {miles} miles only. Type your address, then tap the exact address from the list that appears below.', groupSummaryHint:'Group order · ${min} minimum · Saturday/Sunday delivery or pickup · Delivery within {miles} miles', groupMinError:'Group orders require a minimum of ${min}. Your current order total is ${total}. Please add more items.', groupNameRequired:'Please enter the group name (organizer name).', groupDateRequired:'Please choose a delivery/pickup date (Saturday or Sunday).', addrPickGuide:'Please select the exact address from the list. Type your address, then tap the matching address in the list that appears below.', checkingDist:'Checking the delivery distance…', orderPlacing:'Placing your order… please wait a moment.', orderFailed:'Your order was not placed. Please check your connection and try again. Your cart is still saved.', groupTooFar:'Group delivery is available within {max} miles. The address you selected is about {miles} miles away, so group delivery is not available for it. Please choose pickup instead.', delivTooFar:'Delivery is available to addresses within {max} miles. The address you selected is about {miles} miles away. Please choose pickup instead.', groupNameLine:'Group name: ', groupDateLine:'Group order · Date: ', groupBadge:'Group Order', groupCheckoutBtn:'Place Group Order', secMain:'Main Dishes', secDosirak:'Dosirak Sets', secSides:'Side Dishes', secWeekly:'Weekly Staples', secBanchan:'Side Dishes', secSoup:'Soups', cfYes:'Delete', cfNo:'Cancel', cvModifyBtn:'Modify order', cvModifyTitle:'Modify order', cvModifyHint:'You can change item quantities until the order deadline. To cancel, please call or text us.', cvModifySlotLabel:'Pickup time', cvModifyTimeReqLabel:'Delivery time request', cvModifyNotePh:'Requests', cvModifySave:'Save changes', cvModifyBack:'Back', cvModifying:'Saving…', cvModifyDenied:'This order can no longer be modified. Please call or text us.', cvModifyClosed:'The order deadline has passed, so this order can no longer be modified. Please call or text us if you need a change.', cvModifyEmpty:'Your order would be empty. Please keep at least one item.', cvModifyMin:'Delivery orders must be $100 or more. Your current total is {total}.', cvModifyGroupMin:'Bento catering orders require a minimum of ${min}. Your current total is {total}.', tabsTitle:'Manage', periodThis:'This week', periodLast:'Last week', periodAll:'All', periodEmpty:'No orders in the selected period.', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', recipeSearchPh:'Search by recipe name', tabOrder:'Display Order', tabCust:'Customers', prepDone:'Ready', prepUndo:'Undo', doneDelivery:'Delivered', donePickup:'Picked up', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', custPastOrders:'View my past orders', loginPhoneTitle:'View past orders', loginPhoneSub:'To view your past orders, enter the verification code sent to your phone number.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'Your number is verified.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Codes can be sent once per minute. Please wait a moment and try again.', loginErrDaily:'You have received all 6 codes for today. Please try again tomorrow.', loginLimitHint:'You can receive a code once per minute, up to 6 times a day.', loginCountLeft:'You have received {used} code(s) today, {left} remaining.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Order lookup is not available yet.', checkoutVerifyHint:'Please enter an accurate number to receive your confirmation text and alerts for the next order period.', custVerified:'Number verified', myOrdersTitle:'My past orders', myOrdersSub:'Orders placed with your verified phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please verify your phone number to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', cvCancelBtn:'Cancel order', cvCancelAsk:'Cancel this order? This cannot be undone.', cvCancelYes:'Yes, cancel it', cvCancelNo:'No', cvCancelling:'Cancelling…', cvCancelDenied:'This order can no longer be cancelled here. Please call or text us.', tabCarts:'Live Carts', tabSms:'Customers', tabHero:'Cover Image', tabStory:'HanSpoon Story', storyBtn:'HanSpoon\nStory', storyTitle:'HanSpoon Story', storySub:'Little stories from the HanSpoon kitchen.', storyEmpty:'No stories yet.', storyTextPh:'Write today\'s story…', storyTextEnPh:'English translation (optional — if empty, the English view shows the Korean text)', storyPhotoBtn:'Add a photo', storyEdHint:'Tap the photo button where you want the photo to appear', storyFmtBold:'Bold', storyFmtBig:'Bigger', storyFmtNormal:'Normal', storyFmtSmall:'Smaller', storyFmtLeft:'Left', storyFmtCenter:'Center', storyFmtRight:'Right', storyPublish:'Post story', storyDelete:'Delete', storyDeleteConfirm:'Delete this story?', storyCommentDeleteConfirm:'Delete this comment?', storyDeleteFail:'Could not delete. Please try again in a moment.', storyNeedContent:'Please write something or add a photo.', storyPosted:'Your story is posted.', storyDraftBtn:'Save draft', storyDraftBadge:'Draft', storyPublishBtn:'Publish', storyUnpublishBtn:'Unpublish', storyDraftSaved:'Saved as a draft. Customers cannot see it yet.', storyPublished:'Published. Customers can now see it.', storyUnpublished:'Unpublished. Customers can no longer see it.', storyComposePh:'Write a new story…', storyMore:'Read more', storyLike:'Like', storyComment:'Comment', storyComments:'Comments', storyNamePh:'Your name', storyCommentPh:'Leave a comment…', storyCommentPost:'Post comment', storyCommentsEmpty:'No comments yet.', storyCommentNeed:'Please enter your name and a comment.', storyCommentFailed:'Could not post the comment. Please try again in a moment.', storyEdit:'Edit', storyEditTitle:'Edit story', storyNewTitle:'New story', storySaveBtn:'Save', storyPostBtn:'Post', storyBack:'Back to list', storyBrand:'HanSpoon', storyWriteBtn:'Write a story', shareBtn:'Share', shareFb:'Facebook', shareX:'X', shareCopy:'Copy link', shareCopied:'Copied', storyPinned:'Pinned', storyPinBtn:'Pin to top', storyUnpinBtn:'Unpin', heroUpload:'Upload a cover image', heroAutoBtn:'Restore the default image', heroCustom:'Your uploaded image is currently shown on the cover.', heroAuto:'The default image is currently shown. Upload one to replace it right away.', heroAutoConfirm:'Restore the default image? Your uploaded image will be removed.', flyerUpload:'Upload a flyer image', flyerToggle:'Show the special flyer', flyerDelBtn:'Remove flyer', flyerDelConfirm:'Remove the flyer you uploaded?', flyerDeleted:'Flyer removed.', flyerAiDelBtn:'Remove AI flyer', flyerAiDelConfirm:'Remove the AI flyer?', flyerAiDeleted:'AI flyer removed.', flyerOn:'A flyer is uploaded. Turn the switch on to show it in place of the weekly menu preview.', flyerOff:'No flyer is uploaded yet. Upload one and turn the switch on to show it on the cover.', delivFeeLine:'Delivery fee', smallDelivNote:'A {fee} delivery fee is added to delivery orders under $100. (Free delivery at $100 or more)', sdTitle:'Small-order delivery', sdOnLabel:'Allow delivery for orders under $100', sdFeeLabel:'Delivery fee', sdNote:'When on, customers can choose delivery under $100 and the fee above is added to the order total automatically. Orders of $100 or more stay free delivery, as now. Turn it off after Christmas week.', tabInbox:'Inbox', smsSubSend:'Send a text', inboxEmpty:'No messages yet.', inboxBack:'Back to list', inboxReplyPh:'Type a reply', inboxSend:'Send reply', inboxRefresh:'Refresh', smsBtn:'Text', smsCallBtn:'Call', smsSend:'Send', smsCancel:'Cancel', smsMsgPh:'Type a message', smsQueued:'Request received. It will be sent shortly.', smsCallConfirm:'Call {name}? Yeonjoo phone rings first.', smsCallQueued:'Call requested. Yeonjoo phone rings first.', smsDirectPh:'Phone number (e.g. 312-555-1234)', smsDirectBtn:'Send text', smsDirectCallBtn:'Call', smsNeedPhone:'Please enter a valid phone number.', smsNeedMsg:'Please enter a message.', smsBcSub:'Customer list built from order history. Manually added contacts are included.', smsSelAll:'Select all', smsSelRecent:'Recent', smsSelNone:'Clear', smsAddNamePh:'Name', smsAddPhonePh:'Phone number', smsAddBtn:'Add', smsBcPh:'Type the group message', smsBcSend:'Send to {n}', smsBcConfirm:'Send a group text to {n} people?', smsOptoutNote:'Numbers that opted out with STOP are excluded automatically.', smsBcEmpty:'No customers yet.', smsNeedRcpt:'Please select at least one recipient.', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', cartsAuth:'Admin session expired — please log out and back in to load carts.', cartsOffline:'Could not load carts. Please try again in a moment.', closeBtn:'Close', privacyLink:'Privacy Policy', termsLink:'Terms & Conditions',
+  menuTab:'Menu', groupTab:'Bento Catering', groupEmpty:'Bento catering is being prepared. For group orders, please call us.', groupNameLabel:'Group name (organizer name)', groupNamePh:'e.g. ○○ Apartment Residents Group (Organizer Kim)', groupNameHint:'Used for the group order confirmation text and delivery.', groupDateLabel:'Group order date (Saturday · Sunday)', groupDateHint:'Group orders are for Saturday or Sunday delivery or pickup only. Please choose a date.', groupInfoText:'Group orders start at ${min}. Delivery and pickup are available on Saturdays and Sundays only, and delivery is available within {miles} miles.', groupDelivNote:'Group delivery is available to addresses within {miles} miles only. Type your address, then tap the exact address from the list that appears below.', groupSummaryHint:'Group order · ${min} minimum · Saturday/Sunday delivery or pickup · Delivery within {miles} miles', groupMinError:'Group orders require a minimum of ${min}. Your current order total is ${total}. Please add more items.', groupNameRequired:'Please enter the group name (organizer name).', groupDateRequired:'Please choose a delivery/pickup date (Saturday or Sunday).', addrPickGuide:'Please select the exact address from the list. Type your address, then tap the matching address in the list that appears below.', checkingDist:'Checking the delivery distance…', orderPlacing:'Placing your order… please wait a moment.', orderFailed:'Your order was not placed. Please check your connection and try again. Your cart is still saved.', groupTooFar:'Group delivery is available within {max} miles. The address you selected is about {miles} miles away, so group delivery is not available for it. Please choose pickup instead.', delivTooFar:'Delivery is available to addresses within {max} miles. The address you selected is about {miles} miles away. Please choose pickup instead.', groupNameLine:'Group name: ', groupDateLine:'Group order · Date: ', groupBadge:'Group Order', groupCheckoutBtn:'Place Group Order', secMain:'Main Dishes', secDosirak:'Dosirak Sets', secSides:'Side Dishes', secWeekly:'Weekly Staples', secBanchan:'Side Dishes', secSoup:'Soups', cfYes:'Delete', cfNo:'Cancel', cvModifyBtn:'Modify order', cvModifyTitle:'Modify order', cvModifyHint:'You can change item quantities until the order deadline. To cancel, please call or text us.', cvModifySlotLabel:'Pickup time', cvModifyTimeReqLabel:'Delivery time request', cvModifyNotePh:'Requests', cvModifySave:'Save changes', cvModifyBack:'Back', cvModifying:'Saving…', cvModifyDenied:'This order can no longer be modified. Please call or text us.', cvModifyClosed:'The order deadline has passed, so this order can no longer be modified. Please call or text us if you need a change.', cvModifyEmpty:'Your order would be empty. Please keep at least one item.', cvModifyMin:'Delivery orders must be $100 or more. Your current total is {total}.', cvModifyGroupMin:'Bento catering orders require a minimum of ${min}. Your current total is {total}.', tabsTitle:'Manage', periodThis:'This week', periodLast:'Last week', periodAll:'All', periodEmpty:'No orders in the selected period.', tabOrders:'Orders', tabAgg:'Summary', tabShop:'Shopping List', tabMenu:'Menu', tabRecipes:'Meal-Kit Recipes', recipeSearchPh:'Search by recipe name', tabOrder:'Display Order', tabCust:'Orders by Customer', prepDone:'Ready', prepUndo:'Undo', doneDelivery:'Delivered', donePickup:'Picked up', custSearchPh:'Search by name or phone', custCount:'{n} found', custEmpty:'No customers yet.', custNoMatch:'No matching customers.', custOrders:'{n} orders', custLogin:'Log in', custMyOrders:'My Orders', custLogout:'Log out', custPastOrders:'View my past orders', loginPhoneTitle:'View past orders', loginPhoneSub:'To view your past orders, enter the verification code sent to your phone number.', codeLabel:'Verification code', sendCodeBtn:'Send code', verifyBtn:'Verify', codePh:'6-digit code', codeSentMsg:'We texted you a verification code.', loginSending:'Sending your code…', loginVerifying:'Verifying…', loginDoneMsg:'Your number is verified.', loginErrPhone:'Please enter a valid mobile number.', loginErrCode:'That code does not match. Please check and try again.', loginErrExpired:'That code has expired. Please request a new one.', loginErrMany:'Codes can be sent once per minute. Please wait a moment and try again.', loginErrDaily:'You have received all 6 codes for today. Please try again tomorrow.', loginLimitHint:'You can receive a code once per minute, up to 6 times a day.', loginCountLeft:'You have received {used} code(s) today, {left} remaining.', loginErrGeneric:'Something went wrong. Please try again.', loginNotReady:'Order lookup is not available yet.', checkoutVerifyHint:'Please enter an accurate number to receive your confirmation text and alerts for the next order period.', custVerified:'Number verified', myOrdersTitle:'My past orders', myOrdersSub:'Orders placed with your verified phone number.', myOrdersEmpty:'No orders yet.', myOrdersNeedLogin:'Please verify your phone number to see your orders.', myOrdersLoading:'Loading your orders…', custStatusReceived:'Received', cvCancelBtn:'Cancel order', cvCancelAsk:'Cancel this order? This cannot be undone.', cvCancelYes:'Yes, cancel it', cvCancelNo:'No', cvCancelling:'Cancelling…', cvCancelDenied:'This order can no longer be cancelled here. Please call or text us.', tabCarts:'Live Carts', tabSms:'Customer List', tabHero:'Cover Image', tabStory:'HanSpoon Story', storyBtn:'HanSpoon\nStory', storyTitle:'HanSpoon Story', storySub:'Little stories from the HanSpoon kitchen.', storyEmpty:'No stories yet.', storyTextPh:'Write today\'s story…', storyTextEnPh:'English translation (optional — if empty, the English view shows the Korean text)', storyPhotoBtn:'Add a photo', storyEdHint:'Tap the photo button where you want the photo to appear', storyFmtBold:'Bold', storyFmtBig:'Bigger', storyFmtNormal:'Normal', storyFmtSmall:'Smaller', storyFmtLeft:'Left', storyFmtCenter:'Center', storyFmtRight:'Right', storyPublish:'Post story', storyDelete:'Delete', storyDeleteConfirm:'Delete this story?', storyCommentDeleteConfirm:'Delete this comment?', storyDeleteFail:'Could not delete. Please try again in a moment.', storyNeedContent:'Please write something or add a photo.', storyPosted:'Your story is posted.', storyDraftBtn:'Save draft', storyDraftBadge:'Draft', storyPublishBtn:'Publish', storyUnpublishBtn:'Unpublish', storyDraftSaved:'Saved as a draft. Customers cannot see it yet.', storyPublished:'Published. Customers can now see it.', storyUnpublished:'Unpublished. Customers can no longer see it.', storyComposePh:'Write a new story…', storyMore:'Read more', storyLike:'Like', storyComment:'Comment', storyComments:'Comments', storyNamePh:'Your name', storyCommentPh:'Leave a comment…', storyCommentPost:'Post comment', storyCommentsEmpty:'No comments yet.', storyCommentNeed:'Please enter your name and a comment.', storyCommentFailed:'Could not post the comment. Please try again in a moment.', storyEdit:'Edit', storyEditTitle:'Edit story', storyNewTitle:'New story', storySaveBtn:'Save', storyPostBtn:'Post', storyBack:'Back to list', storyBrand:'HanSpoon', storyWriteBtn:'Write a story', shareBtn:'Share', shareFb:'Facebook', shareX:'X', shareCopy:'Copy link', shareCopied:'Copied', storyPinned:'Pinned', storyPinBtn:'Pin to top', storyUnpinBtn:'Unpin', heroUpload:'Upload a cover image', heroAutoBtn:'Restore the default image', heroCustom:'Your uploaded image is currently shown on the cover.', heroAuto:'The default image is currently shown. Upload one to replace it right away.', heroAutoConfirm:'Restore the default image? Your uploaded image will be removed.', flyerUpload:'Upload a flyer image', flyerToggle:'Show the special flyer', flyerDelBtn:'Remove flyer', flyerDelConfirm:'Remove the flyer you uploaded?', flyerDeleted:'Flyer removed.', flyerAiDelBtn:'Remove AI flyer', flyerAiDelConfirm:'Remove the AI flyer?', flyerAiDeleted:'AI flyer removed.', flyerOn:'A flyer is uploaded. Turn the switch on to show it in place of the weekly menu preview.', flyerOff:'No flyer is uploaded yet. Upload one and turn the switch on to show it on the cover.', delivFeeLine:'Delivery fee', smallDelivNote:'A {fee} delivery fee is added to delivery orders under $100. (Free delivery at $100 or more)', sdTitle:'Small-order delivery', sdOnLabel:'Allow delivery for orders under $100', sdFeeLabel:'Delivery fee', sdNote:'When on, customers can choose delivery under $100 and the fee above is added to the order total automatically. Orders of $100 or more stay free delivery, as now. Turn it off after Christmas week.', tabInbox:'Inbox', smsSubSend:'Send a text', inboxEmpty:'No messages yet.', inboxBack:'Back to list', inboxReplyPh:'Type a reply', inboxSend:'Send reply', inboxRefresh:'Refresh', smsBtn:'Text', smsCallBtn:'Call', smsSend:'Send', smsCancel:'Cancel', smsMsgPh:'Type a message', smsQueued:'Request received. It will be sent shortly.', smsCallConfirm:'Call {name}? Yeonjoo phone rings first.', smsCallQueued:'Call requested. Yeonjoo phone rings first.', smsDirectPh:'Phone number (e.g. 312-555-1234)', smsDirectBtn:'Send text', smsDirectCallBtn:'Call', smsNeedPhone:'Please enter a valid phone number.', smsNeedMsg:'Please enter a message.', smsBcSub:'Customer list built from order history. Manually added contacts are included.', smsSelAll:'Select all', smsSelRecent:'Recent', smsSelNone:'Clear', smsAddNamePh:'Name', smsAddPhonePh:'Phone number', smsAddBtn:'Add', smsBcPh:'Type the group message', smsBcSend:'Send to {n}', smsBcConfirm:'Send a group text to {n} people?', smsOptoutNote:'Numbers that opted out with STOP are excluded automatically.', smsBcEmpty:'No customers yet.', smsNeedRcpt:'Please select at least one recipient.', cartsEmpty:'No one has an active cart right now.', cartsAnon:'Guest', cartsAuth:'Admin session expired — please log out and back in to load carts.', cartsOffline:'Could not load carts. Please try again in a moment.', closeBtn:'Close', privacyLink:'Privacy Policy', termsLink:'Terms & Conditions',
   deleteBtn:'Delete',
   emptyOrders:'No orders yet.',
   emptyAgg:'No orders to summarize.', emptyShop:'The shopping list is empty.',
@@ -3704,7 +3704,7 @@ function renderRecipeList(){
     return;
   }
   if(!list.length){
-    box.innerHTML = '<div class="empty-note">' + esc(t('recipesNoMatch')) + '</div>'; if(rbox) rbox.innerHTML = box.innerHTML;
+    box.innerHTML = '<div class="empty-note">' + esc(t(q ? 'recipesNoMatch' : 'recipesEmpty')) + '</div>'; if(rbox) rbox.innerHTML = box.innerHTML;
     return;
   }
   box.innerHTML = list.map(function(r){
@@ -4410,6 +4410,7 @@ function onTabDragEnd(e){
 }
 function showAdminTab(tab){
   adminTab = tab;
+  adminPeriod = adminPeriodByTab[tab] || 'this';
   if(typeof applyTabOrder === 'function') applyTabOrder();
   try{ localStorage.setItem('hs_admin_tab', tab); }catch(e){}
   saveViewState();
@@ -4434,6 +4435,7 @@ function showAdminTab(tab){
    createdAt은 손님 언어 설정에 따라 한국어/영어 로케일 문자열이라
    두 형식을 모두 파싱한다. 새 주문은 ts(숫자)를 함께 저장한다. */
 var adminPeriod = 'this';
+var adminPeriodByTab = {};
 function orderTs(o){
   if(o && o.ts) return o.ts;
   var s = (o && o.createdAt) || '';
@@ -4469,7 +4471,7 @@ function syncPeriodBar(){
   pb.classList.toggle('hidden', !(adminTab === 'orders' || adminTab === 'gorders' || adminTab === 'agg' || adminTab === 'shop'));
   ['this', 'last', 'all'].forEach(function(k){ var b = document.getElementById('pbar-' + k); if(b) b.classList.toggle('active', adminPeriod === k); });
 }
-function setAdminPeriod(p){ adminPeriod = p; renderAdmin(); }
+function setAdminPeriod(p){ adminPeriod = p; adminPeriodByTab[adminTab] = p; renderAdmin(); }
 /* FIX1220G: 구성 메뉴 펼침 — 주문 목록을 요리해야 할 메뉴별
    수량으로 바꾼다. direct = 그 메뉴 자체의 주문 수량, viaSet =
    세트 구성을 통해 들어온 수량. 세트 안의 세트도 재귀로 풀고,
@@ -4582,7 +4584,7 @@ function aggViewHTML(aggPo, agg, gAgg){
   return aggModeBarHTML() +
     (!agg.length ? '<div class="empty-note">' + esc(t('emptyAgg')) + '</div>' : aggTableHTML(agg, 'agg')) +
     '<h3 class="card-title">단체 주문 집계</h3>' +
-    (!gAgg.length ? '<div class="empty-note">선택한 기간에 단체 주문이 없습니다.</div>' : aggTableHTML(gAgg, 'gagg'));
+    (!gAgg.length ? '<div class="empty-note">' + esc(t('groupPeriodEmpty')) + '</div>' : aggTableHTML(gAgg, 'gagg'));
 }
 function aggregate(){
   var agg = {};
@@ -4825,7 +4827,7 @@ function hsRenderOrderList(){
       var ordTag = hsOrdTagHtml(o, routeList);
       return '<div class="order-card' + (o.prepDone ? ' prep-done' : '') + (o.fulfillDone ? ' fulfill-done' : '') + '">' +
         ordTag +
-        '<div class="order-head"><div><span class="ono">' + esc(o.no) + '</span>' + (o.group ? '<span class="group-badge">단체 주문</span>' : '') + (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') + fulfillDoneBadgeHTML(o) +
+        '<div class="order-head"><div><span class="ono">' + esc(o.no) + '</span>' + (o.group ? '<span class="group-badge">' + esc(t('groupBadge')) + '</span>' : '') + (o.prepDone ? '<span class="prep-badge">' + esc(t('prepDone')) + '</span>' : '') + fulfillDoneBadgeHTML(o) +
         '<div class="otime">' + esc(o.createdAt) + '</div></div>' +
         '<button type="button" class="del-btn" onclick="deleteOrder(' + idx + ')">' + esc(t('deleteBtn')) + '</button></div>' +
         '<div class="order-meta">' +
@@ -4846,7 +4848,7 @@ function hsRenderOrderList(){
         (o.deliveryFee ? '<div style="text-align:right;font-size:13.5px;color:var(--muted);margin-top:4px">' + esc(t('delivFeeLine')) + ' ' + money(o.deliveryFee) + '</div>' : '') +
         '<div class="order-total">' + esc(t('total')) + ' ' + money(o.total) + '</div>' +
         (typeof hsAdmEditHistHTML === 'function' ? hsAdmEditHistHTML(o) : '') +
-        '<button type="button" class="prep-btn" onclick="hsAdmEditOpen(' + idx + ')">주문 수정</button>' +
+        '<button type="button" class="prep-btn" onclick="hsAdmEditOpen(' + idx + ')">' + esc(t('cvModifyBtn')) + '</button>' +
         '<button type="button" class="prep-btn' + (o.prepDone ? ' undo' : '') + '" onclick="togglePrepDone(' + idx + ')">' + esc(t(o.prepDone ? 'prepUndo' : 'prepDone')) + '</button>' +
         fulfillDoneBtnHTML(o, idx) +
       '</div>';
@@ -11152,6 +11154,8 @@ STR.ko.adminLogin = '관리자 로그인'; STR.ko.adminLogout = '관리자 로�
 STR.en.adminLogin = 'Admin log in'; STR.en.adminLogout = 'Admin log out';
 STR.ko.cfYes = '삭제'; STR.en.cfYes = 'Delete';
 STR.ko.tabGorders='단체 주문 목록'; STR.en.tabGorders='Group orders'; STR.ko.tabPlan='메뉴 구성'; STR.en.tabPlan='Menu plan'; STR.ko.tabPsets='세트 메뉴 구성'; STR.en.tabPsets='Set menus'; STR.ko.tabGroup='단체 손님 화면 순서'; STR.en.tabGroup='Group menu order';
+STR.ko.groupPeriodEmpty='선택한 기간에 단체 주문이 없습니다.'; STR.en.groupPeriodEmpty='No group orders in the selected period.';
+STR.ko.groupDateLbl='배달 날짜'; STR.en.groupDateLbl='Delivery date';
 STR.ko.cfNo = '취소'; STR.en.cfNo = 'Cancel';
 (function(){
   var css = '@media (min-width:1024px){ .cover-story{white-space:nowrap !important} }'
@@ -12061,7 +12065,7 @@ function hsGroupOrderCard(o){
     '<div class="order-total">' + esc(t('total')) + ' ' + money(o.total) +
       '<span class="min-badge ' + (met ? 'ok' : 'no') + '">' + (met ? '최소금액 충족' : '최소금액 미달 (최소 ' + money(min) + ')') + '</span></div>' +
     (typeof hsAdmEditHistHTML === 'function' ? hsAdmEditHistHTML(o) : '') +
-    '<button type="button" class="prep-btn" onclick="hsAdmEditOpen(' + idx + ')">주문 수정</button>' +
+    '<button type="button" class="prep-btn" onclick="hsAdmEditOpen(' + idx + ')">' + esc(t('cvModifyBtn')) + '</button>' +
     '<button type="button" class="prep-btn' + (o.prepDone ? ' undo' : '') + '" onclick="togglePrepDone(' + idx + ')">' + esc(t(o.prepDone ? 'prepUndo' : 'prepDone')) + '</button>' +
     fulfillDoneBtnHTML(o, idx) +
   '</div>';
@@ -12069,7 +12073,7 @@ function hsGroupOrderCard(o){
 function hsRenderGroupOrders(){
   var wrap = document.getElementById('adminGroupOrders'); if(!wrap) return;
   var list = periodOrders().filter(function(o){ return o && o.group; });
-  wrap.innerHTML = list.length ? list.map(hsGroupOrderCard).join('') : '<div class="empty-note">선택한 기간에 단체 주문이 없습니다.</div>';
+  wrap.innerHTML = list.length ? list.map(hsGroupOrderCard).join('') : '<div class="empty-note">' + esc(t('groupPeriodEmpty')) + '</div>';
 }
 /* ---- 기존 함수 감싸기 (단체 모드 UI / 단체 주문 목록 / 단체 탭 렌더) ---- */
 (function(){
@@ -12181,6 +12185,20 @@ table.agg th, .ing-table th{white-space:nowrap}
   .editor-card{max-width:920px}
   .ed-photo-preview{width:min(520px,100%);aspect-ratio:4/3;max-height:none;object-fit:cover}
   #adminMenu .mtile-editor, #adminRecipes .mtile-editor{grid-column:1/-1}
+  /* FIX0101DESK: 오른쪽 패널이 왼쪽 레일 높이만큼 밀려 내려가지 않게 행 고정.
+     레일은 여러 행에 걸쳐 분산되어 행 높이를 키우지 않는다 */
+  #viewAdmin > h3{grid-row:2}
+  #viewAdmin > .admin-tabs-card{grid-row:3 / span 97;align-self:start}
+  #viewAdmin > #adminPeriodBar{grid-row:2}
+  #viewAdmin > #adminMapBlock{grid-row:3}
+  #viewAdmin > #adminOrders, #viewAdmin > #adminWindow, #viewAdmin > #adminGorders,
+  #viewAdmin > #adminAgg, #viewAdmin > #adminShop, #viewAdmin > #adminMenu,
+  #viewAdmin > #adminRecipes, #viewAdmin > #adminPlan, #viewAdmin > #adminPsets,
+  #viewAdmin > #adminCust, #viewAdmin > #adminCarts, #viewAdmin > #adminSmsSub,
+  #viewAdmin > #adminGroup, #viewAdmin > #adminHero{grid-row:4}
+  #viewAdmin > #adminSms, #viewAdmin > #adminInbox{grid-row:5}
+  #viewAdmin > .admin-actions{grid-row:6}
+  #viewAdmin > .btn-row{grid-row:7}
 }
 </style>
 <div id="photoZoom" class="hidden" onclick="hsPhotoZoomClose()"><img id="photoZoomImg" alt=""></div>
@@ -12563,6 +12581,57 @@ function hsAdmEditSave(){
     finish(null, !!o.addrNoCoords && st.fulfill === 'delivery', '');
   }
 }
+</script>
+
+<style>
+/* FIX0101DESK: 라이트박스 닫기 버튼 */
+#photoZoomClose{position:fixed;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:601}
+#photoZoomClose:hover{background:rgba(255,255,255,.32)}
+</style>
+<script>
+/* FIX0101DESK: 이야기 작성 게이트 재확인 + 라이트박스 닫기/Escape/스크롤 유지 */
+(function(){
+  function hsStoryGateSync(){
+    var wrap = document.getElementById('storyComposeWrap');
+    var admin = false;
+    try{ admin = (typeof storyIsAdmin === 'function') && storyIsAdmin(); }catch(e){}
+    if(wrap) wrap.classList.toggle('hidden', !admin);
+    if(!admin){
+      var ed = document.getElementById('storyEditor');
+      if(ed && !ed.classList.contains('hidden')) ed.classList.add('hidden');
+    }
+  }
+  if(typeof showView === 'function'){
+    var _svDesk = showView;
+    showView = function(v){ _svDesk(v); if(v === 'story') hsStoryGateSync(); };
+  }
+  hsStoryGateSync();
+  setInterval(hsStoryGateSync, 2000);
+
+  var ov = document.getElementById('photoZoom');
+  if(ov && !document.getElementById('photoZoomClose')){
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'photoZoomClose'; btn.textContent = '\u00d7';
+    btn.setAttribute('aria-label', 'Close');
+    btn.onclick = function(ev){ ev.stopPropagation(); hsPhotoZoomClose(); };
+    ov.appendChild(btn);
+  }
+  var savedScrollY = null;
+  if(typeof hsPhotoZoom === 'function'){
+    var _zoomDesk = hsPhotoZoom;
+    hsPhotoZoom = function(img){ savedScrollY = window.scrollY; _zoomDesk(img); };
+  }
+  if(typeof hsPhotoZoomClose === 'function'){
+    var _closeDesk = hsPhotoZoomClose;
+    hsPhotoZoomClose = function(){
+      _closeDesk();
+      if(savedScrollY !== null){ window.scrollTo(0, savedScrollY); savedScrollY = null; }
+    };
+  }
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape' && ov && !ov.classList.contains('hidden')) hsPhotoZoomClose();
+  });
+})();
 </script>
 </body>
 </html>
