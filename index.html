@@ -1184,7 +1184,7 @@
     <div id="adminMapBlock" class="hidden">
       <h3 class="card-title" data-i18n="mapTitle">배달 지도</h3>
       <div class="card">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn-secondary" id="routeOriginBtn" onclick="hsRouteUseMyLocation()">현재 위치에서 출발</button><button type="button" class="btn-secondary hidden" id="routeHomeBtn" onclick="hsRouteUseHome()">집에서 출발</button><span id="routeOriginNote" style="font-size:13px;color:#8a8175"></span></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn-secondary" id="routeOriginBtn" onclick="hsRouteUseMyLocation()">현재 위치에서 출발</button><button type="button" class="btn-secondary hidden" id="routeHomeBtn" onclick="hsRouteUseHome()">집에서 출발</button><button type="button" class="btn-secondary" id="gmapNavBtn" onclick="hsOpenGoogleNav()" title="구글 맵 내비게이션으로 열기" aria-label="구글 맵 내비게이션으로 열기" style="display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="#EA4335"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>구글 맵 내비</button><span id="routeOriginNote" style="font-size:13px;color:#8a8175"></span></div>
         <div id="adminMap" class="map-box" style="margin-top:0"></div>
         <div id="adminMapList" class="map-list"></div>
       </div>
@@ -1300,7 +1300,7 @@
     한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 0101-2115</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 0101-2210</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -7260,6 +7260,28 @@ function hsFetchRoutePlan(sig, stops){
         }).catch(function(){ fail(ordered); });
     }).catch(function(){ fail(routeOrder(stops)); });
 }
+
+/* FIX0101NAV (Lee 2027-01-01): 배달 순서 전체를 구글 맵 경로로 연다.
+   경유지 최대 9개 + 목적지 1개 = 한 번에 10곳, 초과분은 이어서 나눠 연다. */
+var hsLastRouteStops = [];
+function hsOpenGoogleNav(){
+  var stops = (hsLastRouteStops || []).filter(function(o){ return o && (o.addr || hasCoords(o)); });
+  if(!stops.length){ alert('배달 주문이 없습니다.'); return; }
+  var origin = hsRouteOrigin().join(',');
+  var chunks = [];
+  for(var i = 0; i < stops.length; i += 10) chunks.push(stops.slice(i, i + 10));
+  chunks.forEach(function(chunk, ci){
+    var pts = chunk.map(function(o){ return o.addr ? o.addr : (o.lat + ',' + o.lng); });
+    var dest = pts[pts.length - 1];
+    var way = pts.slice(0, -1);
+    var url = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + encodeURIComponent(origin) +
+      '&destination=' + encodeURIComponent(dest) +
+      (way.length ? '&waypoints=' + encodeURIComponent(way.join('|')) : '');
+    window.open(url, '_blank');
+    origin = dest;
+  });
+  if(chunks.length > 1) alert('배달지가 ' + stops.length + '곳이라 구글 맵을 ' + chunks.length + '개로 나눠 열었습니다. 팝업이 막혔으면 팝업을 허용해 주세요.');
+}
 function renderAdminMap(){
   var block = document.getElementById('adminMapBlock');
   if(!block) return;
@@ -7285,6 +7307,7 @@ function renderAdminMap(){
   });
   var plan = hsRoutePlan(deliv.filter(hasCoords));
   var route = plan.stops;
+  hsLastRouteStops = route.concat(deliv.filter(function(o){ return !hasCoords(o) && o.addr; }));
   var missing = deliv.filter(function(o){ return !hasCoords(o); });
   var listHtml = '<div class="map-row"><span class="map-num">0</span><span>출발 · ' + esc(hsRouteOriginLabel()) + '</span></div>';
   listHtml += route.map(function(o, i){
@@ -8445,7 +8468,7 @@ function shortAddrLabel(row){
 /* FIX0101 (항목 52): 구글 주소 서비스 코드 준비 — Lee가 결제 계정·API 키를
    준비하면 아래 키 한 줄만 채우면 된다. 키가 비어 있으면 현행 Nominatim
    그대로 동작하고, 구글 호출이 실패해도 Nominatim으로 폴백한다. */
-var HS_GOOGLE_PLACES_KEY = '';
+var HS_GOOGLE_PLACES_KEY = 'AIzaSyD9RMMhh-3u2hVzDs4lWbLMCQ958-vZ-Yg';
 var hsAddrSuggestSeq = 0;
 function hsGoogleAddrSuggest(q){
   if(!HS_GOOGLE_PLACES_KEY) return Promise.reject(new Error('no-key'));
@@ -8453,7 +8476,7 @@ function hsGoogleAddrSuggest(q){
     method: 'POST',
     headers: {'Content-Type': 'application/json', 'X-Goog-Api-Key': HS_GOOGLE_PLACES_KEY},
     body: JSON.stringify({input: q, includedRegionCodes: ['us'],
-      locationBias: {circle: {center: {latitude: HS_HOME_LL[0], longitude: HS_HOME_LL[1]}, radius: 80000}}})
+      locationBias: {circle: {center: {latitude: HS_HOME_LL[0], longitude: HS_HOME_LL[1]}, radius: 50000}}})
   }).then(function(r){ if(!r.ok) throw new Error('places ' + r.status); return r.json(); })
   .then(function(j){
     return (j.suggestions || []).map(function(sg){
