@@ -320,10 +320,10 @@
   .admin-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
   .admin-tabs-card .admin-tabs{margin-top:0}
   .admin-tabs button{
-    display:flex;align-items:center;justify-content:center;text-align:center;
+    display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     width:100%;height:48px;padding:6px 4px;border-radius:12px;
     border:1px solid var(--line);background:var(--cream-soft);color:var(--brown);
-    font-size:14px;font-weight:700;line-height:1.25;word-break:keep-all;
+    font-size:13.5px;font-weight:700;line-height:1.25;word-break:keep-all;
   }
   .admin-tabs button.active{background:var(--green);color:#fff;border-color:var(--green)}
   .sms-row{display:flex;gap:8px;margin-top:10px}
@@ -332,9 +332,11 @@
   .sms-compose{margin-top:10px}
   .sms-compose textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14.5px;box-sizing:border-box;background:#fff;color:var(--ink)}
   .sms-inp{flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14.5px;min-width:0;background:#fff;color:var(--ink)}
-  .sms-rcpt{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+  .sms-rcpt{display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer;box-sizing:border-box;max-width:100%}
+  .sms-rcpt .rname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+  .sms-rcpt .sms-btn{flex:0 0 auto;width:auto;padding:6px 10px;font-size:13px;white-space:nowrap}
   .sms-rcpt input{width:20px;height:20px;flex:0 0 auto}
-  .sms-rcpt .rphone{color:var(--muted);font-size:13.5px;margin-left:auto}
+  .sms-rcpt .rphone{color:var(--muted);font-size:13px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .order-card{
     background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
     padding:16px;margin-top:12px;
@@ -360,15 +362,16 @@
   .done-badge{display:inline-block;background:#2f7d4f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
   .prep-btn.done-btn{background:#2f7d4f;border-color:#2f7d4f}
   .prep-btn.done-btn.undo{background:#fff;color:#2f7d4f}
-  .sms-rcpt .sms-del{flex:0 0 auto;padding:6px 12px;border-color:#c0392b;color:#c0392b;background:#fff}
+  .sms-rcpt .sms-del{flex:0 0 auto;padding:6px 10px;border-color:#c0392b;color:#c0392b;background:#fff}
+  @media(max-width:560px){.sms-rcpt{flex-wrap:wrap}.sms-rcpt .rname{flex:1 1 40%}.sms-rcpt .rphone{order:5;flex:1 1 100%;padding-left:28px}}
   .sms-rcpt .sms-del.armed{background:#c0392b;color:#fff}
   #adminMenu .menu-tile{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;overflow:visible}
   #adminMenu .menu-tile img{-webkit-user-drag:none;pointer-events:none}
   #adminMenu .menu-tile .mtile-name{pointer-events:none}
   #adminMenu .hs-mtile{background:var(--surface);border:1.5px solid #E7E0D2;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-  #adminMenu .mtile-photo{width:100%;aspect-ratio:4/3;background-size:cover;background-position:center;background-color:#efe7da;border-radius:10px 10px 0 0;flex:none}
+  #adminMenu .mtile-photo{width:100%;aspect-ratio:4/3;background-size:cover !important;background-repeat:no-repeat;background-position:center;background-color:#efe7da;border-radius:10px 10px 0 0;flex:none}
   #adminMenu .mtile-nophoto{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--red);border-bottom:1.5px dashed var(--red);background:#fff;text-align:center;line-height:1.25;padding:2px;box-sizing:border-box}
-  #adminMenu .mtile-namebar{margin-top:auto;font-size:13px;font-weight:700;line-height:1.3;color:#fff;text-align:center;padding:8px 4px;border-radius:0 0 10px 10px;word-break:keep-all}
+  #adminMenu .mtile-namebar{margin-top:0;font-size:13px;font-weight:700;line-height:1.3;color:#fff;text-align:center;padding:8px 4px;border-radius:0 0 10px 10px;word-break:keep-all}
   #adminMenu .mtile-namebar.nb-sale{background:#8A8378}
   #adminMenu .mtile-namebar.nb-group{background:#8A8378}
   #adminMenu .mtile-namebar.nb-both{background:#8A8378}
@@ -474,9 +477,9 @@
     border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-top:8px;
   }
   .menu-admin-row.wk{background:#FFE0B8;border-color:#E8590C}
-.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
-.planner-cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.planner-catbtn{flex:1;min-width:70px;padding:12px 0;border-radius:10px;border:1.5px solid #D8D2C4;background:#fff;font-weight:700;font-size:15px;cursor:pointer;color:#5A5348}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px;align-items:start;width:100%}
+.planner-cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}
+.planner-catbtn{min-width:0;padding:12px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:10px;border:1.5px solid #D8D2C4;background:#fff;font-weight:700;font-size:15px;cursor:pointer;color:#5A5348}
 .planner-catbtn.on{background:#E8590C;border-color:#E8590C;color:#fff}
 .planner-box{border:1.5px solid #E7E0D2;border-radius:12px;padding:10px;margin-top:12px;background:#FBF8F2}
 .planner-box-head{font-weight:800;font-size:15px;margin-bottom:8px}
@@ -495,9 +498,9 @@
 .planner-movecancel{margin-left:auto;flex:none;padding:7px 14px;border-radius:999px;border:none;background:#E8590C;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
 .planner-box.planner-droppable{outline:2px dashed #E8590C;outline-offset:-2px}
 #adminPlan .hs-mtile,#adminPsets .hs-mtile{background:var(--surface);border:1.5px solid #E7E0D2;border-radius:12px;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
-#adminPlan .mtile-photo,#adminPsets .mtile-photo{width:100%;aspect-ratio:4/3;background-size:cover;background-position:center;background-color:#efe7da;border-radius:10px 10px 0 0;flex:none}
+#adminPlan .mtile-photo,#adminPsets .mtile-photo{width:100%;aspect-ratio:4/3;background-size:cover !important;background-repeat:no-repeat;background-position:center;background-color:#efe7da;border-radius:10px 10px 0 0;flex:none}
 #adminPlan .mtile-nophoto,#adminPsets .mtile-nophoto{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--red);border-bottom:1.5px dashed var(--red);background:#fff;text-align:center;line-height:1.25;padding:2px;box-sizing:border-box}
-#adminPlan .mtile-namebar,#adminPsets .mtile-namebar{margin-top:auto;font-size:12px;font-weight:700;line-height:1.3;color:#fff;text-align:center;padding:7px 3px;border-radius:0 0 10px 10px;word-break:keep-all;background:#8A8378}
+#adminPlan .mtile-namebar,#adminPsets .mtile-namebar{margin-top:0;font-size:12px;font-weight:700;line-height:1.3;color:#fff;text-align:center;padding:7px 3px;border-radius:0 0 10px 10px;word-break:keep-all;background:#8A8378}
 .planner-basebar{margin-top:12px;background:#FFF4E8;border:1.5px solid #E8590C;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.7}
 .planner-basebar select{padding:6px 8px;border-radius:8px;border:1.5px solid #D8D2C4;font-size:14px;font-weight:700}
 .planner-basebar button{padding:7px 14px;border-radius:8px;border:none;background:#E8590C;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer}
@@ -519,8 +522,8 @@
 .pset-kind{font-size:12.5px;color:#8A8175;font-weight:700}
 .pset-del{margin-left:auto;flex:none;padding:6px 12px;border-radius:8px;border:1.5px solid #E03131;background:#fff;color:#E03131;font-weight:800;font-size:13px;cursor:pointer}
 .pset-sub{margin-top:2px;font-size:13px;color:#8A4B12;font-weight:700}
-.planner-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(min-width:640px){.planner-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.planner-grid{grid-template-columns:repeat(auto-fit,minmax(108px,1fr));align-items:start;width:100%}
+@media(min-width:640px){.planner-grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}}
 .planner-grid>.planner-card{min-width:0}
 .planner-card .mtile-namebar{overflow-wrap:anywhere}
 #adminPlan .hs-mtile,#adminPsets .hs-mtile{min-width:0}
@@ -589,7 +592,7 @@
 .mtile-editor{grid-column:1/-1;text-align:left;cursor:default}
 #adminMenu .menu-tile .mrow-thumb{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:10px 10px 0 0;display:block;margin:0;pointer-events:none}
 #adminMenu .menu-tile .mrow-nophoto{width:100%;height:auto;aspect-ratio:4/3}
-@media(min-width:900px){.menu-grid{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:900px){.menu-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
   .menu-admin-row input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);flex-shrink:0}
   .menu-admin-row .mn{font-weight:700;font-size:15.5px}
   .menu-admin-row .mp{color:var(--muted);font-size:13.5px}
@@ -1160,18 +1163,18 @@
     <div class="card admin-tabs-card">
     <div class="admin-tabs" id="adminTabGrid">
       <button type="button" id="atabOrders" class="active" data-tabkey="orders" onclick="showAdminTab('orders')" data-i18n="tabOrders">주문 목록</button>
-      <button type="button" id="atabGorders" data-tabkey="gorders" onclick="showAdminTab('gorders')">단체 주문 목록</button>
+      <button type="button" id="atabGorders" data-tabkey="gorders" onclick="showAdminTab('gorders')" data-i18n="tabGorders">단체 주문 목록</button>
       <button type="button" id="atabAgg" data-tabkey="agg" onclick="showAdminTab('agg')" data-i18n="tabAgg">주문 집계</button>
       <button type="button" id="atabShop" data-tabkey="shop" onclick="showAdminTab('shop')" data-i18n="tabShop">장보기 리스트</button>
       <button type="button" id="atabMenu" data-tabkey="menu" onclick="showAdminTab('menu')" data-i18n="tabMenu">메뉴 관리</button>
       <button type="button" id="atabRecipes" data-tabkey="recipes" onclick="showAdminTab('recipes')" data-i18n="tabRecipes">밀키트 조리법 관리</button>
-      <button type="button" id="atabPlan" data-tabkey="plan" onclick="showAdminTab('plan')">메뉴 구성</button>
-      <button type="button" id="atabPsets" data-tabkey="psets" onclick="showAdminTab('psets')">세트 메뉴 구성</button>
+      <button type="button" id="atabPlan" data-tabkey="plan" onclick="showAdminTab('plan')" data-i18n="tabPlan">메뉴 구성</button>
+      <button type="button" id="atabPsets" data-tabkey="psets" onclick="showAdminTab('psets')" data-i18n="tabPsets">세트 메뉴 구성</button>
       <button type="button" id="atabCust" data-tabkey="cust" onclick="showAdminTab('cust')" data-i18n="tabCust">고객별 주문</button>
       <button type="button" id="atabCarts" data-tabkey="carts" onclick="showAdminTab('carts')" data-i18n="tabCarts">장바구니 현황</button>
       <button type="button" id="atabSms" data-tabkey="sms" onclick="showAdminTab('sms')" data-i18n="tabSms">고객 목록</button>
       <button type="button" id="atabHero" data-tabkey="hero" onclick="showAdminTab('hero')" data-i18n="tabHero">대문 이미지</button>
-      <button type="button" id="atabGroup" data-tabkey="group" onclick="showAdminTab('group')">단체 손님 화면 순서</button>
+      <button type="button" id="atabGroup" data-tabkey="group" onclick="showAdminTab('group')" data-i18n="tabGroup">단체 손님 화면 순서</button>
       <button type="button" id="atabWindow" data-tabkey="window" onclick="showAdminTab('window')" data-i18n="owTitle">주문창 설정</button>
     </div>
     </div>
@@ -1297,10 +1300,10 @@
     </div>
   </div>
   <footer>
-    한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville<br>
+    <span id="footerBrand">한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville</span><br>
     <a class="footer-tel" href="tel:+13313335390" data-i18n="contactLine">문의: (331) 333-5390</a> <a class="footer-text-btn" href="sms:+13313335390" data-i18n="contactText">문의 문자 보내기</a><br>
     <a href="/privacy.html" data-i18n="privacyLink">개인정보처리방침</a> · <a href="/terms.html" data-i18n="termsLink">이용약관</a>
-    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter">버전 0101-2210</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
+    <div style="margin-top:6px;color:#c9c2b8;font-size:11px"><span id="hsBuildTagFooter"><span id="hsVersionLabel">버전</span> 0101-2230</span> · <a href="#" id="adminLink" onclick="toggleAdmin();return false;" style="color:#c9c2b8;font-size:11px;text-decoration:none" data-i18n="admin">관리자</a></div>
   </footer>
 </main>
 
@@ -3492,6 +3495,8 @@ function applyI18n(){
   document.getElementById('langKo').classList.toggle('active', lang==='ko');
   document.getElementById('langEn').classList.toggle('active', lang==='en');
   document.getElementById('adminLink').textContent = view === 'admin' ? t('backToShop') : t('admin');
+  var _vl=document.getElementById('hsVersionLabel'); if(_vl) _vl.textContent = lang==='en' ? 'Version' : '버전';
+  var _fb=document.getElementById('footerBrand'); if(_fb) _fb.textContent = lang==='en' ? 'HANSPOON · KOREAN FOOD CATERING · Naperville' : '한스푼 HANSPOON · KOREAN FOOD CATERING · Naperville';
   updatePayHint();
   applyHeroTitle();
   renderCover();
@@ -3631,8 +3636,10 @@ function recipeBodyShow(r){
   return hsTrBlock(recipeBodyDisplay(r));
 }
 function recipeDisplayTitle(r){
-  if(r && r.menuId && typeof menuById === 'function'){ var m = menuById(r.menuId); if(m && m.nameKo) return m.nameKo; }
-  return (r && r.title) || '';
+  var n = '';
+  if(r && r.menuId && typeof menuById === 'function'){ var m = menuById(r.menuId); if(m && m.nameKo) n = m.nameKo; }
+  if(!n) n = (r && r.title) || '';
+  return n.replace(/[-\s]?(조리전|조리후)$/, '').replace(/-+$/, '').trim();
 }
 function recipeBodyDisplay(r){
   var lines = String((r && r.body) || '').split('\n');
@@ -5237,7 +5244,7 @@ function renderAdminSms(){
   if(!rcpts.length) html += '<div class="empty-note">' + esc(t('smsBcEmpty')) + '</div>';
   else html += rcpts.map(function(r){
     var chk = smsChecked[r.key] !== false;
-    return '<div class="sms-rcpt"><input type="checkbox"' + (chk ? ' checked' : '') + ' onchange="smsToggleRcpt(\'' + r.key + '\', this.checked)"><span>' + esc(r.name || r.phone) + '</span><span class="rphone">' + esc(r.phone) + '</span><button type="button" class="sms-btn call" style="flex:0 0 auto;padding:6px 14px" onclick="smsCallRcpt(\'' + r.key + '\')">' + esc(t('smsCallBtn')) + '</button><button type="button" class="sms-btn" style="flex:0 0 auto;padding:6px 14px" onclick="smsTextRcpt(\'' + r.key + '\')">' + esc(t('smsBtn')) + '</button><button type="button" class="sms-btn sms-del" onclick="smsDeleteRcpt(\'' + r.key + '\')">' + '삭제' + '</button></div>';
+    return '<div class="sms-rcpt"><input type="checkbox"' + (chk ? ' checked' : '') + ' onchange="smsToggleRcpt(\'' + r.key + '\', this.checked)"><span class="rname">' + esc(r.name || r.phone) + '</span><span class="rphone">' + esc(r.phone) + '</span><button type="button" class="sms-btn call" onclick="smsCallRcpt(\'' + r.key + '\')">' + esc(t('smsCallBtn')) + '</button><button type="button" class="sms-btn" onclick="smsTextRcpt(\'' + r.key + '\')">' + esc(t('smsBtn')) + '</button><button type="button" class="sms-btn sms-del" onclick="smsDeleteRcpt(\'' + r.key + '\')">' + '삭제' + '</button></div>';
   }).join('');
   html += '<div class="sms-row" style="margin-top:12px">' +
     '<input type="text" id="smsAddName" class="sms-inp" placeholder="' + esc(t('smsAddNamePh')) + '">' +
@@ -7172,9 +7179,13 @@ function hsMiText(m){ return (m / 1609.344).toFixed(1) + ' mi'; }
 function hsMinText(s){ return '약 ' + Math.max(1, Math.round(s / 60)) + '분'; }
 function hsMapRefit(){
   if(!adminMap) return;
+  var el = document.getElementById('adminMap');
+  if(!el || !el.offsetWidth || !el.offsetHeight) return; /* 숨은 상태 fitBounds는 미국 전체로 축소됨 */
   try{ adminMap.invalidateSize(); }catch(e){}
-  if(hsMapBounds && hsMapBounds.length === 1) adminMap.setView(hsMapBounds[0], 14);
-  else if(hsMapBounds && hsMapBounds.length > 1) adminMap.fitBounds(hsMapBounds, {padding: [30, 30]});
+  var pts = (hsMapBounds || []).filter(function(pt){ return pt && isFinite(pt[0]) && isFinite(pt[1]) && Math.abs(pt[0] - 41.75) < 1.5 && Math.abs(pt[1] + 88.15) < 1.5; });
+  if(pts.length === 1) adminMap.setView(pts[0], 14);
+  else if(pts.length > 1) adminMap.fitBounds(pts, {padding: [30, 30], maxZoom: 15});
+  else adminMap.setView(NAPERVILLE_CENTER, 12);
 }
 function hsRouteSig(stops){
   var h = hsRouteOrigin();
@@ -11140,6 +11151,7 @@ applyHeroTitle = function(){ try{ _hsApplyHeroSafe(); }catch(e){} };
 STR.ko.adminLogin = '관리자 로그인'; STR.ko.adminLogout = '관리자 로그아웃';
 STR.en.adminLogin = 'Admin log in'; STR.en.adminLogout = 'Admin log out';
 STR.ko.cfYes = '삭제'; STR.en.cfYes = 'Delete';
+STR.ko.tabGorders='단체 주문 목록'; STR.en.tabGorders='Group orders'; STR.ko.tabPlan='메뉴 구성'; STR.en.tabPlan='Menu plan'; STR.ko.tabPsets='세트 메뉴 구성'; STR.en.tabPsets='Set menus'; STR.ko.tabGroup='단체 손님 화면 순서'; STR.en.tabGroup='Group menu order';
 STR.ko.cfNo = '취소'; STR.en.cfNo = 'Cancel';
 (function(){
   var css = '@media (min-width:1024px){ .cover-story{white-space:nowrap !important} }'
